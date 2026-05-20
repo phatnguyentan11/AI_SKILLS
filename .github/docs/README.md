@@ -6,10 +6,12 @@ Update it after every feature, fix, migration, architecture change, security cha
 
 Start with:
 
+- [**System Overview**](system-overview.md) — architecture, scoring, usage guide (this is your entry point)
 - [Introduce Docs](../introduce/README.md)
 - [Project Docs Base](project-docs-base.md)
 - [Project Changelog](project-changelog.md)
 - [Feature Delivery Log](feature-delivery-log.md)
+- [ASP.NET Core Patterns](aspnet/README.md)
 
 ## Rule
 

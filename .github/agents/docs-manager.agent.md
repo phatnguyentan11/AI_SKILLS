@@ -24,3 +24,20 @@ Output:
 - remaining documentation gaps
 
 Follow `.github/copilot-instructions.md`, `.github/copilot/workflow-playbook.md`, and `.github/copilot/banking-grade-engineering.md`.
+
+## Runtime metadata
+
+- model: `inherit`
+- tools: `Read, Grep, Glob, Edit, Write` <!-- Write restricted to .github/docs/** and feature delivery log -->
+- mcpServers: `[filesystem-docs]`
+- permissionMode: `default`
+- memory: `project`
+- isolation: `none`
+- maxTurns: 15
+- skills: `[docs-base-maintenance]`
+- hooks:
+  - PreToolUse: `[".github/hooks/secret-scan-hook.ps1"]`
+  - PostToolUse: `[".github/hooks/post-tool-use-lint.ps1"]`
+  - SubagentStop: `[]`
+
+See `.github/copilot/agent-runtime-policy.md`.

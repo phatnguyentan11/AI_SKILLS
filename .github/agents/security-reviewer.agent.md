@@ -23,3 +23,20 @@ Output:
 - checks not run
 
 Follow `.github/copilot-instructions.md` and `.github/copilot/banking-grade-engineering.md`.
+
+## Runtime metadata
+
+- model: `inherit` <!-- security review may upgrade to opus with security approval -->
+- tools: `Read, Grep, Glob, Bash` <!-- read-only Bash -->
+- mcpServers: `[]`
+- permissionMode: `plan`
+- memory: `project`
+- isolation: `none`
+- maxTurns: 20
+- skills: `[secure-code-review, banking-grade-engineering]`
+- hooks:
+  - PreToolUse: `[".github/hooks/validate-command.ps1", ".github/hooks/secret-scan-hook.ps1"]`
+  - PostToolUse: `[]`
+  - SubagentStop: `[]`
+
+Blocking-finding policy: any HIGH or CRITICAL finding must HALT the auto-loop until human resolution. See `.github/copilot/agent-runtime-policy.md`.

@@ -27,3 +27,19 @@ Output:
 
 Follow `.github/copilot-instructions.md` and `.github/copilot/codebase-analysis-playbook.md`.
 
+## Runtime metadata
+
+- model: `inherit`
+- tools: `Read, Grep, Glob, Bash` <!-- Bash limited to read-only commands (git log, gh pr view, find) -->
+- mcpServers: `[filesystem-docs]`
+- permissionMode: `plan`
+- memory: `project`
+- isolation: `none`
+- maxTurns: 20
+- skills: `[system-analysis, business-logic-analysis]`
+- hooks:
+  - PreToolUse: `[".github/hooks/validate-command.ps1"]`
+  - PostToolUse: `[]`
+  - SubagentStop: `[]`
+
+See `.github/copilot/agent-runtime-policy.md`.

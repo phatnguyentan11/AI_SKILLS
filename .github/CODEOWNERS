@@ -1,0 +1,32 @@
+# CODEOWNERS — banking-grade reviewer enforcement.
+# Current single-owner mode (solo maintainer). Add real teams (@org/team) as the bench grows
+# and migrate the security/architecture rows to dedicated teams before enabling
+# org-wide branch protection in shared environments.
+
+# Default
+*                                       @nguyentanphatka
+
+# Governance core (highest sensitivity) — should move to @org/secops once team exists
+/.github/copilot/blocked-rules.md       @nguyentanphatka
+/.github/copilot/mcp-server-registry.md @nguyentanphatka
+/.github/copilot/agent-runtime-policy.md @nguyentanphatka
+/.github/copilot/cloud-agent-config.yml @nguyentanphatka
+
+# Agents, skills, prompts
+/.github/agents/                        @nguyentanphatka
+/.github/skills/                        @nguyentanphatka
+/.github/prompts/                       @nguyentanphatka
+
+# Workflows + hooks + scripts
+/.github/workflows/                     @nguyentanphatka
+/.github/hooks/                         @nguyentanphatka
+/.github/scripts/                       @nguyentanphatka
+
+# Docs
+/.github/docs/                          @nguyentanphatka
+/.github/docs/adr/                      @nguyentanphatka
+
+# Sensitive operational paths (uncomment + reassign to DBA/SecOps when present)
+# /migrations/                          @nguyentanphatka
+# /secrets/                             @nguyentanphatka
+# /appsettings*.json                    @nguyentanphatka

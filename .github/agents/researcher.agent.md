@@ -24,3 +24,20 @@ Output:
 - unresolved questions
 
 Follow `.github/copilot-instructions.md` and `.github/copilot/copilot-architecture.md`.
+
+## Runtime metadata
+
+- model: `inherit`
+- tools: `Read, Grep, Glob`
+- mcpServers: `[filesystem-docs]`
+- permissionMode: `plan`
+- memory: `project`
+- isolation: `none`
+- maxTurns: 15
+- skills: `[system-analysis, docs-base-maintenance]`
+- hooks:
+  - PreToolUse: `[]` <!-- no Bash/Edit/Write -->
+  - PostToolUse: `[]`
+  - SubagentStop: `[]`
+
+See `.github/copilot/agent-runtime-policy.md` and `.github/copilot/blocked-rules.md`.

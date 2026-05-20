@@ -188,10 +188,10 @@ Invoke-Step "Scan for banking .NET policy violations" {
     throw "No blocked scan rules found in $blockedRulesPath"
   }
 
-  $policyTargets = Get-ChildItem -Recurse -File -Force -Include *.cs,*.csproj,*.props,*.targets |
+  $policyTargets = Get-ChildItem -Recurse -File -Force -Include *.cs,*.csproj,*.props,*.targets,*.json,*.jsonc,*.yml,*.yaml,*.agent.md,*.prompt.md,*.instructions.md,SKILL.md,*.ps1,*.sh,*.py,*.js,*.ts |
     Where-Object {
       $_.FullName -notmatch "[\\/]\.git[\\/]" -and
-      $_.FullName -notmatch "[\\/](bin|obj|node_modules|dist|coverage)[\\/]"
+      $_.FullName -notmatch "[\\/](bin|obj|node_modules|dist|coverage|\.artifacts)[\\/]"
     }
 
   foreach ($rule in $scanRules) {

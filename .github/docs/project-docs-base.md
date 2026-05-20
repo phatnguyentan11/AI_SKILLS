@@ -20,6 +20,7 @@ This package contains banking-grade GitHub Copilot customization assets:
 - `.github/scripts/pre-push-governance-check.ps1`
 - `.github/copilot/**/*.md`
 - `.github/docs/*.md`
+- `.github/docs/aspnet/*.md`
 - `.github/introduce/*.md`
 - `.github/introduce/html/*.html`
 - `.github/introduce/html/assets/*.css`
@@ -72,6 +73,15 @@ The package includes curated Markdown-only skills for:
 - dotnet testing
 - MCP integration governance
 - deep research governance
+
+## ASP.NET Core Patterns Reference
+
+Thư mục `.github/docs/aspnet/` chứa 10 files pattern ASP.NET Core:
+
+- [ASP.NET Core Patterns Index](aspnet/README.md)
+- Minimal API, Middleware, Dependency Injection, Rate Limiting
+- Background Services, Repository với Npgsql, Schema Initialization
+- Options Pattern, Domain Modeling, .NET Aspire Orchestration
 
 ## External Context And R&D Governance
 
