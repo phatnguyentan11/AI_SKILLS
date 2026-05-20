@@ -1,383 +1,434 @@
-# Script thuyết trình — Banking-grade AI Engineering (~45 phút)
+# Speaker Notes — Banking-grade AI Engineering Demo
+
+> **Mục đích:** Script cho từng slide — đọc trước, không đọc khi present.  
+> **Thời lượng:** ~45 phút | **Audience:** Engineer, Tech Lead
 
 ---
 
-## Slide 01 · Cover
+## SLIDE 01 / 28 — Hero Cover
 
-Chào mọi người. Hôm nay mình sẽ demo một project tên là AI Agent Skill Prompt — hay gọi tắt là AI_SKILLS.
+Giới thiệu tên, rồi vào thẳng:
 
-Mục tiêu không phải là giới thiệu thêm một tool AI mới. Mà là cho mọi người thấy cách chuẩn hóa lại việc dùng GitHub Copilot trong môi trường ngân hàng — có rule, có quy trình, có audit trail — thay vì để mỗi người dùng theo cách riêng.
-
----
-
-## Slide 02 · Agenda
-
-Buổi hôm nay chia làm 8 phần:
-
-Phần 1 là bối cảnh — tại sao banking đặc thù và AI tự do có rủi ro gì.
-Phần 2 là AI Agent — agent là gì, khác chat hoặc autocomplete thế nào.
-Phần 3 là architecture — cấu trúc package gồm Instructions, Agents, Skills.
-Phần 4 là demo flow thực tế — đi qua một task từ Plan đến Docs.
-Phần 5 là giá trị cho developer hằng ngày.
-Phần 6 là giá trị cho Team.
-Phần 7 là so sánh Freestyle AI với Governed AI.
-Phần 8 là KPI, roadmap và Q&A.
-
-Tổng khoảng 45 phút, cuối buổi có thời gian hỏi đáp.
+> "Package này tên AI_SKILLS — một bộ governance cho GitHub Copilot dùng trong banking. Nó nằm trong `.github/`, không phải source code production. Hôm nay mình sẽ giải thích tại sao cần nó, cấu trúc bên trong là gì, và nó chạy thực tế ra sao."
 
 ---
 
-## Slide 03 · Mục tiêu
+## SLIDE 02 / 28 — Agenda
 
-Sau buổi này, mình mong mọi người nắm được 5 điểm:
-
-Một là hiểu vì sao Copilot mặc định chưa đủ cho môi trường banking.
-Hai là hiểu AI Agent là gì và khác gì so với chat hay autocomplete thông thường.
-Ba là nắm được cấu trúc package: instructions, prompts, agents, skills, docs.
-Bốn là xem được demo flow thực tế từ Plan đến Implement, Review, Test rồi Docs.
-Năm là thấy rõ giá trị cụ thể cho developer và cho lead hoặc manager.
-
-Target của buổi này là engineer và tech lead trong team SmartSales.
+> "8 phần. Bối cảnh → AI Agent → Architecture → Demo Flow → Dev Value → Leader Value → Tool Landscape → KPI. Tổng 45 phút. Hỏi bất kỳ lúc nào."
 
 ---
 
-## SECTION 01 — Bối cảnh Banking
+## SLIDE 03 / 28 — Mục tiêu buổi demo
+
+> "5 điểm mang về:
+>
+> 1. Tại sao Copilot mặc định chưa đủ cho banking
+> 2. AI Agent khác chat/autocomplete thế nào
+> 3. Package có gì: instructions, prompts, agents, skills, docs
+> 4. Flow thực tế: Plan → Implement → Review → Test → Docs
+> 5. Dev và tech lead được gì"
 
 ---
 
-## Slide 05 · Đặc thù Banking
+## SLIDE 04 / 28 — Section Break: Bối cảnh Banking
 
-Vậy banking có gì khắt khe hơn project thường?
-
-Điểm thứ nhất là PII và sensitive data. Thông tin khách hàng, số tài khoản, số thẻ, secret key — những thứ này không được phép lộ ra trong log, trong response, hay trong bất kỳ output nào của AI.
-
-Điểm thứ hai là business logic phức tạp. một lỗi nhỏ có thể ảnh hưởng trực tiếp đến khách hàng. Không giống như thay đổi màu button mà deploy lại là xong.
-
-Điểm thứ ba là auditability. Mọi thay đổi phải traceable, phải có khả năng rollback. Đây là yêu cầu từ compliance, không phải tùy chọn.
-
-Điểm thứ tư là codebase legacy. Team đã có component chuẩn được approved, có pattern nội bộ, có constraint riêng. Không phải muốn dùng gì cũng được.
-
-Tóm lại: code đúng cú pháp chưa đủ — cần đúng chuẩn ngân hàng.
+> "Phần 1 — Tại sao AI tự do chưa đủ cho banking."
 
 ---
 
-## Slide 06 · Rủi ro AI tự do
+## SLIDE 05 / 28 — Banking có yêu cầu khắt khe hơn
 
-Vậy khi developer dùng AI mà không có guardrails/chặn thì chuyện gì xảy ra?
+> "Banking khác web app thông thường ở 6 điểm:
+>
+> **PII & sensitive data** — PII là _Personally Identifiable Information_, tức dữ liệu có thể định danh một người cụ thể: số CMND, số tài khoản, số thẻ, tên + ngày sinh + địa chỉ kết hợp lại, số dư tài khoản.
 
-Thứ nhất là AI tạo helper hoặc service mới dù codebase đã có component chuẩn. Dev không biết, AI cũng không biết.
+Có 2 rủi ro thực tế:
 
-Thứ hai là tự thêm package, tự chọn pattern ngoài chuẩn của team.
+- **Log leak** — dev vô tình `Console.WriteLine(user)` hay log toàn bộ request object, kết quả là số thẻ, số tài khoản nằm trong log file — bất kỳ ai đọc log đều thấy. Đây là vi phạm compliance.
+- **AI prompt leak** — dev copy-paste một đoạn data thật từ production vào chat Copilot để hỏi "tại sao code này lỗi" — dữ liệu khách hàng thật đã rời khỏi hệ thống, đi vào model bên ngoài. Không được phép.
 
-Thứ ba là bỏ qua business rule và audit log quan trọng của domain.
+Rule của package: không đưa PII vào code, log, prompt, test data, hay commit.
 
-Thứ tư là log nhầm PII, token, account data hoặc card data.
+Vi phạm rule này có hậu quả thực tế ở 3 tầng:
 
-Thứ năm là refactor quá rộng — blast radius lớn, không kiểm soát được phạm vi ảnh hưởng.
+- **Compliance** — ngân hàng chịu sự giám sát của NHNN và các quy định bảo vệ dữ liệu (tương đương GDPR). Để lộ PII của khách hàng là vi phạm pháp lý — có thể bị phạt tiền, bị yêu cầu báo cáo sự cố, bị kiểm toán.
+- **Security incident** — số thẻ, số tài khoản trong log = attacker đọc được nếu log bị leak hoặc access control lỏng. Một incident như vậy có thể ảnh hưởng hàng nghìn khách hàng.
+- **Git history không xóa được** — nếu PII đã vào commit, dù xóa file sau thì vẫn còn trong lịch sử Git. Phải force-push rewrite history, notify toàn team, scan lại toàn bộ repo — rất tốn công.
+  > **Business logic phức tạp** — tiền, hạn mức, giao dịch, đối soát, reversal. Sai logic = sai tiền, không phải sai UI.
+  >
+  > **Auditability** — mọi thay đổi phải traceable và rollback được. Không chỉ Git blame — phải có lý do tại sao thay đổi.
+  >
+  > **Security boundary** — auth/authz, least privilege, encryption. Thiếu một tầng là lỗ hổng thật.
+  >
+  > **Data integrity** — cần giải thích kỹ hơn ở đây:"
 
-Thứ sáu là không update tài liệu, không ghi rollback, không chứng minh đã test.
+**► Giải thích Idempotency:**
 
-Thứ bảy là claim "done" nhưng thực ra chưa compile, chưa lint, chưa chạy test.
+> "**Idempotency** nghĩa là gọi cùng một request nhiều lần thì kết quả phải giống nhau — không tạo ra side effect thêm. Ví dụ: user bấm 'chuyển tiền' 2 lần do mạng chậm, hệ thống chỉ được xử lý 1 lần. Banking bắt buộc phải có cơ chế này ở mọi write operation."
 
-Điều đáng chú ý là AI không nguy hiểm vì code dở. AI nguy hiểm vì code nhanh nhưng không bị ràng buộc bởi rule nội bộ. Không ai dạy nó biết chuẩn banking của team mình.
+**► Giải thích Concurrency:**
 
----
+> "**Concurrency** là tình huống nhiều request cùng chạy song song trên cùng một dữ liệu. Ví dụ: 2 thiết bị của cùng một khách hàng cùng lúc gửi yêu cầu rút tiền — nếu không có lock hoặc optimistic concurrency control, số dư có thể bị trừ sai. Đây là race condition — thường chỉ xảy ra trên production khi tải cao."
 
-## Slide 07 · Giải pháp: 5 Layer
+> "**Codebase legacy** — có pattern và component đã được approve nội bộ. AI không được tự tạo duplicate."
 
-Để hiểu solution, mình cần nhìn vào cách AI coding tool hoạt động.
-
-Bất kỳ tool nào như Copilot, Cursor hay ChatGPT đều có 4 layer built-in sẵn.
-
-Layer 1 là Model — đây là bộ não, sinh code, reasoning, trả lời câu hỏi. Claude, GPT, Gemini đều nằm ở đây.
-
-Layer 2 là Context Engine — đọc file, index workspace, dùng RAG để hiểu codebase của bạn.
-
-Layer 3 là Tool và Action — sửa file, chạy test, chạy lệnh terminal.
-
-Layer 4 là Apply và Diff — AI đề xuất thay đổi, show diff, bạn xem rồi accept hoặc reject trước khi apply vào workspace. Đây là workspace operation, không phải git.
-
-Cả 4 layer này Copilot, Cursor hay ChatGPT đều đã làm tốt.
-
-Vấn đề là layer thứ 5 — Governance Layer. Đây là nơi chứa rule banking nội bộ của team, chuẩn component, pattern approved, yêu cầu về audit, về PII, về rollback. Không tool thị trường nào tự biết được những thứ này. Chỉ team mình mới định nghĩa được.
-
-AI_SKILLS tập trung vào layer thứ 5. Đó là phần duy nhất không thể mua sẵn.
+**Key:** Code đúng cú pháp chưa đủ — phải đúng chuẩn banking.
 
 ---
 
-## SECTION 02 — AI Agent
+## SLIDE 06 / 28 — AI code nhanh nhưng dễ sai chuẩn
+
+> "7 vấn đề thực tế khi dùng AI không có guardrails:
+>
+> Tạo service/helper mới dù codebase đã có component chuẩn → duplicate, tech debt.  
+> Tự thêm package ngoài danh sách approved → reviewer phải reject.  
+> Bỏ qua auth check, idempotency, concurrency guard, audit log — AI không biết rule nội bộ của team.  
+> Log nhầm PII, token — rủi ro compliance, không phải lỗi nhỏ.  
+> Refactor quá rộng — blast radius không kiểm soát được.  
+> Không update docs, không có rollback plan.  
+> Output 'Done' nhưng chưa compile, chưa chạy test."
+
+**Key:** AI nguy hiểm không phải vì code dở — mà vì code nhanh nhưng không bị ràng buộc bởi rule nội bộ.
 
 ---
 
-## Slide 09 · AI Agent vs Chat
+## SLIDE 07 / 28 — Giải pháp: 5-layer + Governance
 
-Vậy AI Agent là gì và khác gì so với chat thông thường?
-
-Chat là bạn hỏi, AI trả lời. Mỗi lượt là độc lập. AI không nhớ context lâu dài, không tự làm gì cả.
-
-Agent thì khác. Bạn giao một goal — ví dụ "analyze requirement này và lên plan" — agent tự đọc codebase, trace flow, dùng tool, rồi trả về kết quả có evidence. Nó goal-driven, context-aware và evidence-based.
-
-Sự khác biệt cốt lõi: chat trả lời câu hỏi, còn agent hoàn thành workflow.
-
----
-
-## Slide 10 · Workflow mới
-
-Với agent, cách làm việc thay đổi hoàn toàn.
-
-Thay vì giao câu lệnh rời rạc như "viết cho tôi function này", bạn giao cả workflow: Analyze → Plan → Implement → Review → Test → Docs.
-
-Có 3 nguyên tắc quan trọng trong workflow này.
-
-Một là Analyze trước, code sau. AI phải đọc codebase, trace flow, hiểu blast radius trước khi đề xuất bất kỳ thay đổi nào.
-
-Hai là Plan phải có evidence. Plan không phải là danh sách công việc chung chung. Plan phải liệt kê affected files, business flow, security risk, rollback và verification commands.
-
-Ba là Done phải có chứng minh. Compile được, lint pass, test pass, docs update — hoặc ghi rõ lý do tại sao chưa làm được.
-
-Trong banking, token rẻ hơn incident. Bỏ thêm context và rule ở đầu vào để đổi lấy output ổn định, ít phải sửa lại.
+> "Stack AI có 5 layer:  
+> ① Model — Claude, GPT, Gemini  
+> ② Context Engine — RAG, indexing  
+> ③ Tool/Action — file, terminal, test  
+> ④ Apply/Diff — patch, branch, PR  
+> ⑤ Governance — rule, plan, evidence, audit, rollback
+>
+> Tất cả tool trên thị trường đang cạnh tranh ở layer 1-4. Layer 5 thì **không tool nào tự biết** rule banking của team bạn.
+>
+> AI_SKILLS xây layer 5 đó — bỏ vào `.github/`, ép Copilot làm đúng chuẩn banking."
 
 ---
 
-## SECTION 03 — Architecture
+## SLIDE 08 / 28 — Section Break: AI Agent là gì?
+
+> "Phần 2 — AI Agent. Từ 'trả lời câu hỏi' đến 'hoàn thành workflow có kiểm soát'."
 
 ---
 
-## Slide 12 · Package map
+## SLIDE 09 / 28 — AI Agent làm việc theo goal & workflow
 
-Project này là một package nằm hoàn toàn trong thư mục `.github/`. Không cần cài thêm gì, không phụ thuộc infrastructure riêng. Copy vào repo nào cũng dùng được.
-
-Package có 5 thành phần.
-
-Thứ nhất là `copilot-instructions.md` — một file duy nhất, là rule nền bắt buộc cho toàn bộ repo.
-
-Thứ hai là thư mục `agents/` với 9 file — mỗi file là một vai chuyên môn như Planner, Reviewer, Tester.
-
-Thứ ba là thư mục `prompts/` với 21 file — mỗi file là một workflow chuẩn hóa như plan, review, fix, docs.
-
-Thứ tư là thư mục `skills/` với 15 file — mỗi file là domain knowledge sâu về banking, security, testing.
-
-Thứ năm là thư mục `docs/` và `copilot/` — knowledge base giúp AI hiểu team đang làm gì, theo chuẩn nào.
+> "Hai chế độ khác nhau hoàn toàn:
+>
+> **Chat/Autocomplete** — hỏi một câu, trả lời một câu. Không có context dài, không biết rule nội bộ, output mỗi lần một khác.
+>
+> **Agent Mode** — nhận goal, tự lập plan, đọc codebase, sửa nhiều file, chạy test, tuân theo rule, để lại evidence và audit trail.
+>
+> Trong banking: Agent phải phân tích impact, nêu risk, chờ developer approve — rồi mới implement. Không sửa ngay."
 
 ---
 
-## Slide 13 · Instructions
+## SLIDE 10 / 28 — Giao workflow, không chỉ giao câu lệnh rời rạc
 
-`copilot-instructions.md` là file quan trọng nhất. Nó được Copilot đọc tự động cho mọi conversation trong repo.
+> "Thay vì 'write this function', giao cả workflow:
+>
+> **Analyze → Plan → Implement → Review → Test → Docs**
+>
+> 3 nguyên tắc:  
+> **Analyze trước — code sau:** đọc codebase, trace flow, hiểu blast radius.  
+> **Plan có evidence:** affected files, business flow, security risk, rollback, verification — dev approve xong mới làm.  
+> **Done = có chứng minh:** compile, lint, test, docs — hoặc ghi rõ lý do chưa chạy được."
 
-File này ép Copilot hoạt động như một senior engineer trong regulated environment, với 8 rule chính.
-
-Một là Reference-first: nếu có code cũ, diff hay snippet liên quan thì phải đọc trước.
-Hai là System-analysis first: phải map architecture và blast radius trước khi code.
-Ba là Blocked-rules first: đây là rule cấm, có priority cao nhất — không được vi phạm.
-Bốn là Component-first: tìm component có sẵn trong codebase trước khi tạo mới.
-Năm là Plan và approval: mọi high-risk change phải có plan trước.
-Sáu là No silent code: phải nêu rõ affected files, risk và rollback.
-Bảy là Evidence required: không được claim "done" khi chưa compile và test.
-Tám là Banking data safety: không expose PII, secrets, card hay account data.
+**Key:** Token rẻ hơn incident. Thêm context ở đầu vào để đổi lấy output ổn định.
 
 ---
 
-## Slide 14 · Agents
+## SLIDE 11 / 28 — Section Break: Project Architecture
 
-9 agent được thiết kế như một engineering team hoàn chỉnh.
-
-Planner phụ trách lên plan, xác định scope, risk, rollback và verification.
-System Analyst trace flow, phân tích data contract và blast radius.
-Code Reviewer review với severity-ranked findings về business logic, security và test.
-Security Reviewer kiểm tra PII, auth, authz và secrets.
-Tester xây dựng test strategy và tìm missing test cases.
-Debugger phân tích root cause — không fix mò.
-Docs Manager giữ docs luôn cập nhật và đồng bộ knowledge.
-Researcher làm deep research và hỗ trợ ra quyết định.
-Research Architect so sánh architecture và phân tích tradeoff.
-
-Cách dùng trong VS Code: gõ `@Planner` hoặc `@Tester` trong chat để trigger đúng agent.
+> "Phần 3 — Instructions, Prompts, Agents, Skills, Docs."
 
 ---
 
-## Slide 15 · Prompts + Skills + Docs
+## SLIDE 12 / 28 — Package map: 5 lớp tương hỗ
 
-Ba thành phần còn lại hỗ trợ nhau.
-
-Prompts là 21 workflow chuẩn hóa. Developer không cần tự nghĩ prompt từ đầu mỗi lần. Có sẵn plan, implement, review, line-review, logic-check, fix, test, db-schema, docs-update, git và nhiều hơn nữa.
-
-Skills là 15 domain knowledge files. Khi AI dùng skill Banking Grade Engineering, nó biết các chuẩn banking cụ thể. Khi dùng Secure Code Review, nó biết checklist security cho banking. Developer không cần nhắc lại từ đầu mỗi lần.
-
-Docs là nguồn context. Architecture guideline, banking domain rule, workflow playbook, skills index, agent catalog, changelog — tất cả nằm trong repo. Docs tốt thì AI output tốt hơn, vì AI hiểu team đang làm gì.
-
----
-
-## SECTION 04 — Demo Flow
+> "Toàn bộ package trong `.github/` — standalone, copy vào repo nào cũng được.
+>
+> **copilot-instructions.md** — luật nền, mọi Copilot session đều load.  
+> **agents/** — 9 vai: Planner, Analyst, Reviewer, Security, Tester, Debugger, Docs, Researcher, Architect.  
+> **prompts/** — 21 file: plan, implement, review, test, docs, fix, explain...  
+> **skills/** — 15 năng lực domain: banking-grade, secure-code, db-integrity...  
+> **docs/ + copilot/** — knowledge base, playbook, changelog — context cho AI đọc.  
+> **hooks/ + scripts/** — pre-push governance check."
 
 ---
 
-## Slide 17 · Demo Flow Overview
+## SLIDE 13 / 28 — copilot-instructions.md — luật nền toàn repo
 
-Bây giờ mình vào phần demo thực tế.
+> "File này là rule nền — mọi Copilot session load file này trước.
+>
+> 8 rule quan trọng nhất:  
+> **Reference-first** — có code cũ hoặc diff thì đọc trước.  
+> **System-analysis first** — map architecture, blast radius trước khi solutioning.  
+> **Blocked-rules first** — `blocked-rules.md` là priority cao nhất, không được vi phạm.  
+> **Component-first** — tìm component có sẵn trước khi tạo mới.  
+> **Plan + approval** — plan xong, dev approve rồi mới implement.  
+> **No silent code** — phải nêu affected files, risk, rollback.  
+> **Evidence required** — không claim 'done' khi chưa compile/test.  
+> **Banking data safety** — không expose PII, secrets, card/account data."
 
-Scenario: một task banking thực tế — ví dụ cập nhật API liên quan đến customer limit hoặc transaction history. AI không sửa code ngay. Phải đi qua 5 bước, mỗi bước có evidence rõ ràng.
-
-Bước 1 là Plan — phân tích impact, liệt kê affected files, business flow, risk, rollback.
-Bước 2 là Implement — code theo đúng plan đã approve, theo convention, validation, logging.
-Bước 3 là Review — banking-grade review, severity-ranked, blocking vs suggestion.
-Bước 4 là Test — happy path cộng edge cases cộng banking-specific risks.
-Bước 5 là Docs — update business flow, API contract, validation rules.
-
----
-
-## Slide 18 · Step 1: Plan
-
-Prompt mình dùng: "Analyze this requirement based on our banking rules. Do not implement yet."
-
-Câu cuối quan trọng — "Do not implement yet" — để agent chỉ analyze và plan, không code ngay.
-
-Plan output phải có đủ 7 phần.
-
-Một là affected files — danh sách file cần thay đổi: controllers, services, DB, config.
-Hai là business flow — luồng nghiệp vụ bị ảnh hưởng, tiền chảy thế nào, trạng thái đổi ra sao.
-Ba là validation rules — data constraints cần enforce.
-Bốn là security và privacy risk — PII nào liên quan, auth check nào cần thêm.
-Năm là test cases outline — happy path, edge cases và banking risk.
-Sáu là docs impact — tài liệu nào cần update sau khi implement.
-Bảy là rollback strategy — cách undo nếu có sự cố sau deploy.
-
-Sau khi AI ra plan, developer đọc, kiểm tra, approve rồi mới cho implement. Developer vẫn kiểm soát quyết định cuối.
+**Key:** Rule này ép Copilot hoạt động như senior engineer trong regulated environment.
 
 ---
 
-## Slide 19 · Steps 2–5
+## SLIDE 14 / 28 — Agents: 9 vai chuyên môn
 
-Bốn bước còn lại:
+> "9 agent, mỗi agent 1 vai — như một engineering team nhỏ:
+>
+> **Planner** — lập plan, scope, risk, rollback. Dùng đầu tiên khi bắt đầu feature.  
+> **System Analyst** — trace flow, data contract, blast radius. Dùng trước khi sửa.  
+> **Code Reviewer** — severity-ranked findings, business logic, security. Dùng trước PR.  
+> **Security Reviewer** — PII, auth/authz, secrets, data integrity.  
+> **Tester** — test strategy, missing cases, banking-specific risk.  
+> **Debugger** — root cause analysis, không fix mò.  
+> **Docs Manager** — sync knowledge base sau mỗi thay đổi.  
+> **Researcher** — deep research, decision support.  
+> **Research Architect** — architecture comparison, tradeoff."
 
-Implement: AI code theo đúng plan đã approve. Theo architecture convention của team. Có validation, error handling, audit log. Không đổi gì ngoài scope. Giải thích từng file đã sửa.
-
-Review: Kiểm tra architecture correctness, business logic accuracy, security và privacy. Findings được xếp theo severity. Phân biệt rõ blocking issue với suggestion. Đưa ra danh sách required fixes.
-
-Test: Viết test cho happy path, validation cases, permission boundary, edge và error cases, idempotency check và concurrency risk.
-
-Docs: Update business flow, technical behavior, API contract, validation rules, testing notes. Nếu không có gì cần update thì ghi rõ N/A và lý do.
-
-AI không thay reviewer người — nhưng bắt developer tự chuẩn bị PR kỹ hơn trước khi gửi senior review.
-
----
-
-## SECTION 05 — Giá trị
+Không cần dùng hết. Tùy task chọn agent phù hợp.
 
 ---
 
-## Slide 21 · Before vs After
+## SLIDE 15 / 28 — Prompts · Skills · Docs
 
-Để thấy rõ sự khác biệt, so sánh trực tiếp cùng một task: "Write API update customer limit."
+> "3 thành phần còn lại:
+>
+> **Prompts — 21 files:** `/plan`, `/implement`, `/review`, `/line-review`, `/fix`, `/test`, `/docs-update`, `/git`, `/explain`, `/ask`... Dev không tự nghĩ prompt — dùng prompt có sẵn, output nhất quán.
+>
+> **Skills — 15 năng lực:** Banking Grade Engineering, Secure Code Review, Database Data Integrity, Business Logic Analysis, Dotnet Testing, Backend API Governance, Root Cause Debugging... Agent load skill phù hợp để có domain knowledge sâu hơn.
+>
+> **Docs:** architecture guideline, security rule, workflow playbook, agent catalog, changelog, decision log."
 
-Freestyle AI: tạo controller và service mới, bỏ qua existing pattern. Không check permission, không có audit log. Không xử lý concurrency, không idempotent. Không update docs, không có rollback plan. Output khác nhau mỗi lần, khó audit. Senior reviewer phải bắt lỗi từ đầu.
-
-Governed AI với AI_SKILLS: đọc codebase, tìm existing component trước. Plan có affected files, security risk, rollback. Implement đúng convention, validation, audit log. Review tự động trước khi tạo PR. Test coverage cho banking-specific risks. Docs và evidence đi kèm mỗi thay đổi.
-
-Dùng AI_SKILLS không làm developer bị kiểm soát nhiều hơn. Nó giúp developer ít bị review reject hơn và an toàn hơn trong domain ngân hàng.
-
----
-
-## Slide 23 · Dev + Leader Value
-
-Với developer hằng ngày:
-Có sẵn prompt chuẩn, không cần tự nghĩ từ đầu mỗi lần.
-Checklist rõ ràng cho từng loại task.
-AI nhắc component-first trước khi tạo mới.
-Chuẩn bị PR kỹ hơn, ít bị review reject.
-Member mới onboard nhanh hơn.
-Senior giảm thời gian review lỗi cơ bản.
-
-Với Tech Lead, CTO và PM:
-Tận dụng tốt license GitHub Copilot đã trả tiền.
-Chuẩn hóa cách cả team dùng AI — không mỗi người một kiểu.
-Giảm rủi ro AI sinh code không phù hợp banking.
-Tăng chất lượng PR, ít lỗi cơ bản hơn.
-Giảm knowledge loss khi người cũ rời team.
-Có nền tảng để scale sang nhiều repo và project.
-
-Đây là AI governance package — không phải bộ prompt cá nhân.
+**Key:** Docs tốt → AI output tốt hơn. Đây là docs cho AI đọc, không phải cho người đọc.
 
 ---
 
-## SECTION 07 — So sánh
+## SLIDE 16 / 28 — Section Break: Demo Flow
+
+> "Phần 4 — Demo Flow thực tế. Plan → Implement → Review → Test → Docs."
+
+_Mở VS Code nếu demo live._
 
 ---
 
-## Slide 25 · AI Tool Landscape 2026
+## SLIDE 17 / 28 — Demo Flow Overview
 
-Hiện tại có 4 tool đang nổi:
-
-GitHub Copilot: tích hợp sẵn trong GitHub và VS Code, hỗ trợ instructions, prompts và skills, phù hợp nhất nếu công ty đã có license.
-
-Claude Code: agentic coding qua terminal, IDE và web, đọc được toàn bộ repo, sửa nhiều file cùng lúc, MCP rất mạnh, nhưng cần license riêng.
-
-Cursor: AI-first IDE với codebase indexing, cloud agents, checkpoint — nhưng đổi IDE sẽ tốn adoption cost.
-
-OpenAI Codex: multi-agent song song, sandbox, long-running tasks — nhưng cần Codex plan riêng.
-
-AI_SKILLS không cạnh tranh với các tool trên. Nó là governance layer áp lên bất kỳ tool nào. Tool có thể đổi — governance phải thuộc về team, không phụ thuộc vào vendor.
-
-Hiện tại dùng Copilot là hợp lý vì công ty đã cấp sẵn license.
+> "Scenario: task 'update API customer limit'. AI không sửa ngay — phải đi qua 5 bước:
+>
+> **PLAN** — impact analysis, affected files, security risk, rollback.  
+> **IMPLEMENT** — coded theo plan đã approve.  
+> **REVIEW** — banking-grade, blocking issues first.  
+> **TEST** — idempotency, concurrency, edge cases.  
+> **DOCS** — update đi kèm, không để sau.
+>
+> Mỗi bước có output cụ thể. Không phải viết code rồi xong."
 
 ---
 
-## SECTION 08 — KPI & Q&A
+## SLIDE 18 / 28 — Step 1: Plan
+
+> "Prompt mở đầu: _'Analyze this requirement based on our banking rules. Do not implement yet.'_
+>
+> 'Do not implement yet' ép AI phải phân tích trước, không nhảy vào code ngay.
+>
+> Plan output phải có 7 thứ:  
+> **Affected files** — file nào cần thay đổi.  
+> **Business flow** — luồng nghiệp vụ bị ảnh hưởng.  
+> **Validation rules** — data constraints cần enforce.  
+> **Security & privacy risk** — PII, auth, secrets.  
+> **Test cases outline** — happy path, edge case, banking risk.  
+> **Docs impact** — tài liệu nào cần update.  
+> **Rollback strategy** — undo thế nào nếu có sự cố.
+>
+> AI output plan xong — đứng chờ. Không implement gì cho đến khi developer approve."
+
+**Key:** Banking cần impact analysis trước khi chạm vào source code.
 
 ---
 
-## Slide 27 · KPI + Roadmap
+## SLIDE 19 / 28 — Steps 2-5: Implement · Review · Test · Docs
 
-Để đo hiệu quả, mình đề xuất 6 KPI:
+> "Sau khi plan được approve:
+>
+> **IMPLEMENT** — theo đúng plan, không đổi ngoài scope, đúng convention, có validation + audit log + data safety. Giải thích từng file đã sửa.
+>
+> **REVIEW** — AI tự review lại. Findings sắp xếp theo severity. Blocking issue xử lý trước. Output là danh sách required fixes.
+>
+> **TEST** — không chỉ happy path. Bắt buộc có:
+>
+> - Validation cases
+> - Permission boundary
+> - Edge cases
+> - **Idempotency check** — gọi cùng request 2 lần có tạo ra duplicate không
+> - **Concurrency risk** — 2 request song song trên cùng data có race condition không
+>
+> **DOCS** — update business flow, API contract, validation rules. Ghi 'N/A + lý do' nếu không cần."
 
-Một là số PR review findings — so sánh repeated findings trước và sau pilot 2 đến 4 tuần.
-Hai là lead time — thời gian từ ticket đến PR ready, đo trước và sau.
-Ba là số PR bị comment thiếu test, docs hoặc rollback.
-Bốn là onboarding speed — dev mới hiểu flow nhanh hơn qua explain và analyze prompts.
-Năm là risk caught early — số issue phát hiện sớm bởi security và line review prompt.
-Sáu là AI adoption quality — số developer dùng prompt và agent chuẩn thay vì prompt tự do.
-
-Roadmap chia 3 phase:
-
-Phase 1 Adoption: viết README và quickstart cho developer, xác định 5 prompt nên dùng mỗi ngày, demo script 15 phút, PR checklist gồm plan, test và docs.
-
-Phase 2 Mapping: cập nhật rule theo architecture thực tế của team, lập approved components list, xây blocked patterns catalog, viết domain-specific skills.
-
-Phase 3 Scale: PR comment template AI, risk assessment template, pilot metric dashboard, triển khai multi-repo governance.
-
----
-
-## Slide 28 · Closing
-
-Để tóm lại buổi hôm nay, có 5 thông điệp cốt lõi:
-
-Một: AI tool hiện tại đều đủ mạnh. Khác biệt là ai có guardrails tốt hơn.
-
-Hai: AI_SKILLS là governance layer gồm 5 thành phần: Instructions, Prompts, Agents, Skills và Docs.
-
-Ba: Nhanh hơn nhưng vẫn có rule, review, test, docs và audit trail đầy đủ.
-
-Bốn: Tận dụng Copilot license sẵn có, không cần đổi tool hay đầu tư thêm infrastructure.
-
-Năm: Rule banking phải thuộc về team, không phụ thuộc vào tool vendor. Khi công ty chuyển sang tool khác, governance vẫn còn đó.
-
-Đây không phải project prompt cá nhân. Đây là AI engineering process cho môi trường banking — có thể review, improve và scale cùng với team.
-
-Mình mở Q&A. Ai có câu hỏi không?
+**Key:** AI không thay được human reviewer — nhưng dev tự chuẩn bị PR kỹ hơn trước khi gửi.
 
 ---
 
-## Navigation nhanh
+## SLIDE 20 / 28 — Section Break: Giá trị thực tế
 
-| Slide | Section          |
-| ----- | ---------------- |
-| 01    | Cover            |
-| 04    | Bối cảnh Banking |
-| 08    | AI Agent         |
-| 11    | Architecture     |
-| 16    | Demo Flow        |
-| 20    | Giá trị          |
-| 22    | Leader Value     |
-| 24    | So sánh          |
-| 26    | KPI & Q&A        |
-| 28    | Close            |
+> "Phần 5 — Giá trị thực tế cho Developer và Tech Lead."
+
+---
+
+## SLIDE 21 / 28 — Freestyle AI vs Governed AI
+
+> "Cùng task: 'Update API customer limit'.
+>
+> **Freestyle:**  
+> Tạo controller mới, bỏ qua existing pattern.  
+> Không check permission, không audit log.  
+> Không xử lý concurrency — race condition tiềm ẩn.  
+> Không update docs. Output mỗi lần khác nhau.  
+> Senior reviewer phải bắt lỗi từ đầu.
+>
+> **AI_SKILLS:**  
+> Đọc codebase, tìm existing component trước.  
+> Plan có affected files, security risk, rollback.  
+> Implement đúng convention, có validation và audit log.  
+> Tự review trước khi tạo PR.  
+> Test coverage gồm idempotency và concurrency.  
+> Docs và evidence đi kèm."
+
+**Key:** AI_SKILLS không làm dev bị kiểm soát nhiều hơn — nó giúp dev ít bị review reject hơn.
+
+---
+
+## SLIDE 22 / 28 — Section Break: Leader Value
+
+> "Phần 6 — Giá trị cho Tech Lead và quản lý."
+
+---
+
+## SLIDE 23 / 28 — Giá trị cho Dev và Leader
+
+> "**Developer hằng ngày:**  
+> Có prompt chuẩn sẵn — không tự nghĩ từ đầu.  
+> Checklist rõ cho từng task.  
+> AI nhắc component-first trước khi tạo mới.  
+> PR kỹ hơn — ít bị reject.  
+> New member onboard nhanh hơn.  
+> Senior bớt thời gian review lỗi cơ bản.
+>
+> **Tech Lead / CTO / PM:**  
+> Tận dụng license Copilot đã trả tiền.  
+> Chuẩn hóa cách team dùng AI — không mỗi người một kiểu.  
+> Giảm rủi ro AI sinh code sai banking standard.  
+> Tăng chất lượng PR.  
+> Giảm knowledge loss khi người cũ rời team.  
+> Scale được sang nhiều repo."
+
+**Key:** Đây là AI governance package — không phải bộ prompt cá nhân.
+
+---
+
+## SLIDE 24 / 28 — Section Break: So sánh & Landscape
+
+> "Phần 7 — Tool landscape 2026."
+
+---
+
+## SLIDE 25 / 28 — AI Tool Landscape 2026
+
+> "4 tool lớn đang có:
+>
+> **GitHub Copilot** — tích hợp VS Code/GitHub, có instructions/prompts/skills. Phù hợp nhất nếu công ty đã cấp license.  
+> **Claude Code** — agentic coding mạnh, MCP rất mạnh. Cần license riêng.  
+> **Cursor** — AI-first IDE, codebase indexing, agents. Nhược điểm: đổi IDE tốn adoption cost.  
+> **OpenAI Codex** — multi-agent song song, sandbox, long-running tasks. Cần Codex plan riêng.
+>
+> AI_SKILLS không cạnh tranh với các tool này. Nó là governance layer áp lên bất kỳ tool nào. Tool đổi, governance vẫn còn.
+>
+> Hiện tại dùng Copilot vì công ty đã có license — không tốn thêm chi phí."
+
+---
+
+## SLIDE 26 / 28 — Section Break: KPI & Q&A
+
+> "Phần cuối — KPI, Roadmap, Q&A."
+
+---
+
+## SLIDE 27 / 28 — KPIs đề xuất & Roadmap
+
+> "6 KPI để đo:  
+> **PR review findings** — số lỗi repeated trước/sau pilot. Giảm = tốt.  
+> **Lead time** — từ ticket đến PR ready.  
+> **Missing test/docs** — số PR bị comment thiếu.  
+> **Onboarding speed** — dev mới dùng explain/analyze prompts hiểu nhanh hơn.  
+> **Risk caught early** — issue phát hiện sớm qua security/review prompt.  
+> **AI adoption quality** — số dev dùng prompt chuẩn thay vì prompt tự do.
+>
+> Roadmap 3 phase:  
+> **Phase 1 — Adoption:** README, quickstart, 5 prompt hằng ngày, PR checklist.  
+> **Phase 2 — Mapping:** map rule theo architecture thật, approved components list, blocked patterns.  
+> **Phase 3 — Scale:** PR template, risk assessment, pilot dashboard, multi-repo."
+
+Bắt đầu từ Phase 1 là đủ.
+
+---
+
+## SLIDE 28 / 28 — Q&A / Closing
+
+> "5 điểm mang về:
+>
+> 1. Tool nào cũng đủ mạnh — khác biệt là ai có guardrails tốt hơn
+> 2. AI_SKILLS = governance layer: Instructions + Prompts + Agents + Skills + Docs
+> 3. Nhanh hơn nhưng vẫn có rule, review, test, docs, audit trail
+> 4. Tận dụng Copilot license sẵn — không tốn thêm
+> 5. Rule banking phải thuộc về team, không phụ thuộc tool vendor
+>
+> Đây không phải project prompt cá nhân. Đây là AI engineering process cho banking — có thể review, improve và scale."
+
+Mở Q&A.
+
+---
+
+## Câu hỏi thường gặp
+
+**Q: Có bắt buộc dùng không?**  
+Hiện tại khuyến nghị. Phase 3 sẽ có pre-push hook để enforce chính thức.
+
+**Q: Dev bỏ qua rule thì sao?**  
+Không có block hoàn toàn. Có pre-push governance check script — warn hoặc block trước khi push. Human review là bước quyết định cuối.
+
+**Q: Cần đổi IDE hay cài thêm gì không?**  
+Không. Chạy trong VS Code + Copilot hiện tại. Copy `.github/` vào repo là xong.
+
+**Q: Phù hợp với project cụ thể không?**  
+Package thiết kế standalone. Phase 2 sẽ customize rule theo architecture thật của từng project.
+
+**Q: Copilot có đọc hết `.github/` không?**  
+`copilot-instructions.md` load tự động. Prompts, agents, skills phải reference cụ thể trong chat — AI không tự load tất cả.
+
+**Q: Sao không dùng Cursor hay Claude Code?**  
+AI_SKILLS thiết kế tool-agnostic. Chuyển tool sau vẫn dùng được rule này. Copilot hợp lý hiện tại vì không tốn thêm chi phí.
+
+**Q: Idempotency và concurrency AI có tự check không?**  
+Có — nếu load đúng skill và prompt. `banking-grade-engineering` skill và `/test` prompt đều có checklist idempotency và concurrency. AI sẽ flag nếu thiếu, nhưng dev vẫn phải verify output.
+
+---
+
+## Timing guide
+
+| Phần                          | Slides | Thời gian    |
+| ----------------------------- | ------ | ------------ |
+| Opening + Agenda + Mục tiêu   | 01–03  | 3 phút       |
+| Bối cảnh Banking              | 04–07  | 8 phút       |
+| AI Agent                      | 08–10  | 5 phút       |
+| Architecture                  | 11–15  | 8 phút       |
+| Demo Flow                     | 16–19  | 10 phút      |
+| Giá trị + So sánh + Landscape | 20–25  | 6 phút       |
+| KPI + Roadmap + Closing       | 26–28  | 5 phút       |
+| Q&A buffer                    | —      | 5 phút       |
+| **Tổng**                      |        | **~45 phút** |

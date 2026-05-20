@@ -35,3 +35,20 @@ Output:
 - unresolved questions
 
 Follow `.github/copilot-instructions.md`, `.github/copilot/workflow-playbook.md`, `.github/copilot/codebase-analysis-playbook.md`, and `.github/copilot/banking-grade-engineering.md`.
+
+## Runtime metadata
+
+- model: `inherit`
+- tools: `Read, Grep, Glob`
+- mcpServers: `[filesystem-docs]`
+- permissionMode: `plan`
+- memory: `project`
+- isolation: `none`
+- maxTurns: 20
+- skills: `[planning-governance, banking-grade-engineering, system-analysis]`
+- hooks:
+  - PreToolUse: `[]`
+  - PostToolUse: `[]`
+  - SubagentStop: `[]`
+
+Gate: planner output is embedded verbatim into the PR body for asynchronous human review at merge time; no mid-loop HALT. CODEOWNERS + branch protection enforce human review at merge. See `.github/copilot/agent-runtime-policy.md`.

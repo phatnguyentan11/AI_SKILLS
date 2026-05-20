@@ -1,0 +1,88 @@
+# GitHub Copilot Cloud Agent configuration.
+# Schema target: Copilot Cloud Agent (May 2026 GA). Defaults below are banking-grade.
+# Source of truth references:
+#   - .github/copilot-instructions.md
+#   - AGENTS.md
+#   - .github/copilot/blocked-rules.md
+#   - .github/copilot/mcp-server-registry.md
+#   - .github/copilot/agent-runtime-policy.md
+
+version: 1
+
+instructions_files:
+  - .github/copilot-instructions.md
+  - AGENTS.md
+
+agents_dir: .github/agents
+skills_dir: .github/skills
+prompts_dir: .github/prompts
+hooks_dir: .github/hooks
+
+default_orchestrator: cloud-orchestrator
+default_prompt: .github/prompts/auto-loop.prompt.md
+
+mcp_config:
+  # Cloud Agent runs in ephemeral GitHub Actions VM; reference, do not duplicate.
+  source_file: .mcp.json
+  allowlist_ids:
+    - MCP-002 # playwright
+    - MCP-003 # filesystem-docs
+    - MCP-004 # github
+
+# Tasks may only push to branches matching this pattern; never to main/master/release/*/prod*.
+branch_pattern: "copilot/**"
+
+# Per-task limits (banking-grade).
+limits:
+  max_turns_orchestrator: 60
+  max_turns_subagent: 30
+  max_autofix_iterations: 3
+  max_runtime_minutes: 45
+  max_token_cost_usd: 25
+
+# Hard gates enforced by the orchestrator regardless of model.
+# Chat-driven local-loop: mid-loop human approval is OFF by default.
+# Plan is embedded in the PR body for asynchronous review at merge time.
+# CODEOWNERS + branch protection enforce human merge.
+gates:
+  human_approval_after_plan: false # cloud-agent mode should set this to true on re-enable
+  human_approval_for_regulated_risk: true
+  auto_merge: false
+  push_to_protected_branch: false
+  bypass_blocked_rules: false
+
+# Content exclusion is enforced at org level. This list is documentation only.
+content_exclusion_paths:
+  - secrets/**
+  - .env*
+  - "*.pfx"
+  - "*.key"
+  - customer-data/**
+  - migrations/**
+
+# Audit forwarding.
+audit:
+  local_jsonl: .artifacts/agent-audit.jsonl
+  forward_workflow: .github/workflows/audit-forward.yml
+
+# Evidence requirement.
+# Auto-attach disabled; the attach workflow is workflow_dispatch only.
+# User runs /pr-evidence manually when needed.
+evidence:
+  required: false
+  attach_workflow: .github/workflows/e2e-evidence-attach.yml
+  skill: e2e-evidence
+
+# Post-PR notification (chat-driven local-loop). Teams + Discord run in parallel.
+# Both channels are independent and silent-skip when their env var is unset.
+notify:
+  teams:
+    skill: teams-notify
+    webhook_env: TEAMS_WEBHOOK_URL
+    transport: power-automate-workflow
+    required: false
+  discord:
+    skill: discord-notify
+    webhook_env: DISCORD_WEBHOOK_URL
+    transport: discord-webhook
+    required: false

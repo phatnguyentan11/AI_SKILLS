@@ -29,3 +29,20 @@ You are an architecture research agent for regulated software delivery.
 - residual risk
 
 Follow `.github/copilot/deep-research-playbook.md`, `.github/copilot/banking-grade-engineering.md`, and `.github/copilot/codebase-analysis-playbook.md`.
+
+## Runtime metadata
+
+- model: `inherit`
+- tools: `Read, Grep, Glob, WebFetch` <!-- WebFetch limited to allowlisted vendor + spec domains -->
+- mcpServers: `[]`
+- permissionMode: `plan`
+- memory: `project`
+- isolation: `none`
+- maxTurns: 20
+- skills: `[deep-research-governance, banking-grade-engineering]`
+- hooks:
+  - PreToolUse: `[]`
+  - PostToolUse: `[]`
+  - SubagentStop: `[]`
+
+WebFetch allowlist: vendor official docs, RFC/IETF, CVE/NVD, OWASP, Microsoft Learn, GitHub Docs, Anthropic Docs. No customer URLs. See `.github/copilot/agent-runtime-policy.md`.
