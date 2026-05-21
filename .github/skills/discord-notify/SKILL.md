@@ -1,13 +1,13 @@
 ---
 name: discord-notify
-description: Post a sanitized embed to a Discord channel via an incoming webhook. Reads webhook URL from env DISCORD_WEBHOOK_URL. Redacts secrets and PII patterns. Used in parallel with teams-notify at the end of /chat-to-pr. Triggered by "notify discord", "post to discord", or "send PR ping".
+description: Post a sanitized embed to a Discord channel via an incoming webhook. Reads webhook URL from env DISCORD_WEBHOOK_URL. Redacts secrets and PII patterns. Used in parallel with teams-notify as the final notification step of the Implementer PR agent flow. Triggered by "notify discord", "post to discord", or "send PR ping".
 ---
 
 # discord-notify
 
 ## When to use
 
-Final step of `/chat-to-pr`, in parallel with (or as an alternative to) `teams-notify`. Sends a one-embed ping to the maintainer with the PR URL, title, risk class, and a one-line plan summary. If `DISCORD_WEBHOOK_URL` is unset, the loop silently skips this skill (no warning, no failure).
+Final step of the Implementer PR agent flow, in parallel with (or as an alternative to) `teams-notify`. Sends a one-embed ping to the maintainer with the PR URL, title, risk class, and a one-line plan summary. If `DISCORD_WEBHOOK_URL` is unset, the loop silently skips this skill (no warning, no failure).
 
 ## What it does
 
@@ -25,7 +25,7 @@ Final step of `/chat-to-pr`, in parallel with (or as an alternative to) `teams-n
 - Never include reviewer names, customer IDs, internal bank IDs, or secret-shaped strings.
 - Network egress is limited to the Discord webhook host derived from the env var; verified by URL regex before POST.
 - The accompanying script `scripts/post-discord.ps1` is the only place HTTP is performed. Covered by approved exception **EX-003** in `.github/copilot/blocked-rules.md` (BR-SKILL-001).
-- Silent skip when env unset: no console output, no warning, no exit-code change. This is intentional per the `/chat-to-pr` step-9 contract.
+- Silent skip when env unset: no console output, no warning, no exit-code change. This is intentional per the Implementer PR agent step-8 contract.
 
 ## Inputs
 
@@ -45,7 +45,7 @@ Final step of `/chat-to-pr`, in parallel with (or as an alternative to) `teams-n
 
 - `scripts/post-discord.ps1`
 - `.github/prompts/notify-discord.prompt.md`
-- `.github/prompts/chat-to-pr.prompt.md`
+- `.github/agents/implementer-pr.agent.md`
 - `.github/skills/teams-notify/SKILL.md` (parallel sibling)
 - `.github/copilot/blocked-rules.md` (EX-003, BR-LOG-005)
 - Discord Developer Docs: "Execute Webhook" endpoint.

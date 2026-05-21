@@ -4,10 +4,10 @@
   Post a sanitized embed to a Discord channel via incoming webhook.
 .DESCRIPTION
   Reads webhook URL from env DISCORD_WEBHOOK_URL. Redacts secrets/PII patterns. Non-blocking on failure.
-  Silent skip when env is unset (no console output) per /chat-to-pr step-9 contract.
+  Silent skip when env is unset (no console output) per implementer-pr step-8 contract.
   Covered by approved exception EX-003 in .github/copilot/blocked-rules.md (BR-SKILL-001).
 .PARAMETER PrUrl
-  GitHub PR URL when Status=success. When Status=failed|blocked it may be any opaque label such as 'local://.github/plans/tasks/<file>.md'.
+  GitHub PR URL when Status=success. When Status=failed|blocked it may be any opaque label such as 'local://.github/plans/<ts>-<slug>/00-overview.md'.
 .PARAMETER Title
   PR title. Sanitized + truncated to 200 chars.
 .PARAMETER RiskClass
@@ -17,7 +17,7 @@
 .PARAMETER Status
   success | failed | blocked. Default: success. failed/blocked enables fail-notify mode (relaxes PrUrl validation, changes embed title + color).
 .PARAMETER RequiredAction
-  Optional one-line instruction for the user (e.g. 'Fix BR-CLOUD-001 in .github/copilot/blocked-rules.md then re-run /chat-to-pr'). Shown as a bold embed field on failed/blocked cards. Sanitized + truncated to 200 chars.
+  Optional one-line instruction for the user (e.g. 'Fix BR-CLOUD-001 in .github/copilot/blocked-rules.md then re-run Implementer PR agent'). Shown as a bold embed field on failed/blocked cards. Sanitized + truncated to 200 chars.
 .PARAMETER DryRun
   Print payload, do not POST.
 #>
@@ -106,7 +106,7 @@ $safeRequiredAction = Limit-Length (Redact-Secrets (Remove-Ansi $RequiredAction)
 
 $embedTitle = switch ($Status) {
   'success' { 'PR ready for review' }
-  'failed'  { 'FAIL: chat-to-pr loop aborted' }
+  'failed'  { 'FAIL: implementer-pr loop aborted' }
   'blocked' { 'BLOCKED: action required' }
   'pending' { "\u23f3 Pending \u2014 confirm in VS Code" }
 }
@@ -139,7 +139,7 @@ $embed = [ordered]@{
     [ordered]@{ name = 'Time (UTC)'; value = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm:ss'); inline = $true },
     [ordered]@{ name = 'Reference'; value = $safePrLabel; inline = $false }
   )
-  footer      = [ordered]@{ text = 'chat-to-pr' }
+  footer      = [ordered]@{ text = 'implementer-pr' }
   timestamp   = (Get-Date).ToUniversalTime().ToString('o')
 }
 if ($isHttpUrl) { $embed.url = $PrUrl }
@@ -151,7 +151,7 @@ if ($Status -ne 'success' -and $Status -ne 'pending' -and -not [string]::IsNullO
 }
 
 $payload = [ordered]@{
-  username = 'chat-to-pr'
+  username = 'implementer-pr'
   embeds   = @($embed)
 }
 

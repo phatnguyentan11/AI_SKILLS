@@ -24,4 +24,14 @@ Create a plan with:
 
 Do not implement during this prompt unless the user explicitly asks.
 
+## Update existing plan
+
+If a plan folder already exists for this task under `.github/plans/`:
+
+- **Do not create a new folder.** Edit files inside the existing folder.
+- Update `00-overview.md` for scope, risk, rollback, approvals, or unresolved question changes.
+- Update the appropriate `0N-phase-*.md` for phase-specific task changes.
+- Append a `## Plan Update <N> (<UTC-timestamp>)` section to `00-overview.md` listing what changed.
+- Never discard existing content.
+
 Follow `.github/copilot-instructions.md`, `.github/copilot/workflow-playbook.md`, and `.github/copilot/codebase-analysis-playbook.md`.

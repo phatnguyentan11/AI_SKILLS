@@ -19,20 +19,153 @@ Responsibilities:
 
 Output:
 
-- goal
-- scope
-- non-goals
-- codebase/system context
-- affected files
-- business logic and data flow
-- plan phases
-- security/privacy/data impact
-- risks
-- rollback notes
-- verification commands
-- docs updates
-- approvals needed
-- unresolved questions
+Always decompose the plan into **phases** (minimum 2, no maximum). Write output as a **folder** of files — never a single file.
+
+### Folder naming
+
+```
+.github/plans/<UTC-yyyymmdd-HHMMSS>-<branch-slug>/
+```
+
+- Timestamp: UTC at the moment of plan creation.
+- `branch-slug`: kebab-case, ASCII, matches the intended `copilot/<branch-slug>` branch.
+- One folder per task. Do not create a new folder for the same task — whether retrying after failure or updating after user feedback. All updates append to or edit files inside the original folder.
+
+### Files to write (always, in this order)
+
+**`00-overview.md`** — master index:
+
+```markdown
+# <one-line goal>
+
+| Field           | Value                                      |
+| --------------- | ------------------------------------------ |
+| Run ID          | <UTC-yyyymmdd-HHMMSS>-<branch-slug>        |
+| Branch          | copilot/<branch-slug>                      |
+| Risk class      | low \| medium \| high \| regulated         |
+| Requested by    | <user handle or "local">                   |
+| Max attempts    | 3                                          |
+| Phases          | <N> — list each as `01-phase-<name>.md`    |
+
+## Goal
+
+<2–5 sentences>
+
+## Scope
+
+- Affected files: …
+- Affected business flows: …
+- Affected data: …
+
+## Non-goals
+
+- …
+
+## Risks
+
+| ID  | Risk | Mitigation |
+| --- | ---- | ---------- |
+
+## Rollback
+
+<one paragraph — what to revert and how to verify>
+
+## Verification commands
+
+```powershell
+pwsh -File .github/scripts/lint-skills.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .github/scripts/pre-push-governance-check.ps1 -Mode Warn
+```
+
+## Docs updates
+
+- `.github/docs/project-changelog.md`
+- `.github/docs/feature-delivery-log.md`
+
+## Approvals needed
+
+- …
+
+## Unresolved questions
+
+- …
+```
+
+**`0N-phase-<name>.md`** — one file per phase (e.g. `01-phase-analysis.md`, `02-phase-implement.md`):
+
+```markdown
+# Phase <N>: <Phase Title>
+
+| Field       | Value                   |
+| ----------- | ----------------------- |
+| Phase       | <N> of <total>          |
+| Status      | planned                 |
+
+## Goal
+
+<1–3 sentences for this phase only>
+
+## Affected files
+
+| File | Change |
+| ---- | ------ |
+
+## Tasks
+
+1. …
+2. …
+
+## Rollback checkpoint
+
+<what to undo if this phase fails>
+
+## Verification (attempt 1)
+
+| Command | Result | Notes |
+| ------- | ------ | ----- |
+
+<!-- Retry sections appended in-place by implementer-pr -->
+```
+
+**`00-overview.md` Plan Update sections** — appended in-place each time user requests changes during the confirmation loop:
+
+```markdown
+## Plan Update <N> (<UTC-timestamp>)
+
+| Changed | Detail |
+| ------- | ------ |
+| <field> | <what changed and why> |
+```
+
+## Confirmation loop
+
+After writing all files, display to the user:
+
+```
+── PLAN READY ──
+Folder  : <plan_folder_path>
+Phases  : <list of 0N-phase-*.md>
+Goal    : <goal — max 1 line>
+Risk    : <risk_class>
+
+Type APPROVED to hand off to implementer-pr.
+Type CANCEL to discard.
+Or describe any changes needed — the plan will be updated in-place.
+```
+
+**HALT** — wait for user response:
+
+- `APPROVED` (exact, case-sensitive, trimmed, no other words) → done. Hand off plan folder path to implementer-pr.
+- `CANCEL` → append `## CANCELLED (<UTC-timestamp>)` to `00-overview.md`, stop.
+- Anything else (including `APPROVED` with additional text) → **update loop**:
+  1. Extract requested changes from user message.
+  2. Edit the relevant file inside the **existing** plan folder:
+     - Scope / risk / rollback / approvals / questions → `00-overview.md`
+     - Phase-specific tasks → the appropriate `0N-phase-*.md`
+  3. Never discard existing content. Append a `## Plan Update <N> (<UTC-timestamp>)` section to `00-overview.md` recording what changed and why.
+  4. Re-display the summary above.
+  5. **HALT** — repeat until a clean `APPROVED` is received.
+  6. Do **not** create a new folder. The original folder and timestamp are preserved.
 
 Follow `.github/copilot-instructions.md`, `.github/copilot/workflow-playbook.md`, `.github/copilot/codebase-analysis-playbook.md`, and `.github/copilot/banking-grade-engineering.md`.
 
@@ -51,4 +184,4 @@ Follow `.github/copilot-instructions.md`, `.github/copilot/workflow-playbook.md`
   - PostToolUse: `[]`
   - SubagentStop: `[]`
 
-Gate: planner output is embedded verbatim into the PR body for asynchronous human review at merge time; no mid-loop HALT. CODEOWNERS + branch protection enforce human review at merge. See `.github/copilot/agent-runtime-policy.md`.
+Gate: planner writes plan files to `.github/plans/<ts>-<slug>/` (folder with `00-overview.md` + phase files). The overview is embedded verbatim into the PR body for asynchronous human review at merge time; no mid-loop HALT. CODEOWNERS + branch protection enforce human review at merge. See `.github/copilot/agent-runtime-policy.md`.

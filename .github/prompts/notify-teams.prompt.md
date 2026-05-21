@@ -1,6 +1,6 @@
 ---
 name: notify-teams
-description: Post a sanitized Adaptive Card to a Microsoft Teams channel via Power Automate Workflow (incoming webhook). Used at the end of /chat-to-pr to ping the user with the PR URL. Webhook URL must come from env TEAMS_WEBHOOK_URL. No PII/secrets in the card.
+description: Post a sanitized Adaptive Card to a Microsoft Teams channel via Power Automate Workflow (incoming webhook). Used at the end of the Implementer PR agent flow to ping the user with the PR URL. Webhook URL must come from env TEAMS_WEBHOOK_URL. No PII/secrets in the card.
 ---
 
 # /notify-teams
@@ -9,7 +9,7 @@ Tiny helper prompt. Delegates to the `teams-notify` skill.
 
 ## Input
 
-- **Required:** `pr_url` — the URL returned by `gh pr create` when `status=success`. When `status=failed|blocked`, may be any opaque label such as `local://.github/plans/tasks/<file>.md` (max 512 chars).
+- **Required:** `pr_url` — the URL returned by `gh pr create` when `status=success`. When `status=failed|blocked`, may be any opaque label such as `local://.github/plans/<ts>-<slug>/00-overview.md` (max 512 chars).
 - **Required:** `title` — short PR title (already sanitized by the conventional-commit step).
 - **Optional:** `status` — `success` (default) | `failed` | `blocked`. Drives card title + color and relaxes `pr_url` validation when not `success`.
 - **Optional:** `risk_class` — `low` | `medium` | `high` | `regulated`. Default `low`. For non-success status, `low` is escalated to `high` for the card color only.
@@ -40,5 +40,5 @@ Tiny helper prompt. Delegates to the `teams-notify` skill.
 ## References
 
 - `.github/skills/teams-notify/SKILL.md`
-- `.github/prompts/chat-to-pr.prompt.md`
+- `.github/agents/implementer-pr.agent.md`
 - `.github/copilot/blocked-rules.md`

@@ -50,7 +50,6 @@ powershell -File .github/skills/mcp-integration-governance/scripts/verify-mcp.ps
 | VS Code Copilot Chat | `.vscode/mcp.json` (workspace-level)                            |
 | Claude Code          | `.mcp.json` (project-level)                                     |
 | Cursor               | `.mcp.json` (project-level)                                     |
-| Copilot Cloud Agent  | `.github/copilot/cloud-agent-config.yml` referencing both files |
 
 ## Troubleshooting
 

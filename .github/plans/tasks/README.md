@@ -1,6 +1,12 @@
-# `.github/plans/tasks/` — Per-run plan files
+# `.github/plans/tasks/` — Legacy plan files (historical)
 
-This folder is the **audit trail** for every `/chat-to-pr` invocation. Every run **must** write its plan here before implementation; there are no exceptions.
+> **Deprecated.** New plans are written as folders at `.github/plans/<UTC-yyyymmdd-HHMMSS>-<branch-slug>/`  
+> containing `00-overview.md` + one `0N-phase-<name>.md` per phase.  
+> Files here are kept as an **audit trail only**. Do not create new files in this folder.
+
+---
+
+This folder is the **audit trail** for every delivery task. Every task **must** have a plan file here before implementation; there are no exceptions.
 
 Phase plans (long-lived, hand-curated) live in `.github/plans/phase-*.md` — do not put those here.
 
@@ -10,7 +16,7 @@ Phase plans (long-lived, hand-curated) live in `.github/plans/phase-*.md` — do
 <UTC-yyyymmdd-HHMMSS>-<branch_slug>.md
 ```
 
-- Timestamp is UTC at the moment of plan creation (step 3 of `/chat-to-pr`).
+- Timestamp is UTC at the moment of plan creation (step 1 of the Planner agent).
 - `branch_slug` matches the working branch `copilot/<branch_slug>` (kebab-case, ASCII).
 - One file per run. Retries append in-place; they do not create new files.
 
@@ -97,11 +103,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .github/scripts/pre-push-gov
 
 ## Why this exists
 
-Banking-grade governance requires every code change to have a written plan + retry log that a human can inspect after the fact. The `/chat-to-pr` loop runs autonomously, so the plan file is the only artifact regulators can rely on to reconstruct what the AI did and why.
+Banking-grade governance requires every code change to have a written plan + retry log that a human can inspect after the fact. The Planner + Implementer PR two-agent flow runs with a confirmation gate, so the plan file is the artifact regulators can rely on to reconstruct what the AI did and why.
 
 See:
 
-- [.github/prompts/chat-to-pr.prompt.md](../../prompts/chat-to-pr.prompt.md)
+- [.github/agents/planner.agent.md](../../agents/planner.agent.md)
+- [.github/agents/implementer-pr.agent.md](../../agents/implementer-pr.agent.md)
 - [.github/agents/planner.agent.md](../../agents/planner.agent.md)
 - [.github/copilot/blocked-rules.md](../../copilot/blocked-rules.md)
 ```

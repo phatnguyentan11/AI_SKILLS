@@ -7,7 +7,7 @@ Purpose: define strict AI-assisted development controls for software work in a b
 | Gate | Required output |
 | --- | --- |
 | Context discovery | Relevant files, docs, configs, tests, and current behavior |
-| Plan before dev | Scope, non-goals, affected files, data impact, security risk, rollback, tests, docs, approvals |
+| Plan before dev (BR-PLAN-001) | Scope, non-goals, affected files, data impact, security risk, rollback, tests, docs, approvals — see `blocked-rules.md` |
 | Implementation | Minimal durable change, existing patterns, no fake integrations, no hidden risk |
 | Verification | Compile/typecheck/lint/tests/security checks or explicit unrun-check note |
 | Line review | Every changed line reviewed for correctness, security, privacy, data integrity, auditability |

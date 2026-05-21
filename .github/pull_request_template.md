@@ -56,7 +56,7 @@
 
 | Field               | Value                                                                                                             |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Orchestrator        | chat-to-pr (single prompt) — or cloud-orchestrator if cloud-agent mode                                            |
+| Orchestrator        | planner → implementer-pr                                                                                         |
 | Skills used         | banking-grade-engineering, system-analysis, planning-governance, secure-code-review, dotnet-testing, teams-notify |
 | Models              | inherit                                                                                                           |
 | MCP servers used    | filesystem-docs, github, playwright (optional)                                                                    |
