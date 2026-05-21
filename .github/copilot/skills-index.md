@@ -33,7 +33,6 @@ A skill is promoted only when it is:
 | MCP Integration Governance | `.github/skills/mcp-integration-governance/SKILL.md` | Azure DevOps, Slack, database schema, and enterprise MCP connector controls               |
 | Deep Research Governance   | `.github/skills/deep-research-governance/SKILL.md`   | Source-backed research, architecture comparison, and ADR-ready reports                    |
 | E2E Evidence               | `.github/skills/e2e-evidence/SKILL.md`               | Capture Playwright artifacts, run PII heuristic, attach screenshots to a PR comment       |
-| Cloud Agent Runbook        | `.github/skills/cloud-agent-runbook/SKILL.md`        | Operational runbook for the Copilot Cloud Agent integration                               |
 | Teams Notify               | `.github/skills/teams-notify/SKILL.md`               | Post a sanitized Adaptive Card to MS Teams via Power Automate Workflow webhook            |
 | Discord Notify             | `.github/skills/discord-notify/SKILL.md`             | Post a sanitized embed to Discord via incoming webhook (parallel sibling of teams-notify) |
 

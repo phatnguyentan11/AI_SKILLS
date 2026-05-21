@@ -1,5 +1,7 @@
 # Agent Runtime Policy
 
+> **Numeric source of truth**: `.copilot-settings.json` at workspace root. Values in tables below are defaults; the settings file is the canonical reference.
+
 Applies to every subagent declared in `.github/agents/*.agent.md` and every Copilot/Claude/Cursor/Cloud Agent task that consumes them.
 
 ## Defaults
@@ -27,22 +29,24 @@ Applies to every subagent declared in `.github/agents/*.agent.md` and every Copi
 | planner            | ✓    | —                   | —                                                                                                                                       | filesystem | —                              |
 | research-architect | ✓    | —                   | —                                                                                                                                       | —          | WebFetch (allowlisted domains) |
 | code-reviewer      | ✓    | —                   | ✓ (`git status/diff/log/add/commit/push`, `gh pr view/create/status`, `pwsh -File .github/scripts/*`, `dotnet build/test/format`, lint) | —          | —                              |
+| implementer-pr     | ✓    | ✓                   | ✓ (`git worktree add/remove`, `git add/commit/push`, `gh pr create`, `pwsh -File .github/scripts/*`, `dotnet build/test/format`, lint)  | filesystem | —                              |
 | security-reviewer  | ✓    | —                   | ✓ (read-only)                                                                                                                           | —          | —                              |
 | debugger           | ✓    | ✓                   | ✓                                                                                                                                       | filesystem | —                              |
 | tester             | ✓    | ✓ (test files only) | ✓                                                                                                                                       | playwright | localhost only                 |
 | e2e-tester         | ✓    | —                   | ✓                                                                                                                                       | playwright | allowlisted test domains       |
-| docs-manager       | ✓    | ✓ (docs only)       | —                                                                                                                                       | filesystem | —                              |
-| cloud-orchestrator | —    | —                   | —                                                                                                                                       | —          | — (only spawns other agents)   |
+| docs-manager       | ✓    | ✓ (docs only)       | —                                                                                                                                       | filesystem | — |
 
 ## Hard prohibitions
 
 - `bypassPermissions` mode — BLOCKED everywhere.
 - `--dangerously-skip-permissions` flag — BLOCKED.
-- Subagent nesting (subagent spawning another subagent) — BLOCKED; only `cloud-orchestrator` spawns.
+- Subagent nesting (subagent spawning another subagent) — BLOCKED for all agents.
 - Writing to `secrets/`, `.env*`, `*.pfx`, `*.key`, `customer-data/`, `migrations/` without explicit Edit-tool + human approval.
 - Reading `.git/`, `.copilot/auth/`, OS keyring directly.
 - `git push --force`, `git push --no-verify`, `--no-verify` of any kind.
 - Branch creation matching `main`, `master`, `release/*`, `prod*`.
+- **BR-IMPL-001** — `implementer-pr` (and any implementation path) starting edits when the user's last confirmation response contains updates or change requests — BLOCKED. Update plan and re-confirm first.
+- **BR-IMPL-002** — `implementer-pr` running without a verified existing plan folder under `.github/plans/` — BLOCKED.
 
 ## Audit
 

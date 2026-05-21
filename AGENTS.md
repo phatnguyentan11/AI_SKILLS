@@ -8,10 +8,11 @@ Open standard ([agents.md](https://agents.md/)) read by GitHub Copilot, Claude C
 - Source-of-truth instruction file: `.github/copilot-instructions.md`.
 - Blocked rules (highest priority): `.github/copilot/blocked-rules.md`.
 - Plans (must approve before implement): `.github/plans/README.md`.
+- Numeric settings (token limits, max turns, effort caps): `.copilot-settings.json` (root, same level as `.mcp.json`).
 
 ## Default behavior
 
-- **Plan before edit.** For any feature/fix/migration/security/data/operational change, produce a plan first and wait for explicit human approval before writing code.
+- **Plan before edit (BR-PLAN-001).** For any feature/fix/migration/security/data/operational change, produce a plan first and wait for explicit human approval before writing code. Authoritative definition: `.github/copilot/blocked-rules.md` § BR-PLAN-001.
 - **Reference-first.** Read existing instructions, agents, skills, prompts under `.github/` before creating new ones.
 - **Component-first.** Search `.github/agents/`, `.github/skills/`, `.github/prompts/`, `.github/copilot/`, and target codebase for approved components before generating new helpers/wrappers/middleware.
 - **No silent code.** Every change must declare: scope, affected files, security/privacy/data impact, risks, rollback, verification, docs impact.
@@ -38,7 +39,7 @@ Open standard ([agents.md](https://agents.md/)) read by GitHub Copilot, Claude C
 ## Prompt defaults
 
 - Prompt catalog: `.github/copilot/prompt-catalog.md`.
-- For end-to-end requirement→PR loop, use `.github/prompts/chat-to-pr.prompt.md`.
+- For end-to-end requirement→PR loop, use **Planner agent** (create plan) then **Implementer PR agent** (implement + open PR).
 
 ## Verification commands (Windows / PowerShell)
 

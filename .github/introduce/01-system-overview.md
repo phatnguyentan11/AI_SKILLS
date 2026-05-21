@@ -2,14 +2,14 @@
 
 Project AI là một **AI development operating layer** nằm trong `.github/`. Nó không phải chatbot service, không phải model gateway, không phải runtime backend. Nó là bộ luật, workflow, prompt, agent, skill, docs, local hook **và một auto-loop nhẹ** để Copilot/Claude Code làm việc như một đồng đội kỹ thuật có kỷ luật, kết thúc ở "PR opened, awaiting human review".
 
-> Chế độ mặc định: chat-driven local loop (`/chat-to-pr`); Teams + Discord notify song song; Cloud-Agent path **deferred**, giữ file để bật lại sau.
+> Workflow mặc định: **Planner agent** (tạo plan) → **Implementer PR agent** (implement + open PR); Teams + Discord notify; không auto-merge.
 
 ## Big picture
 
 ```mermaid
 flowchart TB
     User["Developer / Tech Lead"] --> Chat["Copilot Chat / Claude Code"]
-    Chat --> Entry["/chat-to-pr<br/>(primary entry)"]
+    Chat --> Entry["Planner agent<br/>(create plan)"]
     Entry --> Package[".github package"]
 
     Package --> Rules["Rules<br/>instructions + blocked-rules"]
@@ -60,7 +60,7 @@ flowchart TB
     L2 --> L3["Layer 3<br/>Knowledge base<br/>copilot/*.md + MCP registry"]
     L3 --> L4["Layer 4<br/>Agents (12)<br/>planner, system-analyst, reviewer..."]
     L4 --> L5["Layer 5<br/>Skills (20)<br/>banking-grade, secure-review, testing..."]
-    L5 --> L6["Layer 6<br/>Prompts (30)<br/>/chat-to-pr, /plan, /review..."]
+    L5 --> L6["Layer 6<br/>Prompts (28)<br/>/plan, /review, /devloop..."]
     L6 --> L7["Layer 7<br/>Hooks + scripts + workflows<br/>pre-push, lint, governance-check"]
     L7 --> L8["Layer 8<br/>Notify channels<br/>Teams + Discord webhooks"]
 
@@ -102,7 +102,7 @@ Không bật trong active path (giữ artifact để re-enable sau):
 - Cloud Coding Agent action (`uses: github/copilot-cloud-agent@v1`) — chờ org GA.
 - Auto-merge, auto-attach Playwright evidence, mid-loop human-approve gate.
 
-## Luồng delivery chuẩn (`/chat-to-pr`)
+## Luồng delivery chuẩn (Planner → Implementer PR)
 
 ```mermaid
 sequenceDiagram
@@ -113,7 +113,7 @@ sequenceDiagram
     participant GH as GitHub
     participant Notify as Teams / Discord
 
-    Dev->>Chat: /chat-to-pr "requirement..."
+    Dev->>Chat: Planner agent "requirement..."
     Chat->>Agent: intake + sanitize (strip prompt-injection)
     Agent->>Agent: analyze (system + business-logic skill)
     Agent->>Agent: plan (banking-grade, written into PR body)
@@ -137,7 +137,7 @@ sequenceDiagram
 | AI bỏ qua security/privacy            | Banking gates, `secure-code-review`, `secret-scan-hook`, blocked data rules      |
 | AI nói xong nhưng không test          | Evidence-required, `testing-verification`, `dotnet-testing`, delivery log        |
 | Docs bị lệch implementation           | Docs base, `project-changelog.md`, `feature-delivery-log.md`                     |
-| Prompt-injection từ requirement paste | Step 1 `/chat-to-pr` strip control chars + injection markers, treat as data      |
+| Prompt-injection từ requirement paste | Planner agent strip control chars + injection markers, treat as data             |
 | Secret/PII rò qua webhook             | `teams-notify` / `discord-notify` redact PAN/CVV/token/email, cap 4 KB           |
 | Cloud-Agent rủi ro chưa được duyệt    | Action block ẩn; chỉ chạy intake dispatcher cho đến khi org GA + approval        |
 
@@ -152,7 +152,7 @@ flowchart TD
 
     Dev --> D1["02-huong-dan-su-dung.md"]
     Dev --> D2["04-quick-reference.md"]
-    Dev --> D3["/chat-to-pr prompt"]
+    Dev --> D3["Planner + Implementer PR agents"]
     Lead --> L1["01-system-overview.md"]
     Lead --> L2["copilot/copilot-architecture.md"]
     Lead --> L3["docs/project-docs-base.md"]
@@ -171,7 +171,7 @@ flowchart TD
 | `.github/copilot/blocked-rules.md`              | Rule cấm trung tâm (BR-\*) — ưu tiên cao nhất                        |
 | `.github/copilot/*.md`                          | Playbook, MCP registry, agent/prompt/skill catalog, assessment       |
 | `.github/instructions/*.instructions.md`        | Rule có `applyTo` theo path (ASP.NET, banking, package-kb)           |
-| `.github/prompts/*.prompt.md` (30)              | Slash-command workflows; entry chính: `/chat-to-pr`                  |
+| `.github/prompts/*.prompt.md` (28)              | Slash-command workflows; dùng `/devloop` cho full loop                           |
 | `.github/agents/*.agent.md` (12)                | Persona chuyên biệt (planner, system-analyst, reviewer, tester, …)   |
 | `.github/skills/*/SKILL.md` (20)                | Năng lực domain theo Anthropic Agent Skills 3-level                  |
 | `.github/hooks/*`                               | `pre-commit`, `pre-push`, 5 hook ps1 cho PreToolUse/PostToolUse/Stop |

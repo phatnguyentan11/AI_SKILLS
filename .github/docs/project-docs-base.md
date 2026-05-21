@@ -10,6 +10,7 @@ This document is the living docs base for the standalone `.github/` GitHub Copil
 
 This package contains banking-grade GitHub Copilot customization assets:
 
+- `.copilot-settings.json` — root-level numeric settings (token tier limits, agent runtime defaults, secret scan thresholds, notification payload caps, MCP review cadence). Cùng cấp với `.mcp.json`.
 - `.github/copilot-instructions.md`
 - `.github/copilot/blocked-rules.md`
 - `.github/instructions/*.instructions.md`

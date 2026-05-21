@@ -2,13 +2,17 @@
 
 Cheat sheet cho developer dùng Project AI hằng ngày.
 
-## One-liner
+## One-liner (Planner → Implementer PR)
 
 ```text
-/chat-to-pr requirement="<paste hoặc path/to/req.md>" branch_slug=<short-kebab> risk_class=<low|medium|high|regulated>
+# Bước 1: Planner agent
+Create a plan for: <yêu cầu> risk_class=<low|medium|high|regulated>
+
+# Bước 2: Sau khi duyệt → Implementer PR agent
+plan_file=.github/plans/<timestamp>-<slug>/
 ```
 
-Loop chạy: intake → analyze → plan → implement → review → test → commit → push → PR → notify (Teams + Discord, env-gated) → **STOP** (no auto-merge).
+Loop: analyze → plan → **APPROVED** → implement → review → test → commit → push → PR → notify → **STOP** (no auto-merge).
 
 ## Setup commands
 
@@ -32,14 +36,15 @@ Loop chạy: intake → analyze → plan → implement → review → test → c
 
 Cả hai webhook env cùng bỏ trống → loop silent-skip notify (không lỗi).
 
-## Prompt map (30 prompts)
+## Prompt map (28 prompts)
 
 ```mermaid
 mindmap
   root((Prompts))
-    Auto-loop
-      /chat-to-pr (default)
-      /auto-loop (deferred)
+    Delivery
+      Planner agent
+      Implementer PR agent
+      /devloop
       /loop-health
     Understand
       /scout
@@ -91,7 +96,7 @@ mindmap
 | Review security/privacy/audit                 | `security-reviewer`               |
 | Cập nhật docs / changelog / log               | `docs-manager`                    |
 | Nghiên cứu kiến trúc có nguồn                 | `research-architect`              |
-| Điều phối cloud-loop                          | `cloud-orchestrator` _(deferred)_ |
+| Điều phối toàn luồng                          | Planner → Implementer PR              |
 
 ## Skill map (19 skills, Anthropic 3-level)
 
@@ -101,7 +106,7 @@ mindmap
 | Code & architecture | `aspnet-core-governance`, `backend-api-governance`, `system-analysis`, `business-logic-analysis`  |
 | Data                | `database-data-integrity`                                                                         |
 | Test & verification | `dotnet-testing`, `testing-verification`, `root-cause-debugging`                                  |
-| Release & ops       | `release-devops-governance`, `cloud-agent-runbook`                                                |
+| Release & ops       | `release-devops-governance`                                                                       |
 | Integration         | `mcp-integration-governance`, `deep-research-governance`                                          |
 | E2E + notify        | `e2e-evidence`, `teams-notify`, `discord-notify`                                                  |
 
@@ -116,7 +121,7 @@ flowchart TD
     A --> F{"Cần docs?"}
     A --> G{"Cần ping / evidence?"}
 
-    B -- "Có" --> B1["/chat-to-pr"]
+    B -- "Có" --> B1["Planner → Implementer PR"]
     C --> C1["/scout + system-analyst"]
     C --> C2["/analyze-code"]
     D --> D1["/banking-plan trước"]
@@ -130,10 +135,15 @@ flowchart TD
 
 ## Good request templates
 
-End-to-end auto-loop:
+End-to-end delivery:
 
 ```text
-/chat-to-pr requirement="Thêm rate-limit 60 req/min cho POST /v1/transfers, fail-closed, ghi audit log không leak PII." branch_slug=transfers-rate-limit risk_class=high
+# Planner agent
+Create a plan for: Thêm rate-limit 60 req/min cho POST /v1/transfers, fail-closed, ghi audit log không leak PII.
+risk_class=high
+
+# Sau khi duyệt → Implementer PR agent
+plan_file=.github/plans/<timestamp>-transfers-rate-limit/
 ```
 
 Analyze:
@@ -185,11 +195,11 @@ Notify thủ công:
 | `.github/copilot/blocked-rules.md`                                               | Rule cấm trung tâm (BR-\*)               |
 | `.github/copilot/copilot-architecture.md`                                        | Kiến trúc package                        |
 | `.github/copilot/workflow-playbook.md`                                           | Delivery flow                            |
-| `.github/copilot/how-to-trigger-auto-loop.md`                                    | Path A/B/C trigger                       |
+| `.github/copilot/how-to-trigger-auto-loop.md`                                    | Hướng dẫn delivery flow (Planner → Implementer PR) |
 | `.github/copilot/agent-runtime-policy.md`                                        | Runtime policy cho subagent              |
 | `.github/copilot/mcp-server-registry.md`                                         | MCP server được duyệt                    |
 | `.github/copilot/agent-catalog.md` · `prompt-catalog.md` · `skills-index.md`     | Catalog 3 loại component                 |
-| `.github/prompts/chat-to-pr.prompt.md`                                           | Entry point chính                        |
+| `.github/agents/planner.agent.md` · `implementer-pr.agent.md`                    | Delivery agents chính                    |
 | `.github/scripts/pre-push-governance-check.ps1` · `lint-skills.ps1`              | Local governance                         |
 | `.github/docs/project-docs-base.md` · `project-changelog.md` · `threat-model.md` | Technical docs base + changelog          |
 | `.github/plans/README.md`                                                        | Plan-folder conventions + per-task index |

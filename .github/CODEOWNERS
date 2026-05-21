@@ -1,26 +1,25 @@
 # CODEOWNERS — banking-grade reviewer enforcement.
-# Current single-owner mode (solo maintainer). Add real teams (@org/team) as the bench grows
-# and migrate the security/architecture rows to dedicated teams before enabling
-# org-wide branch protection in shared environments.
+# Security-sensitive paths require 2 approvals (separation of duties — banking-grade).
+# Replace @<SECOND_REVIEWER> with @org/secops when team is onboarded.
+# Enable branch protection: Settings → Branches → Require review from Code Owners (min 2).
 
 # Default
 *                                       @nguyentanphatka
 
-# Governance core (highest sensitivity) — should move to @org/secops once team exists
-/.github/copilot/blocked-rules.md       @nguyentanphatka
-/.github/copilot/mcp-server-registry.md @nguyentanphatka
-/.github/copilot/agent-runtime-policy.md @nguyentanphatka
-/.github/copilot/cloud-agent-config.yml @nguyentanphatka
+# Governance core (highest sensitivity — 2 approvers required)
+/.github/copilot/blocked-rules.md        @nguyentanphatka  @<SECOND_REVIEWER>
+/.github/copilot/mcp-server-registry.md  @nguyentanphatka  @<SECOND_REVIEWER>
+/.github/copilot/agent-runtime-policy.md @nguyentanphatka  @<SECOND_REVIEWER>
 
 # Agents, skills, prompts
 /.github/agents/                        @nguyentanphatka
 /.github/skills/                        @nguyentanphatka
 /.github/prompts/                       @nguyentanphatka
 
-# Workflows + hooks + scripts
-/.github/workflows/                     @nguyentanphatka
-/.github/hooks/                         @nguyentanphatka
-/.github/scripts/                       @nguyentanphatka
+# Workflows + hooks + scripts (highest sensitivity — 2 approvers required)
+/.github/workflows/                      @nguyentanphatka  @<SECOND_REVIEWER>
+/.github/hooks/                          @nguyentanphatka  @<SECOND_REVIEWER>
+/.github/scripts/                        @nguyentanphatka  @<SECOND_REVIEWER>
 
 # Docs
 /.github/docs/                          @nguyentanphatka

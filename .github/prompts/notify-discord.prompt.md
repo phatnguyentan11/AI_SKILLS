@@ -1,6 +1,6 @@
 ---
 name: notify-discord
-description: Post a sanitized embed to a Discord channel via an incoming webhook. Used in parallel with /notify-teams at the end of /chat-to-pr to ping the user with the PR URL. Webhook URL must come from env DISCORD_WEBHOOK_URL. No PII/secrets in the embed.
+description: Post a sanitized embed to a Discord channel via an incoming webhook. Used in parallel with /notify-teams at the end of the Implementer PR agent flow to ping the user with the PR URL. Webhook URL must come from env DISCORD_WEBHOOK_URL. No PII/secrets in the embed.
 ---
 
 # /notify-discord
@@ -9,7 +9,7 @@ Tiny helper prompt. Delegates to the `discord-notify` skill.
 
 ## Input
 
-- **Required:** `pr_url` — the URL returned by `gh pr create` when `status=success`. When `status=failed|blocked`, may be any opaque label such as `local://.github/plans/tasks/<file>.md` (max 512 chars).
+- **Required:** `pr_url` — the URL returned by `gh pr create` when `status=success`. When `status=failed|blocked`, may be any opaque label such as `local://.github/plans/<ts>-<slug>/00-overview.md` (max 512 chars).
 - **Required:** `title` — short PR title (already sanitized by the conventional-commit step).
 - **Optional:** `status` — `success` (default) | `failed` | `blocked`. Drives embed title + color and relaxes `pr_url` validation when not `success`.
 - **Optional:** `risk_class` — `low` | `medium` | `high` | `regulated`. Default `low`.
@@ -21,7 +21,7 @@ Tiny helper prompt. Delegates to the `discord-notify` skill.
 - Webhook URL **must** be read from env `DISCORD_WEBHOOK_URL`. Never inline, never commit, never echo to chat.
 - Embed body **must** be sanitized by the `discord-notify` skill (strip ANSI, redact patterns for email/PAN/CVV/secrets, max 4 KB JSON).
 - Failure is **non-blocking** for the caller. Return a warning if the POST fails (incl. Discord 429 rate-limit); do not abort the parent loop.
-- When `DISCORD_WEBHOOK_URL` is unset, the skill silently exits (no warning, no log). This is intentional per the `/chat-to-pr` step-9 contract.
+- When `DISCORD_WEBHOOK_URL` is unset, the skill silently exits (no warning, no log). This is intentional per the Implementer PR agent step-8 contract.
 - Transport is the official Discord webhook endpoint (hosts: `discord.com`, `discordapp.com`, `ptb.discord.com`, `canary.discord.com`).
 
 ## Sequence
@@ -41,6 +41,6 @@ Tiny helper prompt. Delegates to the `discord-notify` skill.
 ## References
 
 - `.github/skills/discord-notify/SKILL.md`
-- `.github/prompts/chat-to-pr.prompt.md`
+- `.github/agents/implementer-pr.agent.md`
 - `.github/prompts/notify-teams.prompt.md` (parallel sibling)
 - `.github/copilot/blocked-rules.md` (EX-003, BR-LOG-005)
