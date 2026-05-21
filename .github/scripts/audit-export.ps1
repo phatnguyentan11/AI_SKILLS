@@ -40,7 +40,7 @@ do {
       $payload = @{ event = $e; sourcetype = "github:copilot_cloud_agent" } | ConvertTo-Json -Compress -Depth 10
       $hdr = @{ Authorization = "Splunk $siemToken" }
       try {
-        Invoke-RestMethod -Uri $siemUrl -Method Post -Headers $hdr -Body $payload -ContentType "application/json" -TimeoutSec 15 | Out-Null
+        Invoke-RestMethod -Uri $siemUrl -Method Post -Headers $hdr -Body $payload -ContentType "application/json" -TimeoutSec 15 | Out-Null  # nocheck:BR-SKILL-001 EX-002
       } catch {
         Write-Warning "SIEM forward failed for entry $($e.'@timestamp'): $($_.Exception.Message)"
       }

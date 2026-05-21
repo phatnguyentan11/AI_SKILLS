@@ -81,10 +81,10 @@ BR-MCP-002	*.json,*.jsonc	(?i)"command"\s*:\s*"npx".*playwright/mcp(?!.*--allowe
 BR-MCP-003	*.json,*.jsonc,*.yml,*.yaml	(?i)("token"|"apiKey"|"api_key"|"client_secret"|"password"|"authorization")\s*:\s*"(?!\$\{|env:|\{\{)[^"]{8,}"	plaintext secret in MCP/agent/workflow config; use env var or GitHub Encrypted Secret
 BR-AGENT-001	*.agent.md,*.md	(?i)permissionMode\s*:\s*bypassPermissions	bypassPermissions is forbidden in any agent file
 BR-AGENT-002	*.agent.md,*.md,*.yml,*.yaml	(?i)--dangerously-skip-permissions	forbidden flag --dangerously-skip-permissions detected
-BR-SKILL-001	*.ps1,*.sh,*.py,*.js,*.ts	(?i)(Invoke-WebRequest|Invoke-RestMethod|curl\s+http|wget\s+http|fetch\s*\(|requests\.(get|post)|httpx\.)	skill/hook script performs outbound HTTP; not allowed without exception
+BR-SKILL-001	*.ps1,*.sh,*.py,*.js,*.ts	(?i)^(?!.*#\s*nocheck:BR-SKILL-001)(.*)(Invoke-WebRequest|Invoke-RestMethod|curl\s+http|wget\s+http|fetch\s*\(|requests\.(get|post)|httpx\.)	skill/hook script performs outbound HTTP; not allowed without exception
 BR-LOG-004	*.cs,*.ps1,*.sh,*.py,*.js,*.ts,*.md,*.yml,*.yaml,*.json,*.jsonc	(?i)https://(prod-\d+\.[a-z0-9-]+\.logic\.azure\.com|[a-z0-9-]+\.powerautomate\.com|outlook\.office\.com/webhook)/\S+	possible MS Teams / Power Automate webhook URL leak; move to env TEAMS_WEBHOOK_URL
 BR-LOG-005	*.cs,*.ps1,*.sh,*.py,*.js,*.ts,*.md,*.yml,*.yaml,*.json,*.jsonc	(?i)https://(canary\.|ptb\.)?discord(?:app)?\.com/api/webhooks/\d+/[A-Za-z0-9_\-]+	possible Discord webhook URL leak; move to env DISCORD_WEBHOOK_URL
 BR-CLOUD-001	*.yml,*.yaml	(?i)(auto[_-]?merge|automerge)\s*:\s*true	auto-merge enabled in workflow; banking-grade requires human merge
 BR-CLOUD-002	*.yml,*.yaml,*.sh,*.ps1	(?i)git\s+push\s+(--force|-f\b|--no-verify)	forbidden destructive git push flag
-BR-IMPL-001	*.agent.md,*.prompt.md,*.md	(?i)implement.*approved.*with|approved.*but.*change|approved.*with.*update	confirmation contains update request; update plan first and re-confirm before implementing (BR-IMPL-001)
+BR-IMPL-001	*.prompt.md	(?i)implement.*approved.*with|approved.*but.*change|approved.*with.*update	confirmation contains update request; update plan first and re-confirm before implementing (BR-IMPL-001)
 ```

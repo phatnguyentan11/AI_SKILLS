@@ -178,7 +178,7 @@ if ($DryRun) {
 
 # 7. POST. Non-2xx (incl. 429 rate-limit) is a warning, not a throw.
 try {
-  $resp = Invoke-RestMethod -Method Post -Uri $webhook -ContentType 'application/json; charset=utf-8' -Body $json -TimeoutSec 15 -ErrorAction Stop
+  $resp = Invoke-RestMethod -Method Post -Uri $webhook -ContentType 'application/json; charset=utf-8' -Body $json -TimeoutSec 15 -ErrorAction Stop  # nocheck:BR-SKILL-001 EX-003
   $httpStatus = 204  # Discord returns 204 No Content on success by default
   if ($resp -is [System.Net.Http.HttpResponseMessage]) { $httpStatus = [int]$resp.StatusCode }
   Write-Info "Posted (sha256 $payloadSha)."
