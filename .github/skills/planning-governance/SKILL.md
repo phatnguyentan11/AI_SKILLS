@@ -1,6 +1,8 @@
 ---
 name: planning-governance
 description: Use before implementing any feature, fix, migration, refactor, production-risk change, security change, data change, API change, or operational change.
+version: 1.0.0
+last_reviewed: 2026-05-21
 ---
 
 # Planning Governance
@@ -26,4 +28,3 @@ Use before editing code or configuration unless the change is a trivial document
 - Do not start implementation if the plan has unresolved blocking questions.
 - Prefer narrow, reversible phases.
 - Do not hide risk to make a task look smaller.
-
