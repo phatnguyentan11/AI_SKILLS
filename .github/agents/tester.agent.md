@@ -28,7 +28,12 @@ Follow `.github/copilot-instructions.md`, `.github/copilot/workflow-playbook.md`
 ## Runtime metadata
 
 - model: `inherit`
-- tools: `Read, Grep, Glob, Edit, Write, Bash` <!-- Edit/Write restricted to test files only -->
+- tools: `Read, Grep, Glob, Edit, Write, Bash`
+  <!-- Edit/Write restricted to test files matching:
+       **/*.Tests.ps1, **/*.spec.ts, **/*.test.ts, **/*.spec.js, **/*.test.js,
+       **/*Test.cs, **/*Tests.cs, **/tests/**, **/test/**, **/__tests__/**,
+       **/*.test.tsx, **/*.spec.tsx
+  -->
 - mcpServers: `[playwright]`
 - permissionMode: `default`
 - memory: `project`

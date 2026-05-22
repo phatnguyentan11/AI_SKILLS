@@ -29,6 +29,9 @@ Loop chạy: intake → analyze → plan → implement → review → test → c
 | `TEAMS_WEBHOOK_URL`   | Không       | Power Automate Workflow webhook (Logic Apps / powerautomate.com). Không dùng classic O365 connector (deprecated 2024). |
 | `DISCORD_WEBHOOK_URL` | Không       | `discord.com/api/webhooks/<id>/<token>` từ channel Integrations.                                                       |
 | `GH_TOKEN`            | Khuyến nghị | `gh` CLI; hoặc dùng `gh auth login`.                                                                                   |
+| `POST_LINT_STRICT`    | Không       | Set `=1` để PostToolUse lint hook **blocking** (exit 2) thay vì warning. Secret-scan-on-write luôn blocking dù không set. |
+| `MCP_SESSION_STRICT`  | Không       | Set `=1` để session-start-check blocking khi MCP unreachable.                                                          |
+| `AI_RUN_ID`           | Không       | Correlation ID cho session (UUID). Tự sinh bởi `/chat-to-pr`; hooks ghi vào stderr JSON để trace audit.               |
 
 Cả hai webhook env cùng bỏ trống → loop silent-skip notify (không lỗi).
 
@@ -176,6 +179,49 @@ Notify thủ công:
 - **Never** bật MCP server ngoài `mcp-server-registry.md`; không `--allow-unrestricted-file-access`.
 - Webhook URL chỉ đọc từ env; redactor `teams-notify` / `discord-notify` tự cắt PAN/CVV/token/email, cap 4 KB.
 - STOP loop khi gặp BR-\* hit, secret-scan hit, HIGH/CRITICAL finding — báo lên, không tự fix.
+
+## Incident runbook
+
+### IR-1: Hook false-positive (secret-scan block nhầm)
+
+**Triệu chứng:** `secret-scan-hook.ps1` block một chuỗi không phải secret thực sự (ví dụ: test data, placeholder).
+
+**Xử lý:**
+1. Xác nhận false-positive: kiểm tra chuỗi bị block có phải secret thật không.
+2. Nếu là test data: thay bằng placeholder rõ ràng (ví dụ `PLACEHOLDER_TOKEN_32CHARS_EXAMPLE`).
+3. Nếu là Luhn-fail 16-digit: số này không bị block — kiểm tra lại bằng cách chạy `validate-command.Tests.ps1`.
+4. **Không bao giờ** dùng `--no-verify` để bypass. Nếu cần exception: ghi vào `blocked-rules.md` theo mẫu EX-00N.
+
+### IR-2: POST_LINT_STRICT block lint error khi viết file
+
+**Triệu chứng:** `post-tool-use-lint.ps1` exit 2, chặn agent write vì lint error.
+
+**Xử lý:**
+1. Đọc error message trong stderr JSON (field `reason`).
+2. Sửa file theo lint requirement trước, sau đó retry write.
+3. Nếu dotnet/eslint/PSScriptAnalyzer không có: unset `POST_LINT_STRICT` tạm thời, ghi note vào plan.
+4. **Không** tắt hook — hook vẫn chạy secret-scan kể cả khi lint skip.
+
+### IR-3: AI platform unavailable (manual fallback)
+
+**Triệu chứng:** VS Code Copilot / Claude Code không response hoặc down.
+
+**Fallback workflow:**
+1. Pre-push governance check vẫn chạy local (hooks độc lập với AI): `pwsh .github/scripts/pre-push-governance-check.ps1 -Mode Warn`
+2. Dùng `blocked-rules.md` làm checklist review thủ công.
+3. `/review` và `/line-review` prompts có thể dùng như checklist câu hỏi review thủ công.
+4. Git workflow bình thường — **không skip governance hooks**.
+5. Khi AI trở lại: chạy `/loop-health` để kiểm tra state.
+
+### IR-4: Hook file bị thay đổi ngoài ý muốn (T10)
+
+**Triệu chứng:** `subagent-stop-review.ps1` báo "hook tamper detected" với file và hash mismatch.
+
+**Xử lý:**
+1. Dừng mọi agent session ngay.
+2. So sánh: `git diff .github/hooks/` để xem file nào thay đổi.
+3. Nếu thay đổi hợp lệ (bạn tự sửa): regenerate hash manifest — `pwsh .github/scripts/setup.ps1 -UpdateHashes`.
+4. Nếu thay đổi không rõ nguồn gốc: revert hooks, kiểm tra git log, escalate.
 
 ## Must-read files
 
