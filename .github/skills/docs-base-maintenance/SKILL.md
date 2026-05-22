@@ -1,6 +1,8 @@
 ---
 name: docs-base-maintenance
 description: Use after every feature, fix, migration, security change, data change, setup change, API change, architecture change, or operational change.
+version: 1.0.0
+last_reviewed: 2026-05-21
 ---
 
 # Docs Base Maintenance
@@ -25,4 +27,3 @@ Use whenever implementation changes behavior, setup, operations, security, data 
 - Rollback notes
 - Residual risk
 - Follow-ups
-
