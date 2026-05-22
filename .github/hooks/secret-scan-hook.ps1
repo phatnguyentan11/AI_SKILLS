@@ -61,7 +61,7 @@ $credPattern = '(?i)(password|passwd|pwd|secret|token|api[_-]?key|client[_-]?sec
              + '\s*[:=]\s*["' + "'" + '][^"' + "'" + '\s$%<{#][^"' + "'" + '\s]{7,}["' + "'" + ']'
 
 $patterns = @(
-  @{ p = '-----BEGIN (RSA|DSA|EC|OPENSSH|PRIVATE) KEY-----'; m = 'private key material' },
+  @{ p = '-----BEGIN [A-Z ]*PRIVATE KEY-----'; m = 'private key material' },
   @{ p = 'gh[pousr]_[A-Za-z0-9_]{30,}'; m = 'GitHub token' },
   @{ p = 'AKIA[0-9A-Z]{16}'; m = 'AWS access key id' },
   @{ p = 'xox[baprs]-[A-Za-z0-9-]{10,}'; m = 'Slack token' },

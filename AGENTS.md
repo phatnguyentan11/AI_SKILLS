@@ -12,11 +12,11 @@ Open standard ([agents.md](https://agents.md/)) read by GitHub Copilot, Claude C
 
 ## Instruction file routing
 
-| Agent runtime | Primary instructions | Secondary |
-|---|---|---|
-| Claude Code | `.claude/CLAUDE.md` | `AGENTS.md` |
-| GitHub Copilot | `.github/copilot-instructions.md` | `AGENTS.md` |
-| Cursor / Codex CLI | `AGENTS.md` | `.github/copilot-instructions.md` |
+| Agent runtime      | Primary instructions              | Secondary                         |
+| ------------------ | --------------------------------- | --------------------------------- |
+| Claude Code        | `.claude/CLAUDE.md`               | `AGENTS.md`                       |
+| GitHub Copilot     | `.github/copilot-instructions.md` | `AGENTS.md`                       |
+| Cursor / Codex CLI | `AGENTS.md`                       | `.github/copilot-instructions.md` |
 
 ## Default behavior
 
