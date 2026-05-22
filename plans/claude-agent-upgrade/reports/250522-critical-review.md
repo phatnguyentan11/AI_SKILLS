@@ -7,30 +7,30 @@
 
 ## CRITICAL BUGS (Must Fix)
 
-### BUG-01: secret-scan wired to PostToolUse but scans `tool_input` ΓÇö works but wrong semantics
+### BUG-01: secret-scan wired to PostToolUse but scans `tool_input` — works but wrong semantics
 **File:** `.claude/settings.json`  
 **Issue:** Hook scans `$obj.tool_input` fields. In PostToolUse context the payload contains both `tool_input` and `tool_result`. So it scans what was *sent to the tool*, not what the tool *wrote to disk*. If a secret is injected via tool_result (e.g., a file read that returns secrets which then get echoed into another write), it won't be caught.  
 **Fix:** Add a second pass scanning `tool_result` content in PostToolUse mode.
 
-### BUG-02: modularization-hook.js uses `file_path` field ΓÇö misses Edit tool
+### BUG-02: modularization-hook.js uses `file_path` field — misses Edit tool
 **File:** `.claude/hooks/modularization-hook.js` line 48  
-**Issue:** `payload.tool_input?.file_path` ΓÇö the `Write` tool uses `file_path`, but the `Edit` tool uses `path`. Hook silently exits 0 for every Edit operation ΓåÆ never fires for targeted edits.  
+**Issue:** `payload.tool_input?.file_path` — the `Write` tool uses `file_path`, but the `Edit` tool uses `path`. Hook silently exits 0 for every Edit operation → never fires for targeted edits.  
 **Proof:** `matcher: "Write|Edit"` in settings.json but only `file_path` is checked.  
 **Fix:** `const filePath = payload.tool_input?.file_path ?? payload.tool_input?.path;`
 
 ### BUG-03: scout-block.js exits 2 (BLOCK) on empty stdin
 **File:** `.claude/hooks/scout-block.js` lines 27-30  
-**Issue:** Empty/whitespace stdin ΓåÆ exit 2 ΓåÆ **blocks the Bash tool**. If Claude Code sends a Bash call with an empty or minimal payload (e.g., a no-op health check), every bash command gets silently blocked. Fail-open (exit 0) is safer for empty input.  
+**Issue:** Empty/whitespace stdin → exit 2 → **blocks the Bash tool**. If Claude Code sends a Bash call with an empty or minimal payload (e.g., a no-op health check), every bash command gets silently blocked. Fail-open (exit 0) is safer for empty input.  
 **Fix:** Change `process.exit(2)` on empty input to `process.exit(0)`.
 
-### BUG-04: MCP `fetch` server has zero access controls ΓÇö SSRF attack surface
+### BUG-04: MCP `fetch` server has zero access controls — SSRF attack surface
 **File:** `.mcp.json`  
 **Issue:** `@modelcontextprotocol/server-fetch` with `env: {}` can fetch ANY URL: internal AWS metadata (`169.254.169.254`), internal network ranges (`10.x`, `192.168.x`), localhost services. In a banking-grade system this is a Server-Side Request Forgery (SSRF) vector.  
 **Fix:** Either remove `fetch` MCP from banking contexts, or add an allowlist env var. Document the risk explicitly.
 
-### BUG-05: MCP servers use floating `@latest` ΓÇö supply chain risk
+### BUG-05: MCP servers use floating `@latest` — supply chain risk
 **File:** `.mcp.json`  
-**Issue:** `@playwright/mcp@latest`, `@upstash/context7-mcp@latest`, `@modelcontextprotocol/server-fetch` (no version) ΓÇö all floating. A malicious package maintainer or npm compromise can push a backdoored version that runs with agent-level trust at next `npx` call.  
+**Issue:** `@playwright/mcp@latest`, `@upstash/context7-mcp@latest`, `@modelcontextprotocol/server-fetch` (no version) — all floating. A malicious package maintainer or npm compromise can push a backdoored version that runs with agent-level trust at next `npx` call.  
 **Fix:** Pin to specific versions (e.g., `@playwright/mcp@1.52.0`). Document pinned versions in `.mcp.json`.
 
 ### BUG-06: code-reviewer.md description has literal `\n` escape strings in frontmatter
@@ -42,8 +42,8 @@
 
 ## DESIGN WEAKNESSES (Should Fix)
 
-### WEAK-01: No `model:` field on most agents ΓåÆ defaults to Opus (expensive)
-Only `code-analyst` and `code-reviewer` specify `model: sonnet`. All other 17 agents (including the new ones I just added) have no model specified ΓÇö they will use the session default which is typically Claude Opus. A `researcher` doing a quick web search, or `docs-manager` writing a changelog entry, burning Opus tokens is wasteful.  
+### WEAK-01: No `model:` field on most agents → defaults to Opus (expensive)
+Only `code-analyst` and `code-reviewer` specify `model: sonnet`. All other 17 agents (including the new ones I just added) have no model specified — they will use the session default which is typically Claude Opus. A `researcher` doing a quick web search, or `docs-manager` writing a changelog entry, burning Opus tokens is wasteful.  
 **Recommendation:** Add `model: sonnet` to lightweight agents (docs-manager, git-manager, journal-writer, copywriter). Reserve Opus for complex agents (planner, code-analyst, debugger).
 
 ### WEAK-02: No enforcement that `/plan` must precede `/code`
@@ -80,9 +80,9 @@ The statusline scripts run on every prompt. If they make external HTTP calls or 
 
 - **Karpathy 4 Principles** are well-integrated across CLAUDE.md, development-rules.md, agents (planner, code-reviewer all reference them). Not just lip service.
 - **`secret-scan-hook.ps1`** is production quality: Luhn check for PAN, proper array field scanning, clean exit codes, no false positives on obvious patterns.
-- **`code-analyst` agent** is excellent ΓÇö concrete output format, 4 analysis dimensions, blast radius assessment is specific and actionable.
+- **`code-analyst` agent** is excellent — concrete output format, 4 analysis dimensions, blast radius assessment is specific and actionable.
 - **`code-reviewer` agent** has Karpathy Surgical Check built into the review process (step 2). This is non-standard and valuable.
-- **Banking-grade gates** in `.github/copilot-instructions.md` are thorough ΓÇö no Newtonsoft.Json, no parallel DI patterns, regulated HALT on high-risk changes.
+- **Banking-grade gates** in `.github/copilot-instructions.md` are thorough — no Newtonsoft.Json, no parallel DI patterns, regulated HALT on high-risk changes.
 - **Agent roster separation** (`tester` vs `test-automation-engineer`) is a smart distinction that prevents the wrong agent from being triggered.
 
 ---

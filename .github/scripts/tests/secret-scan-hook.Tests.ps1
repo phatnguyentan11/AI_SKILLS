@@ -178,7 +178,7 @@ Describe "secret-scan-hook.ps1" {
         }
 
         It "blocks Luhn-valid Diners test card 36700102000000 prefix-36 extended" {
-            # 14-digit Diners are NOT matched by the 15-digit check â€” confirm allowed
+            # 14-digit Diners are NOT matched by the 15-digit check — confirm allowed
             $json = '{"tool_input":{"content":"id = 36700102000000"}}'
             $r = Invoke-Hook $json
             $r.ExitCode | Should -Be 0
@@ -193,7 +193,7 @@ Describe "secret-scan-hook.ps1" {
         }
 
         It "allows 15-digit number with non-34/36/37/38 prefix" {
-            # 15-digit starting with 55 â€” not matched by prefix filter
+            # 15-digit starting with 55 — not matched by prefix filter
             $json = '{"tool_input":{"content":"order = 550000000000001"}}'
             $r = Invoke-Hook $json
             $r.ExitCode | Should -Be 0

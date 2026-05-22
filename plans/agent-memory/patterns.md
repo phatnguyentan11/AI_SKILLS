@@ -5,7 +5,11 @@ Managed by `self-improving-agent`. Promoted when a pattern appears in 3+ session
 ## Entry Format
 
 ```
+<<<<<<< HEAD
+## [Pattern Name] — [YYYY-MM-DD]
+=======
 ## [Pattern Name] ΓÇö [YYYY-MM-DD]
+>>>>>>> origin/main
 **Context:** When does this apply?
 **Solution:** What to do
 **Evidence:** File path or session where it worked
@@ -14,4 +18,10 @@ Managed by `self-improving-agent`. Promoted when a pattern appears in 3+ session
 
 ---
 
+<<<<<<< HEAD
+
+# <!-- self-improving-agent appends entries below -->
+
 <!-- self-improving-agent appends entries below -->
+
+> > > > > > > origin/main
