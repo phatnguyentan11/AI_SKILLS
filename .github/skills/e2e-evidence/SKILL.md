@@ -1,8 +1,6 @@
 ---
 name: e2e-evidence
 description: Use to capture end-to-end test evidence (Playwright screenshots, traces, accessibility-tree dumps) from the playwright MCP, sanitize for PII, and attach to a GitHub pull request as an inline comment. Triggered by phrases like "attach E2E evidence", "upload screenshot to PR", or "generate test evidence".
-version: 1.0.0
-last_reviewed: 2026-05-21
 ---
 
 # e2e-evidence
@@ -15,7 +13,7 @@ After the `e2e-tester` agent (or any Playwright MCP session) produces artifacts 
 
 1. Lists artifacts in `.artifacts/e2e/`.
 2. Sanity-checks file types (`*.png`, `*.zip` traces, `*.json` accessibility trees).
-3. Runs PII heuristic scan (regex for card-number, account-number, CMND/CCCD patterns) ΓÇö abort if hit.
+3. Runs PII heuristic scan (regex for card-number, account-number, CMND/CCCD patterns) — abort if hit.
 4. Uploads images to PR comment via `gh pr comment` with markdown template.
 5. Writes audit JSONL to `.artifacts/agent-audit.jsonl`.
 

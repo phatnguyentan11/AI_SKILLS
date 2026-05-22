@@ -6,8 +6,6 @@ Reviewed on 2026-05-13.
 
 This `.github/` package is now structured as a standalone, banking-grade GitHub Copilot base.
 
-Score after this revision: 9.2/10 for a portable instruction package.
-
 ## Strengths
 
 - Uses official Copilot resource families: instructions, prompts, agents, and skills.

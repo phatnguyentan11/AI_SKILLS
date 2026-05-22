@@ -1,5 +1,4 @@
 {
-  "$comment": "Shared MCP server config — consumed by Claude Code (.claude/) and GitHub Copilot (.github/). Edit here only; do not duplicate in per-tool config files.",
   "mcpServers": {
     "playwright": {
       "command": "npx",
@@ -9,7 +8,7 @@
         "--isolated",
         "--caps=testing",
         "--output-dir=.artifacts/e2e",
-        "--allowed-origins=http://localhost:*,https://localhost:*,https://github.com,https://raw.githubusercontent.com,https://docs.anthropic.com,https://context7.com"
+        "--allowed-origins=http://localhost:*,https://localhost:*"
       ]
     },
     "filesystem-docs": {
@@ -28,19 +27,6 @@
       "env": {
         "GITHUB_PERSONAL_ACCESS_TOKEN": "${env:GITHUB_MCP_TOKEN}"
       }
-    },
-    "fetch": {
-      "$comment": "SECURITY: SSRF risk — can reach internal network (169.254.x, 10.x, 192.168.x). DO NOT enable in production banking environments without network-level egress filtering. Allowed for local dev/research only.",
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-fetch@0.6.2"],
-      "env": {
-        "DANGEROUSLY_OMIT_AUTH": "false"
-      }
-    },
-    "context7": {
-      "$comment": "Pin version — floating @latest is a supply chain risk. Update intentionally.",
-      "command": "npx",
-      "args": ["-y", "@upstash/context7-mcp@1.6.2"]
     }
   }
 }

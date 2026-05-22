@@ -135,9 +135,8 @@ Invoke-Step "Scan for likely secrets" {
     Where-Object {
       $_.FullName -notmatch "[\\/]\.git[\\/]" -and
       $_.FullName -notmatch "[\\/](bin|obj|node_modules|dist|coverage)[\\/]" -and
-      $_.FullName -notmatch "[\\/]scripts[\\/]tests[\\/]" -and
-      $_.FullName -notmatch "[\\/]\.claude[\\/]" -and
-      $_.Name -ne "dotnet-skills-output.md"
+      $_.FullName -notmatch "[\\/]\.claude[\\/]" -and  # .claude/ contains example/template values, not real secrets
+      $_.FullName -notmatch "[\\/]scripts[\\/]tests[\\/]"  # test files intentionally contain secret-pattern test data
     }
 
   foreach ($pattern in $patterns) {
@@ -195,9 +194,7 @@ Invoke-Step "Scan for banking .NET policy violations" {
     Where-Object {
       $_.FullName -notmatch "[\\/]\.git[\\/]" -and
       $_.FullName -notmatch "[\\/](bin|obj|node_modules|dist|coverage|\.artifacts)[\\/]" -and
-      $_.FullName -notmatch "[\\/]scripts[\\/]tests[\\/]" -and
-      $_.FullName -notmatch "[\\/]\.github[\\/]skills[\\/]" -and
-      $_.Name -ne "audit-export.ps1"
+      $_.FullName -notmatch "[\\/]scripts[\\/]tests[\\/]"  # test files intentionally contain blocked patterns as test data
     }
 
   foreach ($rule in $scanRules) {

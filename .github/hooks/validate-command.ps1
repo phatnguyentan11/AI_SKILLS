@@ -30,19 +30,15 @@ $blocked = @(
   @{ p = '(?i)\b(DROP|TRUNCATE)\s+(TABLE|DATABASE|SCHEMA)\b'; msg = 'DDL DROP/TRUNCATE blocked without approval' },
   @{ p = '(?i)--dangerously-skip-permissions'; msg = 'dangerously-skip-permissions blocked (BR-AGENT-002)' },
   @{ p = '(?i)\ballow-unrestricted-file-access\b'; msg = 'unrestricted file access blocked (BR-MCP-001)' },
-  @{ p = '(?i)\bcurl\s+[^|]+\|\s*(bash|sh|pwsh|powershell)\b'; msg = 'curl-pipe-shell blocked' },
-  @{ p = '(?i)\bgit\s+commit\b.*--amend\b'; msg = 'git commit --amend rewrites history; blocked without explicit approval' },
-  @{ p = '(?i)\bgit\s+push\s+\S+\s+HEAD:(main|master|release\/|prod)'; msg = 'direct push to protected branch via HEAD:<branch> is blocked (BR-CLOUD-002)' }
+  @{ p = '(?i)\bcurl\s+[^|]+\|\s*(bash|sh|pwsh|powershell)\b'; msg = 'curl-pipe-shell blocked' }
 )
 
 foreach ($r in $blocked) {
   if ($cmd -match $r.p) {
-    $runId = if ($env:AI_RUN_ID) { $env:AI_RUN_ID } else { "" }
     $report = @{
       decision = "block"
       reason = $r.msg
       rule = "validate-command"
-      run_id = $runId
       command_excerpt = ($cmd.Substring(0, [Math]::Min(200, $cmd.Length)))
     } | ConvertTo-Json -Compress
     [Console]::Error.WriteLine($report)

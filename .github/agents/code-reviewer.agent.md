@@ -35,7 +35,7 @@ Follow `.github/copilot-instructions.md`, `.github/copilot/codebase-analysis-pla
   - PostToolUse: `[".github/hooks/post-tool-use-lint.ps1"]`
   - SubagentStop: `[".github/hooks/subagent-stop-review.ps1"]`
 
-Extended Bash scope: code-reviewer also performs the **commit / push / `gh pr create`** step at the end of `/chat-to-pr` after its own review passes. The agent must:
+Extended Bash scope: code-reviewer may perform the **commit / push / `gh pr create`** step when invoked standalone for review. When using the standard two-agent flow, the `implementer-pr` agent handles commit/push/PR. The agent must:
 
 - Never use `git push --force`, `--no-verify`, or any flag matched by `BR-CLOUD-002`.
 - Never push to `main`, `master`, `release/*`, or `prod*`.

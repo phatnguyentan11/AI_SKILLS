@@ -9,7 +9,7 @@ Use this log after every feature, fix, migration, architecture change, security 
 
 ### Plan delta
 
-<link to the plan file under .github/plans/tasks/ + one-paragraph summary>
+<link to the plan folder under .github/plans/<ts>-<slug>/ + one-paragraph summary>
 
 ### Added
 

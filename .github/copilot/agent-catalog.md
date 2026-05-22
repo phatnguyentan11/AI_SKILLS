@@ -13,13 +13,13 @@ Custom agents live in `.github/agents/*.agent.md`.
 | `.github/agents/researcher.agent.md`                      | Search codebase/docs and summarize relevant context                                                            |
 | `.github/agents/tester.agent.md`                          | Identify verification commands and analyze failures                                                            |
 | `.github/agents/debugger.agent.md`                        | Reproduce, trace root cause, and propose minimal fixes                                                         |
-| `.github/agents/code-reviewer.agent.md`                   | Review changes with severity-ranked findings; also performs commit/push/`gh pr create` at end of `/chat-to-pr` |
+| `.github/agents/code-reviewer.agent.md`                   | Review changes with severity-ranked findings                                                                   |
+| `.github/agents/implementer-pr.agent.md`                  | Execute an existing plan file through implement → review → test → PR. Requires a plan file; loops on confirmation until a clean `APPROVED` is received (BR-IMPL-001) |
 | `.github/agents/security-reviewer.agent.md`               | Review banking-grade security, privacy, data integrity, and audit risks                                        |
 | `.github/agents/docs-manager.agent.md`                    | Update docs, changelog, delivery log, and standards                                                            |
 | `.github/agents/research-architect.agent.md`              | Produce evidence-backed architecture research and ADR-ready recommendations                                    |
-| `.github/agents/e2e-tester.agent.md`                      | Drive end-to-end browser tests via playwright MCP and capture artifacts                                        |
-| `.github/agents/cloud-orchestrator.agent.md` _(Deferred)_ | _Deferred. Replaced by `/chat-to-pr` single-prompt orchestrator._                                              |
-| `.github/agents/_template.agent.md`                       | Template for new agents — includes runtime metadata + required hooks                                           |
+| `.github/agents/e2e-tester.agent.md`  | Drive end-to-end browser tests via playwright MCP and capture artifacts          |
+| `.github/agents/_template.agent.md`  | Template for new agents — includes runtime metadata + required hooks              |
 
 ## Runtime metadata
 

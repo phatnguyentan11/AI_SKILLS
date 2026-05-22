@@ -1,6 +1,6 @@
 # System Overview — AI_SKILLS Copilot Package
 
-> **Phiên bản:** 2026-05-19 · **Tác giả:** Copilot (chat-to-pr) · **Rủi ro:** low (docs only)
+> **Phiên bản:** 2026-05-19 · **Tác giả:** Copilot · **Rủi ro:** low (docs only)
 
 ---
 
@@ -30,8 +30,8 @@ Layer 4 — Agents (11 active)
 Layer 5 — Skills (19 active)
          banking-grade-engineering, secure-code-review, testing-verification, ...
              ↓
-Layer 6 — Prompts (30 active)
-         /chat-to-pr, /plan, /review, /fix, /test, ...
+Layer 6 — Prompts (28 active)
+         /plan, /review, /fix, /test, /devloop ...
              ↓
 Layer 7 — Hooks + Scripts + Workflows
          pre-commit (format), pre-push (governance), validate-command, secret-scan, lint-skills
@@ -61,35 +61,37 @@ Layer 8 — Notify channels
 ├── hooks/                        ← pre-commit, pre-push, 5 lifecycle ps1
 ├── scripts/                      ← setup, format, governance, audit, lint (7 scripts)
 ├── workflows/                    ← 4 GitHub Actions
-├── plans/tasks/                  ← per-task plan files (auto-generated)
+├── plans/                        ← per-task plan folders (auto-generated, 1 folder per task)
 ├── docs/                         ← technical records (this file)
 └── introduce/                    ← developer onboarding (Vietnamese)
 ```
 
 ---
 
-## 2. Luồng chính (`/chat-to-pr`)
+## 2. Luồng chính (Planner → Implementer PR)
 
 ```mermaid
 sequenceDiagram
     participant Dev as Developer
     participant Chat as Copilot Chat
-    participant Loop as Local agent loop
+    participant Planner as Planner agent
+    participant Impl as Implementer PR agent
     participant Hook as pre-push hook
     participant GH as GitHub
     participant Notify as Teams / Discord
 
-    Dev->>Chat: /chat-to-pr "requirement..."
-    Chat->>Loop: 1. Intake + sanitize (strip prompt-injection)
-    Loop->>Loop: 2. Analyze (system-analysis + business-logic skill)
-    Loop->>Loop: 3. Plan → write PLAN_FILE
-    Loop->>Loop: 4. Implement (worktree isolation)
-    Loop->>Loop: 5. Review (secure-code-review skill)
-    Loop->>Loop: 6. Test (lint-skills + governance-check)
-    Loop->>Loop: 7. Commit (code-reviewer agent)
-    Loop->>Hook: 8. git push → pre-push governance fires
-    Hook-->>Loop: exit 0 (pass) / exit 1 (fail → STOP)
-    Loop->>GH: gh pr create (no auto-merge)
+    Dev->>Chat: Planner agent "requirement..."
+    Chat->>Planner: 1. Analyze + write plan folder
+    Planner-->>Dev: .github/plans/<ts>-<slug>/  (00-overview.md + phase files)
+    Dev->>Chat: APPROVED
+    Chat->>Impl: 2. plan_file=<path>
+    Impl->>Impl: 3. Implement (worktree isolation)
+    Impl->>Impl: 4. Review (secure-code-review skill)
+    Impl->>Impl: 5. Test (lint-skills + governance-check)
+    Impl->>Impl: 6. Commit (Conventional Commits, signed)
+    Impl->>Hook: 7. git push → pre-push governance fires
+    Hook-->>Impl: exit 0 (pass) / exit 1 (fail → STOP)
+    Impl->>GH: gh pr create (no auto-merge)
     GH-->>Notify: PR URL → Teams + Discord ping
     Notify-->>Dev: ⏳ Pending / ✅ Success / ❌ Fail embed
 ```
@@ -122,7 +124,6 @@ sequenceDiagram
 | `docs-manager`       | Cập nhật docs, changelog, delivery log                    |
 | `research-architect` | Evidence-backed research, ADR recommendations             |
 | `e2e-tester`         | Playwright MCP → browser tests → artifacts                |
-| `cloud-orchestrator` | ⚠️ Deferred — replaced by `/chat-to-pr`                   |
 
 ### 3.2 Skills (19 active)
 
@@ -169,7 +170,7 @@ sequenceDiagram
 
 | Nhóm           | Prompts                                                                                         |
 | -------------- | ----------------------------------------------------------------------------------------------- |
-| **Auto-loop**  | `/chat-to-pr` _(primary)_, `/auto-loop` _(deferred)_, `/loop-health`                            |
+| **Auto-loop**  | `/devloop`, `/loop-health`                                                                      |
 | **Understand** | `/scout`, `/analyze-code`, `/explain-code`, `/ask`                                              |
 | **Plan**       | `/plan`, `/banking-plan`, `/architecture-research`, `/deep-research`                            |
 | **Build**      | `/implement`, `/fix`, `/devloop`, `/git`                                                        |
@@ -192,8 +193,8 @@ sequenceDiagram
 | Separation of concerns                    | ✅   | Agents/skills/prompts tách biệt vai trò             |
 | Single source of truth (blocked-rules.md) | ✅   | Mọi policy tập trung                                |
 | No parallel patterns                      | ✅   | Blocked-rules ngăn duplicate architecture           |
-| Cloud-Agent path deferred cleanly         | ✅   | Artifact giữ nguyên, không xóa                      |
-| Worktree isolation chưa mandatory         | ⚠️   | `git worktree add` optional trong /chat-to-pr       |
+| Cloud-Agent path removed                  | ✅   | Files deleted; active path: Planner + Implementer PR |
+| Worktree isolation chưa mandatory         | ⚠️   | `git worktree add` optional trong Implementer PR     |
 
 **Score: 8.5 — Excellent layering; minor gap is optional worktree isolation**
 
@@ -221,7 +222,7 @@ sequenceDiagram
 | One-command setup (`setup.ps1`)              | ✅   | Cài hook + kiểm tra env + tạo artifacts                                |
 | Pre-commit auto-format                       | ✅   | Prettier + PSAnalyzer + dotnet format                                  |
 | Pre-push full governance                     | ✅   | 6-category scan trước mỗi push                                         |
-| `/chat-to-pr` single-entry auto-loop         | ✅   | 10-step loop, max 3 retries                                            |
+| Planner + Implementer PR two-agent flow      | ✅   | Plan folder lưu tại `.github/plans/<ts>-<slug>/` (00-overview + phase files), implement có hard gate  |
 | Teams + Discord notify (parallel, env-gated) | ✅   | Success + Fail + Pending                                               |
 | `lint-skills.ps1` skill validation           | ✅   | YAML frontmatter check toàn bộ catalog                                 |
 | No PSAnalyzer (Windows CI)                   | ⚠️   | format-staged-files.ps1 skips PS linting khi không có PSScriptAnalyzer |
@@ -320,22 +321,26 @@ $env:DISCORD_WEBHOOK_URL = "<https://discord.com/api/webhooks/ID/TOKEN>"
 
 Nếu không đặt → loop silent-skip, không lỗi.
 
-### Bước 3 — Chạy auto-loop
+### Bước 3 — Chạy delivery loop
+
+Dùng **Planner agent** trong Copilot Chat:
 
 ```text
-/chat-to-pr requirement="<yêu cầu của bạn>" branch_slug=<ten-branch> risk_class=low
+Create a plan for: <yêu cầu của bạn>
+risk_class=low
 ```
 
 Ví dụ:
 
 ```text
-/chat-to-pr requirement="Add input validation to the CreateAccount endpoint to reject empty names" branch_slug=fix-account-validation risk_class=medium
+Create a plan for: Add input validation to the CreateAccount endpoint to reject empty names
+risk_class=medium
 ```
 
 Loop sẽ tự động:
 
 1. Phân tích yêu cầu và tìm file liên quan
-2. Viết plan (lưu vào `.github/plans/tasks/`)
+2. Viết plan (lưu vào `.github/plans/<ts>-<slug>/` — `00-overview.md` + một file per phase)
 3. Implement thay đổi nhỏ nhất
 4. Review (block nếu HIGH/CRITICAL security finding)
 5. Chạy lint + governance check
@@ -399,7 +404,7 @@ Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force
 ```
 
 **Q: Loop dừng với `[BLOCKED]` mà không có PR?**  
-A: Có HIGH/CRITICAL security finding ở bước Review. Đọc PLAN_FILE → section `## BLOCKED (review)` → fix thủ công → re-run `/chat-to-pr`.
+A: Có HIGH/CRITICAL security finding ở bước Review. Đọc PLAN_FILE → section `## BLOCKED (review)` → fix thủ công → chạy lại **Implementer PR agent**.
 
 **Q: Notify không gửi Discord/Teams?**  
 A: Kiểm tra env var `DISCORD_WEBHOOK_URL` / `TEAMS_WEBHOOK_URL` đã set chưa. Loop silent-skip khi unset — không phải lỗi. Xem `$LASTEXITCODE` của `post-discord.ps1`.
@@ -412,56 +417,7 @@ A: Copy `.github/agents/_template.agent.md` → fill fields → add entry vào `
 
 ---
 
-## 7. Disaster Recovery & Business Continuity (DR/BCP)
-
-> Phạm vi: local-user foundation phase. Package không lưu dữ liệu sản xuất. DR tập trung vào khả năng phục hồi cấu hình và hook integrity.
-
-### 7.1 RPO / RTO targets (local)
-
-| Tình huống | RPO | RTO | Phương án phục hồi |
-|---|---|---|---|
-| Mất hook files | 0 (git) | < 5 phút | `git checkout HEAD .github/hooks/` |
-| Hook bị tamper (T10) | 0 (manifest) | < 5 phút | Phát hiện tự động; `git diff .github/hooks/`; revert + `setup.ps1 -UpdateHashes` |
-| MCP server unreachable | N/A | < 10 phút | Session-start-check warn; fallback: manual governance checklist từ `blocked-rules.md` |
-| AI platform down | N/A | Manual | Pre-push hooks vẫn chạy độc lập; dùng prompts như checklist thủ công |
-| Mất toàn bộ repo local | n * commit-freq | < 15 phút | Clone lại từ remote (GitHub); `setup.ps1` restore config |
-
-### 7.2 Backup policy
-
-- **Source of truth:** GitHub remote (remote = backup).
-- **Hooks & config:** Version-controlled; không có state ngoài git.
-- **Plans:** `.github/plans/tasks/*.md` — commit thường xuyên, không để local-only > 1 ngày.
-- **Secrets / env vars:** Không backup — lưu trong Secret Manager hoặc local `.env` (không commit).
-
-### 7.3 Fallback workflow khi AI không khả dụng
-
-```
-1. git pull origin main
-2. pwsh .github/scripts/pre-push-governance-check.ps1 -Mode Warn   # kiểm tra cục bộ
-3. Dùng .github/copilot/blocked-rules.md làm checklist review thủ công
-4. git commit + git push (hook pre-push vẫn chạy bình thường)
-5. Khi AI trở lại: /loop-health để kiểm tra state
-```
-
-### 7.4 Hook integrity recovery (T10)
-
-Nếu `subagent-stop-review.ps1` báo tamper:
-
-```powershell
-# 1. Xem diff
-git diff .github/hooks/
-
-# 2a. Nếu thay đổi hợp lệ (bạn tự sửa):
-pwsh .github/scripts/setup.ps1 -UpdateHashes
-
-# 2b. Nếu thay đổi không rõ nguồn gốc:
-git checkout HEAD -- .github/hooks/
-pwsh .github/scripts/setup.ps1 -UpdateHashes
-```
-
----
-
-## 8. Tài liệu liên quan
+## 7. Tài liệu liên quan
 
 | Tài liệu                                                                  | Mô tả                           |
 | ------------------------------------------------------------------------- | ------------------------------- |
@@ -473,4 +429,4 @@ pwsh .github/scripts/setup.ps1 -UpdateHashes
 | [introduce/02-huong-dan-su-dung.md](../introduce/02-huong-dan-su-dung.md) | Usage guide (Vietnamese)        |
 | [introduce/04-quick-reference.md](../introduce/04-quick-reference.md)     | Daily cheat sheet               |
 | [threat-model.md](threat-model.md)                                        | Trust boundary + risk model     |
-| [plans/tasks/README.md](../plans/tasks/README.md)                         | Plan file naming + template     |
+| [plans/README.md](../plans/README.md)                                     | Plan folder convention + structure |

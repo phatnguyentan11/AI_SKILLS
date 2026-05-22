@@ -1,8 +1,8 @@
 # Hướng dẫn sử dụng
 
-Tài liệu này dành cho developer dùng Project AI hằng ngày. Đọc xong bạn phải biết bốn việc: bật local hook, chạy auto-loop bằng `/chat-to-pr`, hỏi AI đúng cách, và biết lúc nào cần plan / verify / docs / notify.
+Tài liệu này dành cho developer dùng Project AI hằng ngày. Đọc xong bạn phải biết bốn việc: bật local hook, chạy delivery loop bằng **Planner + Implementer PR agents**, hỏi AI đúng cách, và biết lúc nào cần plan / verify / docs / notify.
 
-> Entry chính: `/chat-to-pr`. Cloud-Agent path đang **deferred**.
+> Workflow mặc định: **Planner agent** → **Implementer PR agent**.
 
 ## TL;DR
 
@@ -18,10 +18,14 @@ $env:TEAMS_WEBHOOK_URL   = "<Power Automate Workflow webhook>"
 $env:DISCORD_WEBHOOK_URL = "<discord channel webhook>"
 ```
 
-Sau đó dùng AI theo nhịp **một lệnh duy nhất**:
+Sau đó dùng AI theo nhịp **Planner + Implementer PR** (có plan file lưu lại):
 
 ```text
-/chat-to-pr requirement="<paste requirement, hoặc path/to/req.md>" branch_slug=<short-kebab> risk_class=<low|medium|high|regulated>
+# Bước 1: Planner agent
+"Create a plan for: <requirement>" risk_class=<low|medium|high|regulated>
+
+# Sau khi duyệt plan, gọi Implementer PR agent:
+plan_file=.github/plans/<timestamp>-<slug>/
 ```
 
 Hoặc theo nhịp **manual** (khi muốn kiểm soát từng bước):
@@ -87,7 +91,7 @@ flowchart LR
 
 Kết quả "OK" mong đợi (cho phép tối đa **3–4 warning EX-\*** đã approved: EX-001 verify-mcp, EX-002 audit-export, EX-003 post-teams/post-discord).
 
-## Bước 3 — Chạy auto-loop `/chat-to-pr`
+## Bước 3 — Chạy delivery loop (Planner → Implementer PR)
 
 Đây là entry chính. Một lệnh chạy toàn bộ luồng:
 
@@ -105,13 +109,10 @@ flowchart TB
     Notify --> Stop["10. STOP — chờ human review"]
 ```
 
-Đặc điểm cần nhớ:
+Đồng hồ hai bước:
 
-- **Single non-interactive pass** — không có gate `approve` giữa loop; plan được nhúng vào PR body để review bất đồng bộ lúc merge.
-- **Không auto-merge**, không `--reviewer`, không label `auto-merge`. Người duyệt vẫn là con người.
-- **Hooks vẫn fire bình thường**: `PreToolUse: validate-command + secret-scan`, `PostToolUse: post-tool-use-lint`.
-- **Branch slug** không được là `main` / `master` / `release/*` / `prod*` — `BR-CLOUD-002` chặn.
-- **STOP** khi gặp `BR-*` hit, secret-scan hit, hoặc finding HIGH/CRITICAL — báo lên, không tự fix.
+- **Bước 1 (Planner)**: Tạo plan file → user review → gõ `APPROVED`
+- **Bước 2 (Implementer PR)**: Implement → review → test → push → PR opened
 
 ## Bước 4 — Chọn prompt theo tình huống (manual mode)
 
@@ -143,8 +144,7 @@ flowchart TD
     D --> D4["/autofix-review-comments"]
     E --> E1["/docs-update"]
     E --> E2["/docs-base-update"]
-    F --> F1["/chat-to-pr (default)"]
-    F --> F2["/auto-loop (deferred)"]
+    F --> F1["Planner + Implementer PR (default)"]
     F --> F4["/loop-health"]
     G --> G1["/notify-teams"]
     G --> G2["/notify-discord"]
@@ -166,14 +166,20 @@ flowchart TD
 | Review security/privacy     | `security-reviewer`               |
 | Cập nhật docs               | `docs-manager`                    |
 | Nghiên cứu kiến trúc        | `research-architect`              |
-| Điều phối cloud-loop        | `cloud-orchestrator` _(deferred)_ |
+| Implement → PR cho plan file     | `implementer-pr`                  |
+| Điều phối toàn luồng           | Planner → Implementer PR           |
 
 ## Prompt mẫu dùng ngay
 
-### Chạy auto-loop end-to-end
+### Chạy delivery loop
 
 ```text
-/chat-to-pr requirement="Thêm validation server-side cho endpoint Foo: kiểm tra amount > 0, currency ISO-4217, idempotency key bắt buộc." branch_slug=foo-validation risk_class=medium
+# Bước 1: Planner agent
+Create a plan for: Thêm validation server-side cho endpoint Foo: kiểm tra amount > 0, currency ISO-4217, idempotency key bắt buộc.
+risk_class=medium
+
+# Bước 2: Sau khi duyệt, Implementer PR agent
+plan_file=.github/plans/<timestamp>-foo-validation/
 ```
 
 ### Phân tích flow
@@ -256,7 +262,7 @@ Ngoài ra:
 | Governance báo thiếu file           | Kiểm tra required files trong `pre-push-governance-check.ps1`                             |
 | `lint-skills.ps1` fail              | Skill thiếu frontmatter / body quá 5k token → xem `skills-index.md` để biết schema        |
 | .NET check không chạy               | Repo không có `.sln`/`.csproj` — bỏ qua là đúng                                           |
-| `/chat-to-pr` không gửi notify      | Env `TEAMS_WEBHOOK_URL` / `DISCORD_WEBHOOK_URL` chưa set — silent-skip, không phải lỗi    |
+| Notify không gửi             | Env `TEAMS_WEBHOOK_URL` / `DISCORD_WEBHOOK_URL` chưa set — silent-skip, không phải lỗi    |
 | MCP server không lên                | Chạy `pwsh -File .github\skills\mcp-integration-governance\scripts\verify-mcp.ps1`        |
 | Webhook trả 4xx / 5xx               | Loop non-blocking; xem output table; nếu 429 là rate-limit Discord, đợi rồi gửi `/notify` |
 
@@ -273,8 +279,7 @@ Cập nhật `.github/docs/` (đặc biệt `project-changelog.md` và `feature-
 
 ## Tài liệu liên quan
 
-- [chat-to-pr.prompt.md](../prompts/chat-to-pr.prompt.md) — entry point chính
-- [how-to-trigger-auto-loop.md](../copilot/how-to-trigger-auto-loop.md) — 3 path trigger (A/B/C)
+- [how-to-trigger-auto-loop.md](../copilot/how-to-trigger-auto-loop.md) — hướng dẫn trigger flow
 - [blocked-rules.md](../copilot/blocked-rules.md) — rule cấm trung tâm
 - [agent-runtime-policy.md](../copilot/agent-runtime-policy.md) — runtime policy cho subagent
 - [mcp-server-registry.md](../copilot/mcp-server-registry.md) — danh sách MCP được duyệt

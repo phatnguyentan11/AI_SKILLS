@@ -5,7 +5,7 @@ Production runtime requirement for the MCP toolbelt. See `ADR-0002` for vendor d
 ## Mandatory controls
 
 1. **OIDC SSO** to bank IdP. No standalone Gateway accounts.
-2. **RBAC** per agent identity (cloud-orchestrator vs e2e-tester) + per user.
+2. **RBAC** per agent identity (implementer-pr vs e2e-tester) + per user.
 3. **Token vault**: upstream MCP server credentials stored in Gateway, never in client config.
 4. **Rate limit**: per-identity per-server per-minute.
 5. **Audit log**: every MCP call recorded with `actor, server, tool, args_summary (no secrets), result_status, ts`. Forward to SIEM.

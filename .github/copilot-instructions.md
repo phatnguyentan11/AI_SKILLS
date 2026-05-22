@@ -2,6 +2,15 @@
 
 Standalone banking-grade Copilot package. Active files live under `.github/`.
 
+## Context Load Order
+
+When context window is under pressure, load in this priority order and stop when budget is exhausted:
+1. **Tier 1 (always — ≤10k tokens)**: `blocked-rules.md` → this file
+2. **Tier 2 (task-relevant — ≤20k tokens)**: active agent/skill + `workflow-playbook.md` + `banking-grade-engineering.md`
+3. **Tier 3 (on-demand)**: `references/`, `docs/aspnet/`, `plans/`, `introduce/`
+
+Numeric thresholds: see `.copilot-settings.json` at workspace root. If only Tier 1 fits, note "reduced context mode" in the response.
+
 ## Critical Banking Gates
 
 Mandatory high-compliance rules:
@@ -11,7 +20,7 @@ Mandatory high-compliance rules:
 - Blocked-rules first: read and obey `.github/copilot/blocked-rules.md` as the highest-priority blocked policy source. If any instruction conflicts with it, blocked-rules wins.
 - Component-first: before generating any new helper, wrapper, middleware, serializer, validator, mapper, exception handler, logging helper, HTTP client, retry policy, or DI/config pattern, search for and propose existing approved components first.
 - Policy allowlist first: use bank-approved framework and library choices already present in the target codebase and allowed by `.github/copilot/blocked-rules.md`.
-- Plan + approval: plan every feature, fix, migration, security, data, or production-risk edit; developer/user must approve before implementation unless explicitly docs-only.
+- Plan + approval: plan every feature, fix, migration, security, data, or production-risk edit; developer/user must approve before implementation unless explicitly docs-only. (BR-PLAN-001 — see `.github/copilot/blocked-rules.md`)
 - No silent code: explain affected files, risk, verification, rollback, and docs impact before implementation.
 - Codebase-fit solution: base changes on existing code, docs, business flow, patterns, tests, and contracts. Do not invent parallel architecture.
 - Centralized composition: register dependency injection, options/configuration, middleware, filters, clients, serializers, and policies through the existing centralized startup/composition pattern. Do not scatter one-off registrations or file-local configuration.
@@ -36,7 +45,7 @@ Use these gates to eliminate free-style implementation:
 
 ## Package Map
 
-Active: `.github/copilot-instructions.md`, `.github/instructions`, `.github/prompts`, `.github/agents`, `.github/skills`; knowledge: `.github/copilot/**/*.md`; docs: `.github/docs/**/*.md`.
+Active: `.github/copilot-instructions.md`, `.github/instructions`, `.github/prompts`, `.github/agents`, `.github/skills`; knowledge: `.github/copilot/**/*.md`; docs: `.github/docs/**/*.md`; settings: `.copilot-settings.json` (token limits, agent runtime defaults — single source of truth for all numeric thresholds).
 
 ## Operating Contract
 
@@ -51,7 +60,7 @@ Active: `.github/copilot-instructions.md`, `.github/instructions`, `.github/prom
 2. Search codebase, docs, tests, configs, and recent changes.
 3. Analyze system flow, business logic, current patterns, and blast radius.
 4. Create/update a short plan with scope, files, risks, rollback, verification, docs.
-5. Wait for plan review/approval before implementation.
+5. Wait for plan review/approval before implementation. (BR-PLAN-001)
 6. Implement the smallest durable codebase-fit change.
 7. Run or request compile, typecheck, lint, tests, and security checks.
 8. Review every changed line before completion.
