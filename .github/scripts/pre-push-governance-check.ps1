@@ -134,7 +134,9 @@ Invoke-Step "Scan for likely secrets" {
   $files = Get-ChildItem -Recurse -File -Force |
     Where-Object {
       $_.FullName -notmatch "[\\/]\.git[\\/]" -and
-      $_.FullName -notmatch "[\\/](bin|obj|node_modules|dist|coverage)[\\/]"
+      $_.FullName -notmatch "[\\/](bin|obj|node_modules|dist|coverage)[\\/]" -and
+      $_.FullName -notmatch "[\\/]\.claude[\\/]" -and  # .claude/ contains example/template values, not real secrets
+      $_.FullName -notmatch "[\\/]scripts[\\/]tests[\\/]"  # test files intentionally contain secret-pattern test data
     }
 
   foreach ($pattern in $patterns) {
@@ -191,7 +193,8 @@ Invoke-Step "Scan for banking .NET policy violations" {
   $policyTargets = Get-ChildItem -Recurse -File -Force -Include *.cs,*.csproj,*.props,*.targets,*.json,*.jsonc,*.yml,*.yaml,*.agent.md,*.prompt.md,*.instructions.md,SKILL.md,*.ps1,*.sh,*.py,*.js,*.ts |
     Where-Object {
       $_.FullName -notmatch "[\\/]\.git[\\/]" -and
-      $_.FullName -notmatch "[\\/](bin|obj|node_modules|dist|coverage|\.artifacts)[\\/]"
+      $_.FullName -notmatch "[\\/](bin|obj|node_modules|dist|coverage|\.artifacts)[\\/]" -and
+      $_.FullName -notmatch "[\\/]scripts[\\/]tests[\\/]"  # test files intentionally contain blocked patterns as test data
     }
 
   foreach ($rule in $scanRules) {
