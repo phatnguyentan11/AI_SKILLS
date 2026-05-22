@@ -71,6 +71,7 @@ Active: `.github/copilot-instructions.md`, `.github/instructions`, `.github/prom
 
 ## Tooling Rules
 
-- Do not assume direct MCP calls or autonomous shell execution exist in Copilot. If tools are unavailable, provide manual steps and expected output.
+- In Copilot Chat (non-agent mode): MCP calls and shell execution are not available. Provide manual steps and expected output.
+- In Copilot Agent Mode: MCP servers and Bash tools declared in `.github/agents/*.agent.md` are available per `.github/copilot/agent-runtime-policy.md`. Follow the permission matrix; do not assume broader access than declared.
 
 Use `.github/copilot/banking-grade-engineering.md`, `.github/copilot/workflow-playbook.md`, `.github/copilot/manual-tooling-guide.md`, `.github/copilot/azure-devops-mcp-playbook.md`, and `.github/copilot/deep-research-playbook.md`.

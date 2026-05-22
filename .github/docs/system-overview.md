@@ -412,7 +412,56 @@ A: Copy `.github/agents/_template.agent.md` → fill fields → add entry vào `
 
 ---
 
-## 7. Tài liệu liên quan
+## 7. Disaster Recovery & Business Continuity (DR/BCP)
+
+> Phạm vi: local-user foundation phase. Package không lưu dữ liệu sản xuất. DR tập trung vào khả năng phục hồi cấu hình và hook integrity.
+
+### 7.1 RPO / RTO targets (local)
+
+| Tình huống | RPO | RTO | Phương án phục hồi |
+|---|---|---|---|
+| Mất hook files | 0 (git) | < 5 phút | `git checkout HEAD .github/hooks/` |
+| Hook bị tamper (T10) | 0 (manifest) | < 5 phút | Phát hiện tự động; `git diff .github/hooks/`; revert + `setup.ps1 -UpdateHashes` |
+| MCP server unreachable | N/A | < 10 phút | Session-start-check warn; fallback: manual governance checklist từ `blocked-rules.md` |
+| AI platform down | N/A | Manual | Pre-push hooks vẫn chạy độc lập; dùng prompts như checklist thủ công |
+| Mất toàn bộ repo local | n * commit-freq | < 15 phút | Clone lại từ remote (GitHub); `setup.ps1` restore config |
+
+### 7.2 Backup policy
+
+- **Source of truth:** GitHub remote (remote = backup).
+- **Hooks & config:** Version-controlled; không có state ngoài git.
+- **Plans:** `.github/plans/tasks/*.md` — commit thường xuyên, không để local-only > 1 ngày.
+- **Secrets / env vars:** Không backup — lưu trong Secret Manager hoặc local `.env` (không commit).
+
+### 7.3 Fallback workflow khi AI không khả dụng
+
+```
+1. git pull origin main
+2. pwsh .github/scripts/pre-push-governance-check.ps1 -Mode Warn   # kiểm tra cục bộ
+3. Dùng .github/copilot/blocked-rules.md làm checklist review thủ công
+4. git commit + git push (hook pre-push vẫn chạy bình thường)
+5. Khi AI trở lại: /loop-health để kiểm tra state
+```
+
+### 7.4 Hook integrity recovery (T10)
+
+Nếu `subagent-stop-review.ps1` báo tamper:
+
+```powershell
+# 1. Xem diff
+git diff .github/hooks/
+
+# 2a. Nếu thay đổi hợp lệ (bạn tự sửa):
+pwsh .github/scripts/setup.ps1 -UpdateHashes
+
+# 2b. Nếu thay đổi không rõ nguồn gốc:
+git checkout HEAD -- .github/hooks/
+pwsh .github/scripts/setup.ps1 -UpdateHashes
+```
+
+---
+
+## 8. Tài liệu liên quan
 
 | Tài liệu                                                                  | Mô tả                           |
 | ------------------------------------------------------------------------- | ------------------------------- |

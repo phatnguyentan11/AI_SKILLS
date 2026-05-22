@@ -50,7 +50,8 @@ When this package is applied to a real repository, update this file first. Other
 - Using an MCP server not listed in `.github/copilot/mcp-server-registry.md` is blocked.
 - Embedding plaintext tokens, API keys, OAuth secrets, cookies, or session ids inside `.mcp.json`, `.vscode/mcp.json`, agent files, skill files, or workflow files is blocked. Use OS keychain, env vars, or GitHub Encrypted Secrets.
 - Using `bypassPermissions`, `--dangerously-skip-permissions`, or any equivalent runtime-permission bypass on any agent or subagent is blocked.
-- Subagents spawning other subagents (nested orchestration) is blocked. Only the designated `cloud-orchestrator` agent may spawn subagents.
+- **GitHub Copilot cloud-agent mode:** Recursive nested orchestration is blocked. Only the designated `cloud-orchestrator` agent may spawn subagents; subagents it spawns must not spawn further agents.
+- **Claude Code local-loop mode:** Claude itself acts as the orchestrator and may spawn agents via the Task tool (one level). Agents spawned by Claude must not recursively spawn further Task-level agents (no A→B→C chains). Agents may invoke slash commands and tools within their own context.
 - Agents writing to `secrets/`, `.env*`, `*.pfx`, `*.key`, `customer-data/`, or `migrations/` without an explicit human-approved Edit tool call is blocked.
 - Auto-merging a pull request opened by an AI agent, or pushing AI-generated commits to `main`, `master`, `release/*`, or `prod*` without human review, is blocked.
 - Skills whose bundled `scripts/` perform outbound HTTP/HTTPS fetches (Invoke-WebRequest, curl, wget, fetch, requests, httpx) are blocked unless an approved exception is recorded here.
@@ -71,7 +72,7 @@ BR-LOG-002	*.cs	(?i)\b(CardNumber|PAN|CVV|PIN|OTP|Password|AccessToken|RefreshTo
 BR-LOG-003	*.cs	(?i)\b(Log|Logger|WriteLine)\b.*\b(CardNumber|PAN|CVV|PIN|OTP|Password|AccessToken|RefreshToken)\b	possible sensitive-data logging; sanitize or remove before push
 BR-DI-001	*.cs	(?i)new\s+ServiceCollection\s*\(	ad hoc service collection detected; use centralized DI/composition root
 BR-MCP-001	*.json,*.jsonc,*.yml,*.yaml	(?i)--allow-unrestricted-file-access	MCP server configured with unrestricted file access; remove and use explicit mount paths
-BR-MCP-002	*.json,*.jsonc	(?i)"command"\s*:\s*"npx".*playwright/mcp(?!.*--allowed-origins)	Playwright MCP without --allowed-origins; add allowlist before push
+BR-MCP-002	*.json,*.jsonc	(?i)"command"\s*:\s*"(npx|pnpx|bunx|yarn|pnpm)".*playwright/mcp(?!.*--allowed-origins)	Playwright MCP without --allowed-origins; add allowlist before push
 BR-MCP-003	*.json,*.jsonc,*.yml,*.yaml	(?i)("token"|"apiKey"|"api_key"|"client_secret"|"password"|"authorization")\s*:\s*"(?!\$\{|env:|\{\{)[^"]{8,}"	plaintext secret in MCP/agent/workflow config; use env var or GitHub Encrypted Secret
 BR-AGENT-001	*.agent.md,*.md	(?i)permissionMode\s*:\s*bypassPermissions	bypassPermissions is forbidden in any agent file
 BR-AGENT-002	*.agent.md,*.md,*.yml,*.yaml	(?i)--dangerously-skip-permissions	forbidden flag --dangerously-skip-permissions detected
@@ -80,4 +81,3 @@ BR-LOG-004	*.cs,*.ps1,*.sh,*.py,*.js,*.ts,*.md,*.yml,*.yaml,*.json,*.jsonc	(?i)h
 BR-LOG-005	*.cs,*.ps1,*.sh,*.py,*.js,*.ts,*.md,*.yml,*.yaml,*.json,*.jsonc	(?i)https://(canary\.|ptb\.)?discord(?:app)?\.com/api/webhooks/\d+/[A-Za-z0-9_\-]+	possible Discord webhook URL leak; move to env DISCORD_WEBHOOK_URL
 BR-CLOUD-001	*.yml,*.yaml	(?i)(auto[_-]?merge|automerge)\s*:\s*true	auto-merge enabled in workflow; banking-grade requires human merge
 BR-CLOUD-002	*.yml,*.yaml,*.sh,*.ps1	(?i)git\s+push\s+(--force|-f\b|--no-verify)	forbidden destructive git push flag
-```
