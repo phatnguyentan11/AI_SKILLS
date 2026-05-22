@@ -1,6 +1,8 @@
 ---
 name: discord-notify
 description: Post a sanitized embed to a Discord channel via an incoming webhook. Reads webhook URL from env DISCORD_WEBHOOK_URL. Redacts secrets and PII patterns. Used in parallel with teams-notify at the end of /chat-to-pr. Triggered by "notify discord", "post to discord", or "send PR ping".
+version: 1.0.0
+last_reviewed: 2026-05-21
 ---
 
 # discord-notify
@@ -13,8 +15,8 @@ Final step of `/chat-to-pr`, in parallel with (or as an alternative to) `teams-n
 
 1. Reads webhook URL from env `DISCORD_WEBHOOK_URL`. If absent, exits with `status=skipped` and no log output (silent skip).
 2. Builds a minimal Discord embed payload (single embed): `title`, `url` (PR link), `description` (sanitized summary), `color` (severity-derived), `fields` (Risk, Time UTC), `footer`, `timestamp`.
-3. Redacts before send: ANSI escape sequences, common secret patterns (PAN-like 13–19 digit runs, CVV 3–4 digit isolated tokens, bearer tokens, `xox[bap]-` Slack tokens, GitHub `gh[pousr]_` tokens, AWS `AKIA[0-9A-Z]{16}`, JWT triplets), email addresses (replaced with `<redacted-email>`), and anything matching the patterns in `.github/copilot/blocked-rules.md` `BR-LOG-002/003`.
-4. Truncates the payload to 4 KB (Discord embed `description` ≤ 280 chars in our policy; embed total ≤ 6000 by platform, but we cap at 4 KB JSON for parity with Teams).
+3. Redacts before send: ANSI escape sequences, common secret patterns (PAN-like 13ΓÇô19 digit runs, CVV 3ΓÇô4 digit isolated tokens, bearer tokens, `xox[bap]-` Slack tokens, GitHub `gh[pousr]_` tokens, AWS `AKIA[0-9A-Z]{16}`, JWT triplets), email addresses (replaced with `<redacted-email>`), and anything matching the patterns in `.github/copilot/blocked-rules.md` `BR-LOG-002/003`.
+4. Truncates the payload to 4 KB (Discord embed `description` Γëñ 280 chars in our policy; embed total Γëñ 6000 by platform, but we cap at 4 KB JSON for parity with Teams).
 5. POSTs via `Invoke-RestMethod` to a Discord webhook host (allowlist: `discord.com`, `discordapp.com`, `ptb.discord.com`, `canary.discord.com`).
 6. Returns HTTP status code. Non-2xx (including Discord 429 rate-limit) is a warning, not a failure of the parent loop.
 

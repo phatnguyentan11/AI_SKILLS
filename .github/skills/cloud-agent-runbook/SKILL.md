@@ -1,6 +1,8 @@
 ---
 name: cloud-agent-runbook
 description: Operational runbook for the GitHub Copilot Cloud Agent integration. Use to trigger a task manually, cancel a running task, debug hook/MCP failures, monitor cost, or escalate to humans.
+version: 1.0.0
+last_reviewed: 2026-05-21
 ---
 
 # cloud-agent-runbook
@@ -25,25 +27,25 @@ gh run cancel <run_id>
 
 ## Debug a stalled / failing loop
 
-1. `gh run view <run_id> --log` — full log.
+1. `gh run view <run_id> --log` ΓÇö full log.
 2. Download audit artifact: `gh run download <run_id> -n agent-audit-<run_id>`.
 3. Run `.github/prompts/loop-health.prompt.md`.
 4. Common causes:
-   - **Planner gate** — by design, halts for human approval. Resume by typing `approve` in the PR comment or chat.
-   - **PreToolUse block** — review `validate-command.ps1` / `secret-scan-hook.ps1` exit reason.
-   - **MCP timeout** — re-run `verify-mcp.ps1`; check Playwright status.
-   - **PII heuristic** — `e2e-evidence` aborted. Inspect artifacts, sanitize seed data.
+   - **Planner gate** ΓÇö by design, halts for human approval. Resume by typing `approve` in the PR comment or chat.
+   - **PreToolUse block** ΓÇö review `validate-command.ps1` / `secret-scan-hook.ps1` exit reason.
+   - **MCP timeout** ΓÇö re-run `verify-mcp.ps1`; check Playwright status.
+   - **PII heuristic** ΓÇö `e2e-evidence` aborted. Inspect artifacts, sanitize seed data.
 
 ## Monitor cost
 
-- GitHub: Settings → Copilot → Coding agent → Usage.
+- GitHub: Settings ΓåÆ Copilot ΓåÆ Coding agent ΓåÆ Usage.
 - Actions minutes: `gh api /orgs/{org}/settings/billing/actions`.
 - Token cost per run is in the audit JSONL.
 
 ## Escalate
 
-- Hook keeps blocking but command is legitimate → file an exception in `.github/copilot/blocked-rules.md` (Security approval required); never edit the hook script to remove the check.
-- Auto-fix loop exhausted (3 iterations) → mark PR as draft, assign to human owner via `gh pr edit --draft --add-assignee`.
+- Hook keeps blocking but command is legitimate ΓåÆ file an exception in `.github/copilot/blocked-rules.md` (Security approval required); never edit the hook script to remove the check.
+- Auto-fix loop exhausted (3 iterations) ΓåÆ mark PR as draft, assign to human owner via `gh pr edit --draft --add-assignee`.
 
 ## Disable in an incident
 

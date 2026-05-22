@@ -1,6 +1,8 @@
 ---
 name: business-logic-analysis
 description: Use when checking requirements, banking roles, state transitions, calculations, validations, workflows, and business-rule correctness.
+version: 1.0.0
+last_reviewed: 2026-05-21
 ---
 
 # Business Logic Analysis

@@ -1,6 +1,8 @@
 ---
 name: aspnet-core-governance
 description: Use for ASP.NET Core, C#, controller-service-repository, Dapper/EF Core, middleware, dependency injection, API contracts, and .NET backend work.
+version: 1.0.0
+last_reviewed: 2026-05-21
 ---
 
 # ASP.NET Core Governance

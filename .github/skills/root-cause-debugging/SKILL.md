@@ -1,6 +1,8 @@
 ---
 name: root-cause-debugging
 description: Use for bugs, failing tests, CI failures, logs, incidents, performance regressions, unexpected behavior, or repeated fix failures.
+version: 1.0.0
+last_reviewed: 2026-05-21
 ---
 
 # Root Cause Debugging
@@ -24,4 +26,3 @@ Use when behavior differs from expectation or verification fails.
 - Do not mask symptoms.
 - Do not ignore failed checks.
 - Escalate destructive or production-risk actions for approval.
-

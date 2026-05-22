@@ -1,6 +1,8 @@
 ---
 name: testing-verification
 description: Use after code changes, before completion claims, when tests fail, when coverage is questioned, or when verification commands must be identified.
+version: 1.0.0
+last_reviewed: 2026-05-21
 ---
 
 # Testing Verification
@@ -24,4 +26,3 @@ Use after every implementation and before declaring completion.
 - Unit/integration/e2e result when applicable
 - Targeted regression test for bugs
 - Security or dependency check for sensitive changes
-
