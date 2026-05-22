@@ -5,32 +5,35 @@
     Run: Invoke-Pester .github/scripts/tests/validate-command.Tests.ps1 -Output Detailed
 #>
 
-$hookPath = Resolve-Path "$PSScriptRoot/../../hooks/validate-command.ps1"
-
-function Invoke-Hook {
-    param([string]$JsonInput)
-    $result = $JsonInput | pwsh -NoProfile -NonInteractive -File $hookPath 2>&1
-    return @{
-        ExitCode = $LASTEXITCODE
-        Output   = $result
-    }
-}
-
 Describe "validate-command.ps1" {
+    BeforeAll {
+        # Pester v5: top-level variables are not in scope during It-block execution.
+        # Define shared state here so all contexts and It blocks can access it.
+        $script:hookPath = Resolve-Path "$PSScriptRoot/../../hooks/validate-command.ps1"
+
+        function Invoke-Hook {
+            param([string]$JsonInput)
+            $result = $JsonInput | pwsh -NoProfile -NonInteractive -File $script:hookPath 2>&1
+            return @{
+                ExitCode = $LASTEXITCODE
+                Output   = $result
+            }
+        }
+    }
 
     Context "Empty / non-JSON input" {
         It "allows empty stdin (exit 0)" {
-            $r = "" | pwsh -NoProfile -NonInteractive -File $hookPath 2>&1
+            $r = "" | pwsh -NoProfile -NonInteractive -File $script:hookPath 2>&1
             $LASTEXITCODE | Should -Be 0
         }
 
         It "allows non-JSON stdin (exit 0)" {
-            $r = "not json at all" | pwsh -NoProfile -NonInteractive -File $hookPath 2>&1
+            $r = "not json at all" | pwsh -NoProfile -NonInteractive -File $script:hookPath 2>&1
             $LASTEXITCODE | Should -Be 0
         }
 
         It "allows JSON without tool_input (exit 0)" {
-            $r = '{"something":"else"}' | pwsh -NoProfile -NonInteractive -File $hookPath 2>&1
+            $r = '{"something":"else"}' | pwsh -NoProfile -NonInteractive -File $script:hookPath 2>&1
             $LASTEXITCODE | Should -Be 0
         }
     }

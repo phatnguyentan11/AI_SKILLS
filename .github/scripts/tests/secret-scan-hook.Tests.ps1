@@ -5,37 +5,40 @@
     Run: Invoke-Pester .github/scripts/tests/secret-scan-hook.Tests.ps1 -Output Detailed
 #>
 
-$hookPath = Resolve-Path "$PSScriptRoot/../../hooks/secret-scan-hook.ps1"
-
-function Invoke-Hook {
-    param([string]$JsonInput)
-    $result = $JsonInput | pwsh -NoProfile -NonInteractive -File $hookPath 2>&1
-    return @{
-        ExitCode = $LASTEXITCODE
-        Output   = $result
-    }
-}
-
 Describe "secret-scan-hook.ps1" {
+    BeforeAll {
+        # Pester v5: top-level variables are not in scope during It-block execution.
+        # Define shared state here so all contexts and It blocks can access it.
+        $script:hookPath = Resolve-Path "$PSScriptRoot/../../hooks/secret-scan-hook.ps1"
+
+        function Invoke-Hook {
+            param([string]$JsonInput)
+            $result = $JsonInput | pwsh -NoProfile -NonInteractive -File $script:hookPath 2>&1
+            return @{
+                ExitCode = $LASTEXITCODE
+                Output   = $result
+            }
+        }
+    }
 
     Context "Empty / non-JSON input" {
         It "allows empty stdin (exit 0)" {
-            $r = "" | pwsh -NoProfile -NonInteractive -File $hookPath 2>&1
+            $r = "" | pwsh -NoProfile -NonInteractive -File $script:hookPath 2>&1
             $LASTEXITCODE | Should -Be 0
         }
 
         It "allows non-JSON stdin (exit 0)" {
-            $r = "plain text" | pwsh -NoProfile -NonInteractive -File $hookPath 2>&1
+            $r = "plain text" | pwsh -NoProfile -NonInteractive -File $script:hookPath 2>&1
             $LASTEXITCODE | Should -Be 0
         }
 
         It "allows JSON without tool_input (exit 0)" {
-            $r = '{"other":"value"}' | pwsh -NoProfile -NonInteractive -File $hookPath 2>&1
+            $r = '{"other":"value"}' | pwsh -NoProfile -NonInteractive -File $script:hookPath 2>&1
             $LASTEXITCODE | Should -Be 0
         }
 
         It "allows JSON with empty tool_input (exit 0)" {
-            $r = '{"tool_input":{}}' | pwsh -NoProfile -NonInteractive -File $hookPath 2>&1
+            $r = '{"tool_input":{}}' | pwsh -NoProfile -NonInteractive -File $script:hookPath 2>&1
             $LASTEXITCODE | Should -Be 0
         }
     }
