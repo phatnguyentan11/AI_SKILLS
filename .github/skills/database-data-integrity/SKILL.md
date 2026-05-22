@@ -1,6 +1,8 @@
 ---
 name: database-data-integrity
 description: Use for database schemas, migrations, queries, indexes, transactions, data repair, reporting, backups, and persistence logic.
+version: 1.0.0
+last_reviewed: 2026-05-21
 ---
 
 # Database Data Integrity
