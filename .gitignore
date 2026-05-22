@@ -1,6 +1,12 @@
 # AI agent runtime artifacts (do not commit)
 .artifacts/
 
+# Environment files with secrets (never commit)
+.env
+.env.local
+.env.*.local
+.claude/.env
+
 # Local MCP overrides (must not be committed; pre-push secret scan would also catch tokens)
 .vscode/mcp.local.json
 .mcp.local.json
