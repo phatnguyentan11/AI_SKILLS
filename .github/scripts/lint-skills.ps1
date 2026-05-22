@@ -66,6 +66,22 @@ foreach ($file in $files) {
     if ($approxTokens -gt 5000) {
       Add-Problem "$($file.FullName): body approx $approxTokens tokens > 5000; move content into reference/"
     }
+
+    # version: required, must be semver-like x.y.z
+    $verMatch = [regex]::Match($fm, "(?m)^version:\s*(?<v>.+?)\s*$")
+    if (-not $verMatch.Success) {
+      Add-Problem "$($file.FullName): missing 'version' (required for SKILL.md; format: x.y.z)"
+    } elseif ($verMatch.Groups["v"].Value.Trim('"',"'") -notmatch '^\d+\.\d+\.\d+$') {
+      Add-Problem "$($file.FullName): 'version' must be semver x.y.z, got '$($verMatch.Groups["v"].Value.Trim())'"
+    }
+
+    # last_reviewed: required, must be yyyy-MM-dd
+    $lrMatch = [regex]::Match($fm, "(?m)^last_reviewed:\s*(?<v>.+?)\s*$")
+    if (-not $lrMatch.Success) {
+      Add-Problem "$($file.FullName): missing 'last_reviewed' (required for SKILL.md; format: yyyy-MM-dd)"
+    } elseif ($lrMatch.Groups["v"].Value.Trim('"',"'") -notmatch '^\d{4}-\d{2}-\d{2}$') {
+      Add-Problem "$($file.FullName): 'last_reviewed' must be yyyy-MM-dd, got '$($lrMatch.Groups["v"].Value.Trim())'"
+    }
   }
 
   # agent permissionMode bypass check
