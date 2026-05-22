@@ -1,6 +1,8 @@
 ---
 name: mcp-integration-governance
 description: Use when connecting Copilot or AI agents to MCP tools such as Azure DevOps, Slack, database schema readers, internal search, or other enterprise systems.
+version: 1.0.0
+last_reviewed: 2026-05-21
 ---
 
 # MCP Integration Governance
@@ -29,4 +31,3 @@ Use before selecting, configuring, or using any MCP connector or tool.
 - Forbidden actions
 - Manual fallback
 - Approval needed
-

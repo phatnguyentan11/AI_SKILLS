@@ -1,6 +1,8 @@
 ---
 name: release-devops-governance
 description: Use for CI/CD, deployment, environment variables, infrastructure, release notes, rollback, monitoring, and operational readiness.
+version: 1.0.0
+last_reviewed: 2026-05-21
 ---
 
 # Release DevOps Governance
@@ -18,4 +20,3 @@ Use when changing CI, deployment, infrastructure, environment config, build scri
 - Prefer reproducible commands.
 - Do not deploy or mutate production without explicit approval.
 - Update docs and delivery log.
-

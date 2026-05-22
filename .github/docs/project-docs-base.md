@@ -142,3 +142,25 @@ The hook warns developers before `git push` but does not block by default. To en
 - Human review remains mandatory for regulated banking code.
 - MCP and terminal execution depend on local/enterprise policy.
 - Azure DevOps, Slack, database schema, private knowledge, and Deep Research sources must be approved and registered before use.
+
+## SLA / SLO (Local Foundation Phase)
+
+> Applies to the local-user phase. Targets will be revisited when the package is promoted to team-wide use.
+
+| Metric | Target | Notes |
+|---|---|---|
+| Hook response time (PreToolUse) | < 2 s | `validate-command.ps1` and `secret-scan-hook.ps1` per invocation. No external calls. |
+| Hook response time (PostToolUse) | < 5 s | Includes optional lint tool invocation; lint is skipped if tool not found. |
+| SessionStart check | < 10 s | Node/npx check + MCP verify. Non-blocking unless `MCP_SESSION_STRICT=1`. |
+| Governance self-test pass rate | 100% | `governance-selftest.ps1` — all assertions must pass on every hook change. |
+| lint-skills.ps1 clean | 100% | Zero errors after any SKILL.md / agent / prompt edit. |
+| pre-push-governance-check.ps1 (Warn mode) | < 30 s | Local pre-push scan on standard repo size. |
+| Secret false-positive rate | < 1% | Luhn validation reduces card-number FP. Tracked via IR-1 incidents. |
+| Hook tampering detection | < 1 commit lag | `subagent-stop-review.ps1` checks manifest on every SubagentStop event. |
+
+### SLO breach handling
+
+1. Hook latency > target: check if lint tool (dotnet/eslint/PSScriptAnalyzer) is slow; consider skipping optional tools in hot path.
+2. False positive spike: file an IR-1; add allowlist entry or refine pattern — never disable hook.
+3. Self-test failure: block all agent sessions until fixed; treat as P0.
+

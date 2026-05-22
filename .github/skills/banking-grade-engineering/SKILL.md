@@ -1,6 +1,8 @@
 ---
 name: banking-grade-engineering
 description: Use for software work in a bank, regulated service, identity, ledger, reporting, compliance, or production operations context. Enforces planning, data safety, security, line review, verification evidence, rollback, and docs updates.
+version: 1.0.0
+last_reviewed: 2026-05-21
 ---
 
 # Banking Grade Engineering

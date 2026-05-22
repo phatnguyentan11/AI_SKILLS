@@ -36,3 +36,4 @@ foreach ($r in $patterns) {
 }
 
 exit 0
+[A-Z ]*PRIVATE

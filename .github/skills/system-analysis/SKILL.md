@@ -1,6 +1,8 @@
 ---
 name: system-analysis
 description: Use before planning, implementation, review, debugging, or code explanation to understand architecture, flows, dependencies, and blast radius.
+version: 1.0.0
+last_reviewed: 2026-05-21
 ---
 
 # System Analysis
