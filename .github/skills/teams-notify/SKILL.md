@@ -1,6 +1,8 @@
 ---
 name: teams-notify
 description: Post a sanitized Adaptive Card to a Microsoft Teams channel via a Power Automate Workflow webhook. Reads webhook URL from env TEAMS_WEBHOOK_URL. Redacts secrets and PII patterns. Use at the end of /chat-to-pr to ping the user with the PR URL. Triggered by "notify teams", "post to teams", or "send PR ping".
+version: 1.0.0
+last_reviewed: 2026-05-21
 ---
 
 # teams-notify
@@ -13,7 +15,7 @@ Final step of `/chat-to-pr`. Sends a one-card ping to the maintainer with the PR
 
 1. Reads webhook URL from env `TEAMS_WEBHOOK_URL`. If absent, exits with a warning (non-blocking).
 2. Builds a minimal Adaptive Card (schema 1.5) with: title, PR URL link, risk class badge, optional one-line summary, timestamp.
-3. Redacts before send: ANSI escape sequences, common secret patterns (PAN-like 13–19 digit runs, CVV 3–4 digit isolated tokens, bearer tokens, `xox[bap]-` Slack tokens, GitHub `gh[pousr]_` tokens, AWS `AKIA[0-9A-Z]{16}`), email addresses (replaced with `<redacted-email>`), and anything matching the patterns in `.github/copilot/blocked-rules.md` `BR-LOG-002/003`.
+3. Redacts before send: ANSI escape sequences, common secret patterns (PAN-like 13ΓÇô19 digit runs, CVV 3ΓÇô4 digit isolated tokens, bearer tokens, `xox[bap]-` Slack tokens, GitHub `gh[pousr]_` tokens, AWS `AKIA[0-9A-Z]{16}`), email addresses (replaced with `<redacted-email>`), and anything matching the patterns in `.github/copilot/blocked-rules.md` `BR-LOG-002/003`.
 4. Truncates the card body to 4 KB.
 5. POSTs via `Invoke-RestMethod` (Power Automate Workflow URL).
 6. Returns HTTP status code. Non-2xx is a warning, not a failure of the parent loop.
