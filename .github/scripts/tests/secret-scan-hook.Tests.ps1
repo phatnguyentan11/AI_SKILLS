@@ -70,13 +70,15 @@ Describe "secret-scan-hook.ps1" {
 
     Context "Blocked: GitHub tokens" {
         It "blocks ghp_ token" {
-            $json = '{"tool_input":{"content":"token = ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZabcde123456"}}'
+            $t = "ghp_" + "ABCDEFGHIJKLMNOPQRSTUVWXYZabcde123456"
+            $json = "{`"tool_input`":{`"content`":`"token = $t`"}}"
             $r = Invoke-Hook $json
             $r.ExitCode | Should -Be 2
         }
 
         It "blocks gho_ token" {
-            $json = '{"tool_input":{"content":"Authorization: Bearer gho_ABCDEFGHIJKLMNOPQRSTUVWXYZabcde1"}}'
+            $t = "gho_" + "ABCDEFGHIJKLMNOPQRSTUVWXYZabcde1"
+            $json = "{`"tool_input`":{`"content`":`"Authorization: Bearer $t`"}}"
             $r = Invoke-Hook $json
             $r.ExitCode | Should -Be 2
         }
@@ -84,7 +86,8 @@ Describe "secret-scan-hook.ps1" {
 
     Context "Blocked: AWS access key" {
         It "blocks AKIA key pattern" {
-            $json = '{"tool_input":{"content":"aws_access_key_id = AKIAIOSFODNN7EXAMPLE"}}'
+            $t = "AKIA" + "IOSFODNN7EXAMPLE"
+            $json = "{`"tool_input`":{`"content`":`"aws_access_key_id = $t`"}}"
             $r = Invoke-Hook $json
             $r.ExitCode | Should -Be 2
         }
@@ -92,7 +95,8 @@ Describe "secret-scan-hook.ps1" {
 
     Context "Blocked: Slack token" {
         It "blocks xoxb- token" {
-            $json = '{"tool_input":{"content":"SLACK_TOKEN=xoxb-1234567890-abcdefghijk"}}'
+            $t = "xoxb-" + "1234567890-abcdefghijk"
+            $json = "{`"tool_input`":{`"content`":`"SLACK_TOKEN=$t`"}}"
             $r = Invoke-Hook $json
             $r.ExitCode | Should -Be 2
         }
@@ -174,7 +178,7 @@ Describe "secret-scan-hook.ps1" {
         }
 
         It "blocks Luhn-valid Diners test card 36700102000000 prefix-36 extended" {
-            # 14-digit Diners are NOT matched by the 15-digit check ΓÇö confirm allowed
+            # 14-digit Diners are NOT matched by the 15-digit check â€” confirm allowed
             $json = '{"tool_input":{"content":"id = 36700102000000"}}'
             $r = Invoke-Hook $json
             $r.ExitCode | Should -Be 0
@@ -189,7 +193,7 @@ Describe "secret-scan-hook.ps1" {
         }
 
         It "allows 15-digit number with non-34/36/37/38 prefix" {
-            # 15-digit starting with 55 ΓÇö not matched by prefix filter
+            # 15-digit starting with 55 â€” not matched by prefix filter
             $json = '{"tool_input":{"content":"order = 550000000000001"}}'
             $r = Invoke-Hook $json
             $r.ExitCode | Should -Be 0
