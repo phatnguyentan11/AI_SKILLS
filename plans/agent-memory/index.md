@@ -8,4 +8,10 @@ Managed by `self-improving-agent`. Add entries here when promoting to patterns/d
 
 ## Entries
 
+<<<<<<< HEAD
+
+# <!-- self-improving-agent appends rows below -->
+
 <!-- self-improving-agent appends rows below -->
+
+> > > > > > > origin/main

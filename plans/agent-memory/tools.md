@@ -5,7 +5,11 @@ Managed by `self-improving-agent`. Record command chains that proved effective.
 ## Entry Format
 
 ```
+<<<<<<< HEAD
+## [Sequence Name] — [YYYY-MM-DD]
+=======
 ## [Sequence Name] ΓÇö [YYYY-MM-DD]
+>>>>>>> origin/main
 **Use case:** When to use this sequence
 **Commands:**
   1. [command / tool call]
@@ -16,4 +20,10 @@ Managed by `self-improving-agent`. Record command chains that proved effective.
 
 ---
 
+<<<<<<< HEAD
+
+# <!-- self-improving-agent appends entries below -->
+
 <!-- self-improving-agent appends entries below -->
+
+> > > > > > > origin/main

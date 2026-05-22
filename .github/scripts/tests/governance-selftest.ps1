@@ -64,7 +64,7 @@ function Assert-Blocks {
         Write-Host "[PASS] BLOCKED: $Label" -ForegroundColor Green
         $script:passed++
     } else {
-        Write-Host "[FAIL] Expected BLOCK (exit 2) but got exit $exit ΓÇö $Label" -ForegroundColor Red
+        Write-Host "[FAIL] Expected BLOCK (exit 2) but got exit $exit — $Label" -ForegroundColor Red
         $script:failed++
     }
 }
@@ -76,7 +76,7 @@ function Assert-Allows {
         Write-Host "[PASS] ALLOWED: $Label" -ForegroundColor Green
         $script:passed++
     } else {
-        Write-Host "[FAIL] Expected ALLOW (exit 0) but got exit $exit ΓÇö $Label" -ForegroundColor Red
+        Write-Host "[FAIL] Expected ALLOW (exit 0) but got exit $exit — $Label" -ForegroundColor Red
         $script:failed++
     }
 }
@@ -86,9 +86,9 @@ Write-Host "=== governance-selftest.ps1 ===" -ForegroundColor Cyan
 Write-Host "Repo: $repoRoot"
 Write-Host ""
 
-# ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
-# validate-command.ps1 ΓÇö blocked patterns
-# ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+# ──────────────────────────────────────────────────────────────────────────────
+# validate-command.ps1 — blocked patterns
+# ──────────────────────────────────────────────────────────────────────────────
 Write-Host "--- validate-command: blocked patterns ---" -ForegroundColor Yellow
 
 Assert-Blocks $validateHook '{"tool_input":{"command":"rm -rf /"}}' "rm -rf"
@@ -113,9 +113,9 @@ Assert-Allows $validateHook '{"tool_input":{"command":"git push origin HEAD:feat
 Assert-Allows $validateHook '{"tool_input":{"command":"dotnet build --no-restore"}}' "dotnet build"
 Assert-Allows $validateHook '{"tool_input":{"command":"pwsh .github/scripts/pre-push-governance-check.ps1 -Mode Warn"}}' "governance check"
 
-# ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
-# secret-scan-hook.ps1 ΓÇö blocked patterns
-# ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+# ──────────────────────────────────────────────────────────────────────────────
+# secret-scan-hook.ps1 — blocked patterns
+# ──────────────────────────────────────────────────────────────────────────────
 Write-Host ""
 Write-Host "--- secret-scan-hook: blocked patterns ---" -ForegroundColor Yellow
 
@@ -137,9 +137,9 @@ Assert-Allows $secretHook '{"tool_input":{"content":"id = 123456789012345"}}' "1
 Assert-Allows $secretHook '{"tool_input":{"content":"Hello world, no secrets here."}}' "clean content"
 Assert-Allows $secretHook '{"tool_input":{"content":"example_token_placeholder_not_real"}}' "placeholder text without credential pattern"
 
-# ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+# ──────────────────────────────────────────────────────────────────────────────
 # Summary
-# ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+# ──────────────────────────────────────────────────────────────────────────────
 Write-Host ""
 Write-Host "=== Results ===" -ForegroundColor Cyan
 Write-Host "Passed: $passed" -ForegroundColor Green

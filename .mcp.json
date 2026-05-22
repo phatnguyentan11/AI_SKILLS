@@ -1,5 +1,5 @@
 {
-  "$comment": "Shared MCP server config ΓÇö consumed by Claude Code (.claude/) and GitHub Copilot (.github/). Edit here only; do not duplicate in per-tool config files.",
+  "$comment": "Shared MCP server config — consumed by Claude Code (.claude/) and GitHub Copilot (.github/). Edit here only; do not duplicate in per-tool config files.",
   "mcpServers": {
     "playwright": {
       "command": "npx",
@@ -30,7 +30,7 @@
       }
     },
     "fetch": {
-      "$comment": "SECURITY: SSRF risk ΓÇö can reach internal network (169.254.x, 10.x, 192.168.x). DO NOT enable in production banking environments without network-level egress filtering. Allowed for local dev/research only.",
+      "$comment": "SECURITY: SSRF risk — can reach internal network (169.254.x, 10.x, 192.168.x). DO NOT enable in production banking environments without network-level egress filtering. Allowed for local dev/research only.",
       "command": "npx",
       "args": ["-y", "@modelcontextprotocol/server-fetch@0.6.2"],
       "env": {
@@ -38,7 +38,7 @@
       }
     },
     "context7": {
-      "$comment": "Pin version ΓÇö floating @latest is a supply chain risk. Update intentionally.",
+      "$comment": "Pin version — floating @latest is a supply chain risk. Update intentionally.",
       "command": "npx",
       "args": ["-y", "@upstash/context7-mcp@1.6.2"]
     }

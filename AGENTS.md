@@ -8,15 +8,15 @@ Open standard ([agents.md](https://agents.md/)) read by GitHub Copilot, Claude C
 - Source-of-truth instruction file: `.github/copilot-instructions.md` (GitHub Copilot) **and** `.claude/CLAUDE.md` (Claude Code).
 - Blocked rules (highest priority): `.github/copilot/blocked-rules.md`.
 - Plans (must approve before implement): `.github/plans/README.md`.
-- Shared MCP config: `.mcp.json` (root) ΓÇö consumed by both Claude Code and GitHub Copilot agents.
+- Shared MCP config: `.mcp.json` (root) — consumed by both Claude Code and GitHub Copilot agents.
 
 ## Instruction file routing
 
-| Agent runtime | Primary instructions | Secondary |
-|---|---|---|
-| Claude Code | `.claude/CLAUDE.md` | `AGENTS.md` |
-| GitHub Copilot | `.github/copilot-instructions.md` | `AGENTS.md` |
-| Cursor / Codex CLI | `AGENTS.md` | `.github/copilot-instructions.md` |
+| Agent runtime      | Primary instructions              | Secondary                         |
+| ------------------ | --------------------------------- | --------------------------------- |
+| Claude Code        | `.claude/CLAUDE.md`               | `AGENTS.md`                       |
+| GitHub Copilot     | `.github/copilot-instructions.md` | `AGENTS.md`                       |
+| Cursor / Codex CLI | `AGENTS.md`                       | `.github/copilot-instructions.md` |
 
 ## Default behavior
 
@@ -43,14 +43,14 @@ Open standard ([agents.md](https://agents.md/)) read by GitHub Copilot, Claude C
 ## Skill defaults
 
 - Skill index: `.github/copilot/skills-index.md` (Copilot) and `.claude/` (Claude Code Agent Skills).
-- Use Anthropic Agent Skills 3-level progressive disclosure. Body of each `SKILL.md` should stay Γëñ5k tokens; move long checklists/templates into `reference/`; move deterministic operations into `scripts/`.
+- Use Anthropic Agent Skills 3-level progressive disclosure. Body of each `SKILL.md` should stay ≤5k tokens; move long checklists/templates into `reference/`; move deterministic operations into `scripts/`.
 - Skills must not fetch external URLs from `scripts/`.
 
 ## Prompt defaults
 
 - Prompt catalog: `.github/copilot/prompt-catalog.md`.
 - Claude Code slash commands: `.claude/commands/`.
-- For end-to-end requirementΓåÆPR loop, use `.github/prompts/chat-to-pr.prompt.md`.
+- For end-to-end requirement→PR loop, use `.github/prompts/chat-to-pr.prompt.md`.
 
 ## Verification commands (Windows / PowerShell)
 

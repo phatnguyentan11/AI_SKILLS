@@ -5,7 +5,11 @@ Managed by `self-improving-agent`. Record non-obvious choices and their rational
 ## Entry Format
 
 ```
+<<<<<<< HEAD
+## [Decision Name] — [YYYY-MM-DD]
+=======
 ## [Decision Name] ΓÇö [YYYY-MM-DD]
+>>>>>>> origin/main
 **Context:** What situation prompted the decision?
 **Decision:** What was chosen
 **Rationale:** Why this over alternatives
@@ -15,4 +19,10 @@ Managed by `self-improving-agent`. Record non-obvious choices and their rational
 
 ---
 
+<<<<<<< HEAD
+
+# <!-- self-improving-agent appends entries below -->
+
 <!-- self-improving-agent appends entries below -->
+
+> > > > > > > origin/main
