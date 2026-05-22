@@ -1,6 +1,8 @@
 ---
 name: deep-research-governance
 description: Use for AI-assisted research on libraries, architecture tradeoffs, performance, security, internal knowledge synthesis, or ADR preparation.
+version: 1.0.0
+last_reviewed: 2026-05-21
 ---
 
 # Deep Research Governance
@@ -30,4 +32,3 @@ Use for complex research tasks that need multiple sources, citations, comparison
 - Operational risk
 - ADR or plan draft
 - Residual risk
-
