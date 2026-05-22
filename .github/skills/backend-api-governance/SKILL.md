@@ -1,6 +1,8 @@
 ---
 name: backend-api-governance
 description: Use for backend services, APIs, auth flows, validation, service integration, errors, observability, performance, and data contracts.
+version: 1.0.0
+last_reviewed: 2026-05-21
 ---
 
 # Backend API Governance
@@ -18,4 +20,3 @@ Use when changing backend code, API routes, service boundaries, authentication, 
 - Preserve backward compatibility unless explicitly approved.
 - Add tests for success, failure, authorization, and edge cases.
 - Document API, config, and operational changes.
-
