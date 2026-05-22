@@ -25,3 +25,23 @@ jobs:
       - name: Lint skills/agents/prompts
         shell: pwsh
         run: pwsh -File .github/scripts/lint-skills.ps1
+
+      - name: Install Pester
+        shell: pwsh
+        run: Install-Module Pester -MinimumVersion 5.0.0 -Force -SkipPublisherCheck -Scope CurrentUser
+
+      - name: Run hook unit tests (validate-command)
+        shell: pwsh
+        run: |
+          $result = Invoke-Pester .github/scripts/tests/validate-command.Tests.ps1 -Output Detailed -PassThru
+          if ($result.FailedCount -gt 0) { exit 1 }
+
+      - name: Run hook unit tests (secret-scan-hook)
+        shell: pwsh
+        run: |
+          $result = Invoke-Pester .github/scripts/tests/secret-scan-hook.Tests.ps1 -Output Detailed -PassThru
+          if ($result.FailedCount -gt 0) { exit 1 }
+
+      - name: Run governance self-test
+        shell: pwsh
+        run: pwsh .github/scripts/tests/governance-selftest.ps1
