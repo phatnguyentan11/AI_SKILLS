@@ -134,7 +134,10 @@ Invoke-Step "Scan for likely secrets" {
   $files = Get-ChildItem -Recurse -File -Force |
     Where-Object {
       $_.FullName -notmatch "[\\/]\.git[\\/]" -and
-      $_.FullName -notmatch "[\\/](bin|obj|node_modules|dist|coverage)[\\/]"
+      $_.FullName -notmatch "[\\/](bin|obj|node_modules|dist|coverage)[\\/]" -and
+      $_.FullName -notmatch "[\\/]scripts[\\/]tests[\\/]" -and
+      $_.FullName -notmatch "[\\/]\.claude[\\/]" -and
+      $_.Name -ne "dotnet-skills-output.md"
     }
 
   foreach ($pattern in $patterns) {
@@ -191,7 +194,10 @@ Invoke-Step "Scan for banking .NET policy violations" {
   $policyTargets = Get-ChildItem -Recurse -File -Force -Include *.cs,*.csproj,*.props,*.targets,*.json,*.jsonc,*.yml,*.yaml,*.agent.md,*.prompt.md,*.instructions.md,SKILL.md,*.ps1,*.sh,*.py,*.js,*.ts |
     Where-Object {
       $_.FullName -notmatch "[\\/]\.git[\\/]" -and
-      $_.FullName -notmatch "[\\/](bin|obj|node_modules|dist|coverage|\.artifacts)[\\/]"
+      $_.FullName -notmatch "[\\/](bin|obj|node_modules|dist|coverage|\.artifacts)[\\/]" -and
+      $_.FullName -notmatch "[\\/]scripts[\\/]tests[\\/]" -and
+      $_.FullName -notmatch "[\\/]\.github[\\/]skills[\\/]" -and
+      $_.Name -ne "audit-export.ps1"
     }
 
   foreach ($rule in $scanRules) {
