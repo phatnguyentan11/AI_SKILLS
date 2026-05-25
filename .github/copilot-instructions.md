@@ -5,6 +5,7 @@ Standalone banking-grade Copilot package. Active files live under `.github/`.
 ## Context Load Order
 
 When context window is under pressure, load in this priority order and stop when budget is exhausted:
+
 1. **Tier 1 (always — ≤10k tokens)**: `blocked-rules.md` → this file
 2. **Tier 2 (task-relevant — ≤20k tokens)**: active agent/skill + `workflow-playbook.md` + `banking-grade-engineering.md`
 3. **Tier 3 (on-demand)**: `references/`, `docs/aspnet/`, `plans/`, `introduce/`
@@ -21,6 +22,7 @@ Mandatory high-compliance rules:
 - Component-first: before generating any new helper, wrapper, middleware, serializer, validator, mapper, exception handler, logging helper, HTTP client, retry policy, or DI/config pattern, search for and propose existing approved components first.
 - Policy allowlist first: use bank-approved framework and library choices already present in the target codebase and allowed by `.github/copilot/blocked-rules.md`.
 - Plan + approval: plan every feature, fix, migration, security, data, or production-risk edit; developer/user must approve before implementation unless explicitly docs-only. (BR-PLAN-001 — see `.github/copilot/blocked-rules.md`)
+- **SUPREME GATE — APPROVED flow (BR-IMPL-001):** Implementation is BLOCKED until the user responds with exactly `APPROVED` (case-sensitive, trimmed, no other words). If the user's message includes `APPROVED` AND any additional change/request → do NOT implement; update the plan first and request a new `APPROVED`. Only a clean standalone `APPROVED` unblocks implementation. No exception for any change size.
 - No silent code: explain affected files, risk, verification, rollback, and docs impact before implementation.
 - Codebase-fit solution: base changes on existing code, docs, business flow, patterns, tests, and contracts. Do not invent parallel architecture.
 - Centralized composition: register dependency injection, options/configuration, middleware, filters, clients, serializers, and policies through the existing centralized startup/composition pattern. Do not scatter one-off registrations or file-local configuration.
@@ -60,7 +62,7 @@ Active: `.github/copilot-instructions.md`, `.github/instructions`, `.github/prom
 2. Search codebase, docs, tests, configs, and recent changes.
 3. Analyze system flow, business logic, current patterns, and blast radius.
 4. Create/update a short plan with scope, files, risks, rollback, verification, docs.
-5. Wait for plan review/approval before implementation. (BR-PLAN-001)
+5. Wait for plan review/approval. Implementation is BLOCKED until user sends a clean standalone `APPROVED` (BR-PLAN-001 + BR-IMPL-001). If `APPROVED` contains any change request → update plan, request new `APPROVED`.
 6. Implement the smallest durable codebase-fit change.
 7. Run or request compile, typecheck, lint, tests, and security checks.
 8. Review every changed line before completion.

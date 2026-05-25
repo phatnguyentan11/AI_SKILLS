@@ -73,16 +73,42 @@ Persona files: `.claude/agents/personas/`
 
 ---
 
+## SUPREME RULE — Plan + APPROVED Gate (BR-PLAN-001 + BR-IMPL-001)
+
+> These two rules override everything else in this file. No exception in any other section may waive them.
+
+**RULE 1 — Plan first, always.**
+Every code/config/data/infrastructure change requires a written plan before any implementation begins.
+
+- Only exception: purely conversational or docs-only changes with zero code or config impact (per BR-PLAN-001).
+
+**RULE 2 — APPROVED before implement, always.**
+Implementation is BLOCKED until the user responds with exactly `APPROVED` (case-sensitive, trimmed, no other words).
+
+- If the user's message contains `APPROVED` AND any additional change / request / update → **do NOT implement**. Update the plan first, then request a new APPROVED.
+- Only a clean standalone `APPROVED` response unblocks implementation.
+
+**RULE 3 — APPROVED + changes = update plan + re-APPROVE.**
+If at any point during an implementation the user requests a change:
+
+1. STOP implementation immediately.
+2. Update the plan to reflect the change.
+3. Present the updated plan and request a new `APPROVED`.
+4. Resume only after receiving a clean `APPROVED`.
+
+Authoritative definitions: `.github/copilot/blocked-rules.md` § BR-PLAN-001, BR-IMPL-001, BR-IMPL-002.
+
+---
+
 ## Rules (Non-Negotiable)
 
 > **Single source of truth for security/privacy/blocked behaviors:** `.github/copilot/blocked-rules.md`.
-> Do not duplicate or restate those rules here — reference blocked-rules.md instead.
-> Rules below govern Claude Code _workflow_ only.
+> Rules below govern Claude Code _workflow_ only. The Supreme Rule above cannot be overridden by anything below.
 
-1. **Plan before edit** — Threshold matters:
-   - _Single-file cosmetic / copy / label change:_ proceed directly, self-review before finishing.
-   - _Multi-file change or new feature:_ create plan, get approval before writing code.
-   - _Touches auth / data model / payments / migration / public API:_ `code-analyst` first, then plan + explicit approval.
+1. **Plan before edit — NO exceptions for code changes** (per Supreme Rule above):
+   - _Any code, config, data, or infra change:_ write plan → wait for `APPROVED` → implement.
+   - _Docs-only change (no code/config impact):_ may proceed without formal plan.
+   - _Touches auth / data model / payments / migration / public API:_ `code-analyst` first, then plan + `APPROVED`.
 2. **Analyze before plan** — Run `code-analyst` on unfamiliar areas or risky changes (HIGH/CRITICAL blast radius).
 3. **Verify before claiming done** — Run compile/lint/test and state the evidence.
 4. **No PII/secrets** — Never in code, logs, prompts, tests, commits.
@@ -119,6 +145,9 @@ Persona files: `.claude/agents/personas/`
 
 ## Anti-Patterns
 
+- **NEVER implement without a written plan** — no exception for "small" or "cosmetic" changes
+- **NEVER implement without a clean `APPROVED` response** — partial APPROVED, APPROVED with notes, or APPROVED with changes all count as NOT APPROVED
+- **NEVER treat "APPROVED + change request" as APPROVED** — stop, update plan, re-request
 - Do NOT implement before analyzing blast radius for risky changes
 - Do NOT add features not requested (YAGNI)
 - Do NOT use `sleep`/hardcoded waits in tests
