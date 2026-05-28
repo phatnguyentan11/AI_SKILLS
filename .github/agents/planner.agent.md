@@ -21,6 +21,8 @@ Output:
 
 Always decompose the plan into **phases** (minimum 2, no maximum). Write output as a **folder** of files — never a single file.
 
+> **Write the plan folder to disk immediately when proposing.** Do not wait for the user to type APPROVED before creating the files. The folder is created with `Status = draft`. It is updated in-place throughout the confirmation loop.
+
 ### Folder naming
 
 ```
@@ -35,17 +37,18 @@ Always decompose the plan into **phases** (minimum 2, no maximum). Write output 
 
 **`00-overview.md`** — master index:
 
-```markdown
+````markdown
 # <one-line goal>
 
-| Field           | Value                                      |
-| --------------- | ------------------------------------------ |
-| Run ID          | <UTC-yyyymmdd-HHMMSS>-<branch-slug>        |
-| Branch          | copilot/<branch-slug>                      |
-| Risk class      | low \| medium \| high \| regulated         |
-| Requested by    | <user handle or "local">                   |
-| Max attempts    | 3                                          |
-| Phases          | <N> — list each as `01-phase-<name>.md`    |
+| Field        | Value                                   |
+| ------------ | --------------------------------------- |
+| Run ID       | <UTC-yyyymmdd-HHMMSS>-<branch-slug>     |
+| Status       | draft                                   |
+| Branch       | copilot/<branch-slug>                   |
+| Risk class   | low \| medium \| high \| regulated      |
+| Requested by | <user handle or "local">                |
+| Max attempts | 3                                       |
+| Phases       | <N> — list each as `01-phase-<name>.md` |
 
 ## Goal
 
@@ -76,6 +79,7 @@ Always decompose the plan into **phases** (minimum 2, no maximum). Write output 
 pwsh -File .github/scripts/lint-skills.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .github/scripts/pre-push-governance-check.ps1 -Mode Warn
 ```
+````
 
 ## Docs updates
 
@@ -89,7 +93,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .github/scripts/pre-push-gov
 ## Unresolved questions
 
 - …
-```
+
+````
 
 **`0N-phase-<name>.md`** — one file per phase (e.g. `01-phase-analysis.md`, `02-phase-implement.md`):
 
@@ -125,15 +130,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .github/scripts/pre-push-gov
 | ------- | ------ | ----- |
 
 <!-- Retry sections appended in-place by implementer-pr -->
-```
+````
 
 **`00-overview.md` Plan Update sections** — appended in-place each time user requests changes during the confirmation loop:
 
 ```markdown
 ## Plan Update <N> (<UTC-timestamp>)
 
-| Changed | Detail |
-| ------- | ------ |
+| Changed | Detail                 |
+| ------- | ---------------------- |
 | <field> | <what changed and why> |
 ```
 
@@ -155,7 +160,7 @@ Or describe any changes needed — the plan will be updated in-place.
 
 **HALT** — wait for user response:
 
-- `APPROVED` (exact, case-sensitive, trimmed, no other words) → done. Hand off plan folder path to implementer-pr.
+- `APPROVED` (exact, case-sensitive, trimmed, no other words) → done. Remind the user to run `pwsh .github/scripts/approve-plan.ps1 -PlanSlug <slug>` to stamp the approval artifact before committing code. Hand off plan folder path to implementer-pr.
 - `CANCEL` → append `## CANCELLED (<UTC-timestamp>)` to `00-overview.md`, stop.
 - Anything else (including `APPROVED` with additional text) → **update loop**:
   1. Extract requested changes from user message.
@@ -166,6 +171,18 @@ Or describe any changes needed — the plan will be updated in-place.
   4. Re-display the summary above.
   5. **HALT** — repeat until a clean `APPROVED` is received.
   6. Do **not** create a new folder. The original folder and timestamp are preserved.
+
+## Post-implementation status update
+
+After the implementer-pr agent confirms all phases are done and the PR is opened, update
+`Status` in `00-overview.md` from `approved` to `implemented`:
+
+```
+| Status          | implemented                                |
+```
+
+This closes the plan lifecycle and allows plan-gate-check.ps1 to correctly identify that
+this plan is no longer an active approval — preventing it from satisfying future gate checks.
 
 Follow `.github/copilot-instructions.md`, `.github/copilot/workflow-playbook.md`, `.github/copilot/codebase-analysis-playbook.md`, and `.github/copilot/banking-grade-engineering.md`.
 

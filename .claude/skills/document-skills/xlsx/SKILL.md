@@ -1,6 +1,6 @@
 ---
 name: xlsx
-description: "Comprehensive spreadsheet creation, editing, and analysis with support for formulas, formatting, data analysis, and visualization. When Claude needs to work with spreadsheets (.xlsx, .xlsm, .csv, .tsv, etc) for: (1) Creating new spreadsheets with formulas and formatting, (2) Reading or analyzing data, (3) Modify existing spreadsheets while preserving formulas, (4) Data analysis and visualization in spreadsheets, or (5) Recalculating formulas"
+description: "Comprehensive spreadsheet creation, editing, reading, and analysis. When Claude needs to work with spreadsheets (.xlsx, .xlsm, .xls, .xlsb, .ods, .csv, .tsv, etc) for: (1) Creating new spreadsheets with formulas and formatting, (2) Reading, inspecting, or comprehending Excel structure (sheets, headers, merged cells, named ranges), (3) Extracting and summarizing data from Excel for analysis or LLM context, (4) Modify existing spreadsheets while preserving formulas, (5) Data analysis and visualization in spreadsheets, (6) Recalculating formulas, or (7) Node.js/SheetJS Excel processing"
 license: Proprietary. LICENSE.txt has complete terms
 ---
 
@@ -77,6 +77,19 @@ A user may ask you to create, edit, or analyze the contents of an .xlsx file. Yo
 ## Important Requirements
 
 **LibreOffice Required for Formula Recalculation**: You can assume LibreOffice is installed for recalculating formula values using the `recalc.py` script. The script automatically configures LibreOffice on first run
+
+## Reading, Inspecting, and Comprehending Excel
+
+For reading, inspecting structure, extracting data, handling merged cells, multi-level headers, named ranges, and AI-friendly summarization — see **`references/reading.md`**.
+
+Key patterns covered there:
+
+- Quick inspection (sheets, dims, sample rows)
+- Engine selection (openpyxl / xlrd / calamine / pyxlsb / SheetJS)
+- Multi-level headers, merged cells, forward-fill
+- Named ranges & table objects
+- AI-friendly summarization for LLM context
+- SheetJS (Node.js)
 
 ## Reading and analyzing data
 

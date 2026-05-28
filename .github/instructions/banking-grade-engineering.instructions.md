@@ -10,7 +10,9 @@ applyTo: "**"
 - If an old/reference project, folder, diff, or snippet is provided, read it first and compare it with the current package/codebase before planning.
 - Analyze system flow, business logic, data contracts, dependencies, side effects, and blast radius before proposing a solution.
 - Plan before editing. Include scope, affected files, security/privacy risk, data impact, rollback, verification, and docs impact. (BR-PLAN-001 — see `.github/copilot/blocked-rules.md`)
-- Wait for developer/user plan review and approval before implementation unless the request is explicitly docs-only. (BR-PLAN-001)
+- **SUPREME GATE — BR-PLAN-001 + BR-IMPL-001:** Implementation is BLOCKED unless (1) a written plan exists AND (2) the user has responded with exactly `APPROVED` (case-sensitive, trimmed, no other words). No exception for "small", "cosmetic", or "single-file" changes. Only docs-only/conversational changes with zero code or config impact are exempt.
+- **APPROVED + change request = NOT APPROVED:** If the user's message contains `APPROVED` AND any additional change, update, or request — do NOT implement. Update the plan first, then request a new `APPROVED`. Only a clean standalone `APPROVED` unblocks implementation. (BR-IMPL-001)
+- Wait for developer/user plan review and approval before implementation unless the request is explicitly docs-only. (BR-PLAN-001, BR-IMPL-001)
 - Base solutions on the existing codebase structure, naming, contracts, tests, and patterns. Do not invent parallel architecture.
 - Read and obey `.github/copilot/blocked-rules.md` as the highest-priority blocked policy source.
 - Before generating new helpers, wrappers, middleware, libraries, configuration patterns, DI registration styles, validators, serializers, logging utilities, exception handling, or common services, search for existing approved components and propose those first.

@@ -20,5 +20,24 @@ else
   echo "[format][warning] PowerShell not available. Skipping format check."
 fi
 
-# Always allow the commit to proceed (warn only).
+# Plan gate check (BR-GATE-001): verify an approved plan exists before code commits.
+GATE_SCRIPT="$ROOT/.github/scripts/plan-gate-check.ps1"
+if [ -f "$GATE_SCRIPT" ]; then
+  if command -v pwsh >/dev/null 2>&1; then
+    pwsh -NoProfile -ExecutionPolicy Bypass -File "$GATE_SCRIPT"
+    GATE_EXIT=$?
+  elif command -v powershell >/dev/null 2>&1; then
+    powershell -NoProfile -ExecutionPolicy Bypass -File "$GATE_SCRIPT"
+    GATE_EXIT=$?
+  else
+    echo "[plan-gate][warning] PowerShell not available. Skipping plan gate check."
+    GATE_EXIT=0
+  fi
+  # Exit code 2 = BLOCKED (Strict mode). Translate to exit 1 to block the git commit.
+  if [ "$GATE_EXIT" -eq 2 ]; then
+    exit 1
+  fi
+fi
+
+# Always allow the commit to proceed (format + gate both in Warn mode by default).
 exit 0
