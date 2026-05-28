@@ -49,3 +49,79 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .github\scripts\pre-push-gov
 - Khong them PR template, CODEOWNERS, branch protection, GitHub Actions hoac CI/CD enforcement trong giai doan nay.
 - Khong dua secret, PII, customer data, card/account data, raw production log vao prompt hoac docs.
 - Copilot ho tro phan tich va thuc thi, nhung human review van la buoc quyet dinh cuoi.
+
+## Installation
+
+### May moi — cai 1 lan, co hieu luc tren toan bo may
+
+```powershell
+# 1. Clone repo nay ve
+git clone <url> D:\tools\ai-governance
+cd D:\tools\ai-governance
+
+# 2. Cai global — agents/prompts/instructions/skills vao VS Code + global git hook
+.\install.ps1
+
+# 3. Khoi dong lai VS Code de nhan agents va prompts moi
+```
+
+Sau khi cai global:
+
+- Moi project tren may tu dong co Copilot agents (`/plan`, `/review`, planner, security-reviewer...)
+- Pre-commit hook (format + plan-gate) chay tren moi repo
+- Plan-gate tu skip neu repo khong co `.github/plans/` — an toan voi repo khong dung governance
+
+### Cai vao mot project cu the (full enforcement)
+
+```powershell
+.\install.ps1 -Scope Local -TargetPath D:\Projects\my-project
+```
+
+Them vao project: `.github/` scaffold, `AGENTS.md`, `CLAUDE.md`, `.copilot-settings.json`,
+va cai per-repo git hook (plan-gate bat buoc, block commit neu khong co approved plan).
+
+### Reset / nang cap len version moi
+
+```powershell
+# Ghi de file cu + xoa plan history cu (draft/implemented)
+.\install.ps1 -Force -RemoveMemory
+```
+
+### Go cai dat
+
+```powershell
+# Go global (VS Code files + git global hook)
+.\install.ps1 -Uninstall
+
+# Go local (chi project cu the)
+.\install.ps1 -Uninstall -Scope Local -TargetPath D:\Projects\my-project
+```
+
+### Xem truoc — khong thay doi gi
+
+```powershell
+.\install.ps1 -WhatIf
+.\install.ps1 -Scope Local -TargetPath D:\Projects\my-project -WhatIf
+```
+
+### Don dep plan history
+
+```powershell
+# Xem truoc
+.\install.ps1 -RemoveMemory -WhatIf
+
+# Xoa draft/implemented plans (giu approved)
+.\install.ps1 -RemoveMemory -Force
+```
+
+### Tham so tong hop
+
+| Flag                 | Y nghia                                               |
+| -------------------- | ----------------------------------------------------- |
+| `-Scope Global`      | (mac dinh) Cai vao VS Code User + global git hook     |
+| `-Scope Local`       | Scaffold `.github/` vao target project                |
+| `-TargetPath <path>` | Duong dan target project (dung voi Local)             |
+| `-RemoveMemory`      | Xoa plan folders cu (draft/implemented), giu approved |
+| `-Uninstall`         | Go bo nhung gi da cai                                 |
+| `-Force`             | Ghi de file cu khong hoi, tao backup `.bak`           |
+| `-WhatIf`            | Dry run — in danh sach thay doi, khong thuc hien      |

@@ -25,3 +25,19 @@ jobs:
       - name: Lint skills/agents/prompts
         shell: pwsh
         run: pwsh -File .github/scripts/lint-skills.ps1
+
+      - name: Plan gate check (BR-GATE-001)
+        shell: pwsh
+        run: |
+          $base = "${{ github.event.pull_request.base.sha }}"
+          if (-not $base -or $base -eq "") { $base = "HEAD~1" }
+          [string[]]$changedFiles = @(git diff --name-only "$base" HEAD 2>$null)
+          if ($changedFiles.Count -gt 0) {
+            pwsh -File .github/scripts/plan-gate-check.ps1 -StagedFiles $changedFiles
+          } else {
+            Write-Host "[plan-gate] No changed files detected in CI context. Skipping."
+          }
+
+      - name: Plan gate behavioral tests
+        shell: pwsh
+        run: pwsh -File .github/scripts/tests/plan-gate.Tests.ps1
