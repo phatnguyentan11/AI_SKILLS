@@ -40,15 +40,15 @@ Một câu để nhớ:
 flowchart LR
     Root[".github/"] --> I["instructions/<br/>3 files"]
     Root --> C["copilot/<br/>knowledge base + MCP registry"]
-    Root --> P["prompts/<br/>30 workflows"]
-    Root --> A["agents/<br/>12 personas + _template"]
-    Root --> S["skills/<br/>20 domain modules"]
+    Root --> P["prompts/<br/>29 workflows"]
+    Root --> A["agents/<br/>13 personas + _template"]
+    Root --> S["skills/<br/>19 domain modules"]
     Root --> H["hooks/<br/>pre-commit, pre-push, 5 lifecycle ps1"]
     Root --> PS["scripts/<br/>setup, format, governance, audit, lint"]
     Root --> W["workflows/<br/>4 GitHub Actions"]
     Root --> PL["plans/<br/>per-task plan files"]
     Root --> D["docs/<br/>technical records + ADR + threat model"]
-    Root --> IN["introduce/<br/>usage guide, overview, quick reference"]
+    Root --> IN["introduce/<br/>usage guide, overview, HTML slides"]
     Root --> MCP[".mcp.json + .vscode/mcp.json<br/>MCP server config"]
 ```
 
@@ -58,9 +58,9 @@ flowchart LR
 flowchart TB
     L1["Layer 1<br/>Always-on instructions<br/>copilot-instructions.md + AGENTS.md"] --> L2["Layer 2<br/>Conditional instructions<br/>aspnet / banking / package-kb"]
     L2 --> L3["Layer 3<br/>Knowledge base<br/>copilot/*.md + MCP registry"]
-    L3 --> L4["Layer 4<br/>Agents (12)<br/>planner, system-analyst, reviewer..."]
-    L4 --> L5["Layer 5<br/>Skills (20)<br/>banking-grade, secure-review, testing..."]
-    L5 --> L6["Layer 6<br/>Prompts (28)<br/>/plan, /review, /devloop..."]
+    L3 --> L4["Layer 4<br/>Agents (13)<br/>planner, system-analyst, reviewer..."]
+    L4 --> L5["Layer 5<br/>Skills (19)<br/>banking-grade, secure-review, testing..."]
+    L5 --> L6["Layer 6<br/>Prompts (29)<br/>/plan, /review, /devloop..."]
     L6 --> L7["Layer 7<br/>Hooks + scripts + workflows<br/>pre-push, lint, governance-check"]
     L7 --> L8["Layer 8<br/>Notify channels<br/>Teams + Discord webhooks"]
 
@@ -151,7 +151,6 @@ flowchart TD
     Start --> Ops{"DevOps / On-call"}
 
     Dev --> D1["02-huong-dan-su-dung.md"]
-    Dev --> D2["04-quick-reference.md"]
     Dev --> D3["Planner + Implementer PR agents"]
     Lead --> L1["01-system-overview.md"]
     Lead --> L2["copilot/copilot-architecture.md"]
@@ -171,15 +170,15 @@ flowchart TD
 | `.github/copilot/blocked-rules.md`              | Rule cấm trung tâm (BR-\*) — ưu tiên cao nhất                        |
 | `.github/copilot/*.md`                          | Playbook, MCP registry, agent/prompt/skill catalog, assessment       |
 | `.github/instructions/*.instructions.md`        | Rule có `applyTo` theo path (ASP.NET, banking, package-kb)           |
-| `.github/prompts/*.prompt.md` (28)              | Slash-command workflows; dùng `/devloop` cho full loop                           |
-| `.github/agents/*.agent.md` (12)                | Persona chuyên biệt (planner, system-analyst, reviewer, tester, …)   |
-| `.github/skills/*/SKILL.md` (20)                | Năng lực domain theo Anthropic Agent Skills 3-level                  |
+| `.github/prompts/*.prompt.md` (29)              | Slash-command workflows; dùng `/devloop` cho full loop               |
+| `.github/agents/*.agent.md` (13)                | Persona chuyên biệt (planner, system-analyst, reviewer, tester, …)   |
+| `.github/skills/*/SKILL.md` (19)                | Năng lực domain theo Anthropic Agent Skills 3-level                  |
 | `.github/hooks/*`                               | `pre-commit`, `pre-push`, 5 hook ps1 cho PreToolUse/PostToolUse/Stop |
 | `.github/scripts/*.ps1`                         | `setup`, `pre-push-governance-check`, `lint-skills`, `audit-export`  |
 | `.github/workflows/*.yml`                       | governance-check · audit-forward · agent-task-intake · e2e-evidence  |
 | `.github/plans/`                                | Per-task plan files (committed as PR audit trail)                    |
 | `.github/docs/`                                 | Docs base · changelog · delivery log · ADR · threat model            |
-| `.github/introduce/`                            | Usage guide, overview, quick reference, HTML slides                  |
+| `.github/introduce/`                            | Usage guide, system overview, HTML slides                            |
 | `.mcp.json` + `.vscode/mcp.json`                | MCP server config; active: `filesystem-docs`, `playwright`           |
 | `.github/CODEOWNERS` + `pull_request_template`  | Server-side review hook khi PR mở                                    |
 
