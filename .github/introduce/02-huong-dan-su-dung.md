@@ -145,6 +145,8 @@ flowchart TD
     E --> E1["/docs-update"]
     E --> E2["/docs-base-update"]
     F --> F1["Planner + Implementer PR (default)"]
+    F --> F2["/auto-loop"]
+    F --> F3["/chat-to-pr"]
     F --> F4["/loop-health"]
     G --> G1["/notify-teams"]
     G --> G2["/notify-discord"]
@@ -154,20 +156,20 @@ flowchart TD
 
 ## Bước 5 — Chọn agent theo vai
 
-| Tình huống                  | Agent nên dùng                    |
-| --------------------------- | --------------------------------- |
-| Chưa hiểu module            | `system-analyst`                  |
-| Cần kế hoạch rõ scope/risk  | `planner`                         |
-| Cần tìm file hoặc context   | `researcher`                      |
-| Test fail hoặc cần verify   | `tester`                          |
-| E2E browser test + evidence | `e2e-tester`                      |
-| Bug khó trace               | `debugger`                        |
-| Review chất lượng code      | `code-reviewer`                   |
-| Review security/privacy     | `security-reviewer`               |
-| Cập nhật docs               | `docs-manager`                    |
-| Nghiên cứu kiến trúc        | `research-architect`              |
-| Implement → PR cho plan file     | `implementer-pr`                  |
-| Điều phối toàn luồng           | Planner → Implementer PR           |
+| Tình huống                   | Agent nên dùng           |
+| ---------------------------- | ------------------------ |
+| Chưa hiểu module             | `system-analyst`         |
+| Cần kế hoạch rõ scope/risk   | `planner`                |
+| Cần tìm file hoặc context    | `researcher`             |
+| Test fail hoặc cần verify    | `tester`                 |
+| E2E browser test + evidence  | `e2e-tester`             |
+| Bug khó trace                | `debugger`               |
+| Review chất lượng code       | `code-reviewer`          |
+| Review security/privacy      | `security-reviewer`      |
+| Cập nhật docs                | `docs-manager`           |
+| Nghiên cứu kiến trúc         | `research-architect`     |
+| Implement → PR cho plan file | `implementer-pr`         |
+| Điều phối toàn luồng         | Planner → Implementer PR |
 
 ## Prompt mẫu dùng ngay
 
@@ -262,7 +264,7 @@ Ngoài ra:
 | Governance báo thiếu file           | Kiểm tra required files trong `pre-push-governance-check.ps1`                             |
 | `lint-skills.ps1` fail              | Skill thiếu frontmatter / body quá 5k token → xem `skills-index.md` để biết schema        |
 | .NET check không chạy               | Repo không có `.sln`/`.csproj` — bỏ qua là đúng                                           |
-| Notify không gửi             | Env `TEAMS_WEBHOOK_URL` / `DISCORD_WEBHOOK_URL` chưa set — silent-skip, không phải lỗi    |
+| Notify không gửi                    | Env `TEAMS_WEBHOOK_URL` / `DISCORD_WEBHOOK_URL` chưa set — silent-skip, không phải lỗi    |
 | MCP server không lên                | Chạy `pwsh -File .github\skills\mcp-integration-governance\scripts\verify-mcp.ps1`        |
 | Webhook trả 4xx / 5xx               | Loop non-blocking; xem output table; nếu 429 là rate-limit Discord, đợi rồi gửi `/notify` |
 
