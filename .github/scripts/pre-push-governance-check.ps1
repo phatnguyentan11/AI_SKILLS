@@ -135,7 +135,6 @@ Invoke-Step "Scan for likely secrets" {
     Where-Object {
       $_.FullName -notmatch "[\\/]\.git[\\/]" -and
       $_.FullName -notmatch "[\\/](bin|obj|node_modules|dist|coverage)[\\/]" -and
-      $_.FullName -notmatch "[\\/]\.claude[\\/]" -and  # .claude/ contains example/template values, not real secrets
       $_.FullName -notmatch "[\\/]scripts[\\/]tests[\\/]"  # test files intentionally contain secret-pattern test data
     }
 
