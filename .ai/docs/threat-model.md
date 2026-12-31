@@ -34,6 +34,10 @@ Scope: the `.ai/` package and its runtime (VS Code Copilot, Claude Code) operati
 | T17 | Agent runs a destructive command or edits without approval | Misread request or prompt injection | High | `governance-rule` and `approved-rule` hooks; read-only agents have no edit or command tool (YAML `tools`, checked by lint); residual: file writes through shell commands are not covered by `approved-rule` |
 | T18 | An assistant copy differs from the reviewed source | Someone edits `.github/` or `.claude/` directly, or forgets to sync | High | `sync-ai.ps1 -Check -Target All` in CI compares every generated file with `.ai/`; lint rejects links between the two sides |
 | T19 | Plan changed after approval | Scope is widened in `00-overview.md` after the stamp | High | Plan gate recomputes the hash and requires a plan stamped for this pull request (bound to its folder, not already approved in the base branch, also when the folder moved); residual: phase files are not hashed |
+| T20 | The assistant approves its own work | It sends or schedules `APPROVED`, starts another session with it, or fakes the hook input | High | `approved-rule` blocks the sending tools and these commands; residual: the hook cannot tell who typed a prompt, so a message from a session or schedule outside this project is accepted |
+| T21 | Secret file read into the model context | Agent opens `.env`, a private key, `~/.ssh` or `~/.aws` | High | `secret-rule` on read tools and reading commands; denied reads in `.claude/settings.json`; residual: scripts that open files themselves and searches over a whole folder |
+| T22 | A broken hook lets everything through | Missing engine, script error, unreadable input | High | Each hook blocks on its own error; `onFailure: block` for Claude Code, checked by lint; residual: Copilot lets the call through on a hook timeout |
+| T23 | Wrong business rule or invented test result | The assistant fills a gap or reports a run that did not happen | High | `BR-REQ-001`, `BR-REQ-002`, `BR-TEST-001` in every agent; case table with evidence; residual: instructions only, human review stays mandatory |
 
 ## Tabletop scenarios
 

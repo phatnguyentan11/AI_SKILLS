@@ -21,6 +21,7 @@ A skill is promoted only when it is:
 | System Analysis            | `.ai/skills/system-analysis/SKILL.md`            | Architecture, flow, dependencies, and blast-radius analysis                                                         |
 | Business Logic Analysis    | `.ai/skills/business-logic-analysis/SKILL.md`    | Business rules, invariants, roles, data contracts, and state transitions                                            |
 | Planning Governance        | `.ai/skills/planning-governance/SKILL.md`        | Mandatory plan-before-dev behavior                                                                                  |
+| Requirement Clarification | `.ai/skills/requirement-clarification/SKILL.md` | Ask and restate until the user confirms; report business gaps without suggesting rules |
 | Secure Code Review         | `.ai/skills/secure-code-review/SKILL.md`         | Line-by-line review, security, privacy, data integrity                                                              |
 | Testing Verification       | `.ai/skills/testing-verification/SKILL.md`       | Evidence-based verification and no fake passing                                                                     |
 | Docs Base Maintenance      | `.ai/skills/docs-base-maintenance/SKILL.md`      | Required docs updates after changes                                                                                 |

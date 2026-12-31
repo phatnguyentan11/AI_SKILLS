@@ -4,14 +4,16 @@
 param()
 
 $ErrorActionPreference = "Stop"
+trap { [Console]::Error.WriteLine("[governance-rule] Hook failed ($($_.Exception.GetType().Name)). Blocked."); exit 2 }
+function Stop-Unreadable { [Console]::Error.WriteLine("[governance-rule] Cannot read the hook input. Blocked."); exit 2 }
 $reader = New-Object IO.StreamReader([Console]::OpenStandardInput(), [Text.Encoding]::UTF8)
 $raw = $reader.ReadToEnd()
-if (-not $raw.Trim()) { exit 0 }
-try { $payload = $raw | ConvertFrom-Json } catch { exit 0 }
+if (-not $raw.Trim()) { Stop-Unreadable }
+try { $payload = $raw | ConvertFrom-Json } catch { Stop-Unreadable }
 
 $toolInput = $payload.tool_input
 if ($toolInput -is [string]) {
-  try { $toolInput = $toolInput | ConvertFrom-Json } catch { exit 0 }
+  try { $toolInput = $toolInput | ConvertFrom-Json } catch { exit 0 }  # plain text, not a command
 }
 $command = [string]$(if ($toolInput.command) { $toolInput.command } else { $toolInput.cmd })
 if (-not $command) { exit 0 }

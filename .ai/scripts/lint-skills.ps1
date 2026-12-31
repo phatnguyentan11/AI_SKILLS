@@ -125,8 +125,14 @@ function Test-CrossReference {
 }
 
 # Every installed assistant must run all three hooks; a missing entry would switch a gate off silently.
+$SHELL_TOOLS = @("Bash", "PowerShell", "Monitor")
+$HOOKED_TOOLS = @{
+  "approved-rule" = $SHELL_TOOLS + @("Edit", "Write", "NotebookEdit", "Agent", "SendMessage", "CronCreate", "ScheduleWakeup", "RemoteTrigger")
+  "governance-rule" = $SHELL_TOOLS
+  "secret-rule" = $SHELL_TOOLS + @("Read", "Grep", "Edit", "Write", "NotebookEdit")
+}
 function Test-HookWiring {
-  param([string]$Config)
+  param([string]$Config, [bool]$NeedsOnFailure)
   if (-not (Test-Path -LiteralPath $Config)) { Add-Problem "${Config}: missing hook configuration"; return }
   try { $settings = Get-Content -LiteralPath $Config -Raw | ConvertFrom-Json } catch { Add-Problem "${Config}: not valid JSON"; return }
   if ($settings.disableAllHooks) { Add-Problem "${Config}: disableAllHooks switches every gate off" }
@@ -136,20 +142,35 @@ function Test-HookWiring {
     foreach ($hook in $required[$eventName]) {
       if ($wired -notmatch "\.ai/hooks/$hook\.ps1") { Add-Problem "${Config}: $hook.ps1 is not wired for $eventName" }
     }
+    if ($NeedsOnFailure -and $eventName -eq "PreToolUse") {
+      foreach ($hook in $required[$eventName]) {
+        $wiredFor = @($settings.hooks.$eventName | Where-Object { (ConvertTo-Json $_ -Depth 10) -match "\.ai/hooks/$hook\.ps1" })
+        foreach ($tool in $HOOKED_TOOLS[$hook]) {
+          if ($wiredFor.Count -gt 0 -and -not ($wiredFor | Where-Object { -not $_.matcher -or $tool -cmatch $_.matcher })) { Add-Problem "${Config}: $hook.ps1 does not run on $tool" }
+        }
+      }
+    }
+    # Claude Code runs the tool when a hook fails, unless the entry says otherwise. Copilot denies it by itself.
+    if (-not $NeedsOnFailure) { continue }
+    foreach ($entry in $settings.hooks.$eventName) {
+      foreach ($call in @(if ($entry.hooks) { $entry.hooks } else { $entry })) {
+        if ((ConvertTo-Json $call -Depth 5) -match '\.ai/hooks/' -and $call.onFailure -ne "block") { Add-Problem "${Config}: a hook for $eventName lacks 'onFailure': 'block'" }
+      }
+    }
   }
 }
 
 $projectRoot = Split-Path (Resolve-Path -LiteralPath $Path).Path
 foreach ($side in @(
     @{ Folder = ".github"; Config = "hooks/governance-hooks.json"; Forbidden = $CLAUDE_LINK },
-    @{ Folder = ".claude"; Config = "settings.json"; Forbidden = $COPILOT_LINK })) {
+    @{ Folder = ".claude"; Config = "settings.json"; Forbidden = $COPILOT_LINK; NeedsOnFailure = $true })) {
   $folder = Join-Path $projectRoot $side.Folder
   $config = Join-Path $folder $side.Config
   $manifest = Join-Path $folder ".sync-manifest"
   Test-CrossReference @($config) $side.Forbidden
   # Files the project owns are not checked, only the ones this package generates.
   if (-not (Test-Path -LiteralPath $manifest)) { continue }
-  Test-HookWiring $config
+  Test-HookWiring $config ([bool]$side.NeedsOnFailure)
   Test-CrossReference @(Get-Content -LiteralPath $manifest | Where-Object { $_ -and $_ -notmatch '^#' } | ForEach-Object { Join-Path $projectRoot $_ }) $side.Forbidden
 }
 Test-CrossReference @(Join-Path $projectRoot "CLAUDE.md") "^\s*@$COPILOT_LINK"

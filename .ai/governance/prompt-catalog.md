@@ -36,7 +36,7 @@ When a skill holds several workflows, say which one you need, for example `/syst
 - Keep each workflow task-specific.
 - Reference `.ai/skills/planning-governance/references/workflow-playbook.md` instead of duplicating all workflow rules.
 - `#codebase` means workspace search: Copilot has it built in; Claude Code uses its search tools.
-- Ask only blocking questions.
+- Ask about everything unclear and restate until the user confirms (BR-REQ-001).
 - Report verification evidence.
 
 ## Retrieval Keywords

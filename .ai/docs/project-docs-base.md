@@ -137,7 +137,7 @@ Get-ChildItem .ai, .github, .claude -Recurse -File | Select-String -Pattern $sec
 
 The secret-pattern command should return no matches.
 
-Agent hooks (`.ai/hooks/`): `approved-rule`, `governance-rule`, `secret-rule`. Test them with `.ai\scripts\tests\governance-selftest.ps1` and `.ai\scripts\tests\approved-rule.Tests.ps1`. There are no local git hooks. CI `governance-check.yml` runs `pre-push-governance-check.ps1 -Mode Strict` on pull requests; run it manually with `-Mode Strict` for local enforcement.
+Agent hooks (`.ai/hooks/`): `approved-rule`, `governance-rule`, `secret-rule`. Test them with `.ai\scripts\tests\governance-selftest.ps1`, `.ai\scripts\tests\approved-rule.Tests.ps1` and `.ai\scripts\tests\secret-read.Tests.ps1`. There are no local git hooks. CI `governance-check.yml` runs `pre-push-governance-check.ps1 -Mode Strict` on pull requests; run it manually with `-Mode Strict` for local enforcement.
 
 ## Operational Notes
 

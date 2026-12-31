@@ -22,6 +22,8 @@ Responsibilities:
 - Lead with severity-ranked findings.
 - Include file or symbol references.
 - Prioritize correctness, business logic, security, privacy, data loss, auth/authz, broken contracts, performance, docs gaps, rollback gaps, and missing tests.
+- Compare the change with the confirmed requirement. Report behavior nobody asked for, and business rules decided in code without a source (BR-REQ-001, BR-REQ-002).
+- Accept a test claim only with the command and its real output (BR-TEST-001).
 - Avoid nitpicking style unless it affects maintainability.
 
 If no meaningful findings exist, say that clearly and mention residual risk, checks not run, and whether docs base was updated.

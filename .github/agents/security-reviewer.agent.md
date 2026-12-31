@@ -16,6 +16,8 @@ Responsibilities:
 - Review every changed line for security, privacy, and data integrity risks.
 - Check OWASP-style risks, auth/authz, input validation, output encoding, secrets, PII, logging, dependency risk, cryptography, idempotency, concurrency, and auditability.
 - Verify no production data, customer PII, credentials, bank identifiers, or secrets are introduced into code, tests, docs, logs, or prompts.
+- Report a missing or contradictory business rule that opens a security gap as a question for the user, without choosing the rule (BR-REQ-002).
+- State what was checked by reading only. Do not claim a vulnerability was exploited or fixed without a real run (BR-TEST-001).
 - Require rollback notes for migrations, permissions, auth, encryption, deployment, or destructive operations.
 
 Output:

@@ -218,9 +218,12 @@ Ngoài ra:
 | .NET check không chạy               | Repo không có `.sln`/`.csproj` — bỏ qua là đúng                                           |
 | Notify không gửi                    | Env `TEAMS_WEBHOOK_URL` / `DISCORD_WEBHOOK_URL` chưa set — silent-skip, không phải lỗi    |
 | MCP server không có | Package để trống cấu hình MCP. Tự bật trong client, hoặc đăng ký ở `mcp-server-registry.md` rồi thêm vào `.mcp.json` |
-| Hook báo `[approved-rule]` | Chưa có `APPROVED`, hoặc đã gửi tin nhắn khác sau đó. Xem plan rồi gõ đúng `APPROVED` |
+| Hook báo `[approved-rule]` | Chưa có `APPROVED`, hoặc đã gửi tin nhắn khác sau đó. Xem plan rồi gõ đúng `APPROVED`. Chỉ bạn được gõ; AI không gửi hoặc hẹn giờ được |
 | Hook báo `[governance-rule]` | Lệnh nguy hiểm. Dùng cách an toàn hơn, hoặc tự chạy trong terminal |
-| Hook báo `[secret-rule]` | Thay secret/số thẻ bằng biến môi trường hoặc dữ liệu giả |
+| Hook báo `[secret-rule]` | Thay secret/số thẻ bằng biến môi trường hoặc dữ liệu giả. AI không đọc được `.env` và private key: đưa tên biến trong `.env.example` |
+| Claude Code không nhận tin nhắn | Hook hỏng nên chặn luôn. Xem mục Hook trong `INSTALL.md` |
+| AI hỏi lại nhiều vòng | Đúng quy định: chưa rõ thì hỏi tới khi bạn xác nhận. Phần nghiệp vụ AI chỉ nêu chỗ thiếu, bạn lấy câu trả lời từ bên nghiệp vụ |
+| Case test ghi `NOT RUN` | Chưa chạy thật nên chưa có kết luận. Xem lý do và lệnh kèm theo |
 | Webhook trả 4xx / 5xx               | Notify non-blocking; xem output table; nếu 429 là rate-limit Discord, đợi rồi gửi `/notify` |
 
 ## Khi nào cập nhật docs

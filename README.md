@@ -5,8 +5,9 @@ Bộ luật, agent, skill và hook giúp **GitHub Copilot** và **Claude Code** 
 ## Có gì
 
 - **Một bộ luật cho hai trợ lý.** Phần dùng chung ở `.ai/`; bản cho Copilot (`.github/`) và Claude Code (`.claude/`) được sinh tự động.
-- **3 hook** chặn sửa file khi chưa gõ `APPROVED`, lệnh nguy hiểm, và secret hoặc số thẻ.
-- **7 agent** với quyền giới hạn theo vai và **34 skill**, dùng luôn như slash command.
+- **3 hook** chặn sửa file khi chưa gõ `APPROVED`, AI tự gửi hoặc hẹn giờ `APPROVED`, lệnh nguy hiểm, ghi secret hoặc số thẻ, và đọc file secret. Hook lỗi thì chặn.
+- **Hỏi tới khi đúng ý:** AI trình bày lại yêu cầu cho tới khi bạn xác nhận, không gợi ý nghiệp vụ, và chỉ báo kết quả test đã chạy thật.
+- **7 agent** với quyền giới hạn theo vai và **35 skill**, dùng luôn như slash command.
 - **CI** kiểm tra plan đã duyệt, bản Copilot và Claude khớp bản gốc, hook còn chặn đúng, và quét secret.
 
 ## Cấu trúc

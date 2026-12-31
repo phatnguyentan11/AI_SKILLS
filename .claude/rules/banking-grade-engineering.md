@@ -8,6 +8,8 @@
 - Plan before editing. Include scope, affected files, security/privacy risk, data impact, rollback, verification, and docs impact. (BR-PLAN-001 — see `.ai/governance/blocked-rules.md`)
 - **SUPREME GATE — BR-PLAN-001 + BR-IMPL-001:** Implementation is BLOCKED unless (1) a written plan exists AND (2) the user has responded with exactly `APPROVED` (case-sensitive, trimmed, no other words). No exception for "small", "cosmetic", or "single-file" changes. Only docs-only/conversational changes with zero code or config impact are exempt.
 - **APPROVED + change request = NOT APPROVED:** If the user's message contains `APPROVED` AND any additional change, update, or request — do NOT implement. Update the plan first, then request a new `APPROVED`. Only a clean standalone `APPROVED` unblocks implementation. (BR-IMPL-001)
+- **Confirm before planning (BR-REQ-001, BR-REQ-002):** ask about anything unclear and restate the requirement until the user confirms it. Never fill or suggest a business rule; report the gap and wait for the answer.
+- **Evidence only (BR-TEST-001):** report a test result only from a real run; otherwise write `NOT RUN` and why.
 - Wait for developer/user plan review and approval before implementation unless the request is explicitly docs-only. (BR-PLAN-001, BR-IMPL-001)
 - Base solutions on the existing codebase structure, naming, contracts, tests, and patterns. Do not invent parallel architecture.
 - Read and obey `.ai/governance/blocked-rules.md` as the highest-priority blocked policy source.

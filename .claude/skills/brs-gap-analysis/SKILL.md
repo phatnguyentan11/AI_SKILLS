@@ -16,6 +16,7 @@ description: "Compare a BRS/CR document with the .NET source code and report wha
 - Analysis only. Do not edit `src/`. A fix for a gap is a separate task → `planning-governance`.
 - **Done needs evidence**: a `file:line` that implements the rule. No evidence → not Done.
 - Never guess. If the BRS is ambiguous or contradicts itself → `Unclear` + a question for BA.
+- No business suggestions (BR-REQ-002): do not propose a rule, an option or a default. Report BRS holes in logic, permissions, security, privacy and data with `requirement-clarification`, then wait for an updated BRS.
 - Don't copy customer data from BRS sample sheets (see `brs-document-reading` hard rules).
 - Reuse: `brs-document-reading` (read), `system-analysis` (find the flow), `business-logic-analysis` (rules/state), `markdown-report-charts` (report).
 
@@ -50,7 +51,7 @@ description: "Compare a BRS/CR document with the .NET source code and report wha
 2. Scope: BRS file, version, sheets read, services/solutions searched.
 3. Traceability matrix: `| REQ | Source | Requirement | Status | Evidence / difference |`.
 4. Missing & Partial detail: per item — impact, suggested change location (`file` / layer), effort hint (S/M/L).
-5. Questions for BA (Unclear items).
+5. Questions for BA: Unclear items and BRS holes, each with cell, what is missing, what breaks, neutral question.
 6. Limits of this analysis (unreadable cells, color-only marks, services not checked).
 
 ## Done criteria

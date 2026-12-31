@@ -54,6 +54,10 @@ jobs:
         shell: pwsh
         run: pwsh -File .ai/scripts/tests/approved-rule.Tests.ps1
 
+      - name: Secret read tests
+        shell: pwsh
+        run: pwsh -File .ai/scripts/tests/secret-read.Tests.ps1
+
       - name: Lint tests
         shell: pwsh
         run: pwsh -File .ai/scripts/tests/lint-skills.Tests.ps1

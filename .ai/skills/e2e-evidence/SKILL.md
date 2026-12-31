@@ -40,7 +40,7 @@ Edit only test plans and evidence under `.artifacts/e2e/`. Use a separate git wo
 
 ## Output
 
-- Test plan executed, per-case status table.
+- Test plan executed, per-case table with `PASS`, `FAIL` or `NOT RUN`, and the artifact that proves each `PASS` and `FAIL` (BR-TEST-001).
 - Artifact manifest (paths under `.artifacts/e2e/`).
 - Recommendation: evidence is ready, or hand off to `debugger`.
 

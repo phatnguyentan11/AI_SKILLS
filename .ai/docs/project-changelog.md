@@ -18,6 +18,29 @@ Semver changelog for this standalone `.github/` Copilot governance package. Upda
 ### Residual risk
 ```
 
+## [Unreleased] 2026-12-31 - Approval, secret reads and test evidence
+
+### Added
+
+- `BR-REQ-001` (ask and restate until confirmed), `BR-REQ-002` (no business suggestions), `BR-TEST-001` (no test conclusion without a real run); applied in all 7 agents and 9 skills.
+- Skill `requirement-clarification`.
+- `.ai/scripts/secret-patterns.ps1`: token formats shared by the hook and CI, now with GitHub fine-grained, GitLab, Anthropic, OpenAI, Google, Stripe, npm and temporary AWS keys.
+- `secret-read.Tests.ps1`; lint rule for `onFailure`.
+
+### Changed
+
+- `secret-rule` also checks read tools. `approved-rule` also checks shell, agent, message and schedule tools.
+- Hooks block on their own failure and on unreadable or empty input. Claude Code 2.1.295 or later is needed for `onFailure`.
+- Plans no longer carry `Max attempts`: fix rounds have no limit.
+
+### Security / privacy
+
+- The assistant cannot send, schedule or simulate `APPROVED`, and cannot read `.env*` (except `.env.example`), private keys, `~/.ssh` or `~/.aws`.
+
+### Residual risk
+
+- See T20 to T23 in `threat-model.md`.
+
 ## [Unreleased] 2026-12-31 - Shared `.ai/` folder, 7 agents
 
 ### Added

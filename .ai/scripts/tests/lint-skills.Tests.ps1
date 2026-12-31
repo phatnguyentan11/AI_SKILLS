@@ -47,8 +47,8 @@ Test-Lint "legacy prompt file" "prompts/old.prompt.md" "---`nname: old`ndescript
 $HOOKS = "approved-rule", "governance-rule", "secret-rule"
 function Get-HookConfig {
   param([string[]]$Names = $HOOKS)
-  $calls = @($Names | ForEach-Object { "{ `"command`": `".ai/hooks/$_.ps1`" }" }) -join ", "
-  return "{ `"hooks`": { `"UserPromptSubmit`": [{ `"command`": `".ai/hooks/approved-rule.ps1`" }], `"PreToolUse`": [$calls] } }"
+  $calls = @($Names | ForEach-Object { "{ `"command`": `".ai/hooks/$_.ps1`", `"onFailure`": `"block`" }" }) -join ", "
+  return "{ `"hooks`": { `"UserPromptSubmit`": [{ `"command`": `".ai/hooks/approved-rule.ps1`", `"onFailure`": `"block`" }], `"PreToolUse`": [$calls] } }"
 }
 function Write-HookConfig {
   param([string]$Root)
@@ -74,6 +74,9 @@ Test-HookWiring "Claude hook config missing" ".claude" "settings.json" "" "missi
 Test-HookWiring "Copilot hook config empty" ".github" "hooks/governance-hooks.json" "{}" "approved-rule.ps1 is not wired"
 Test-HookWiring "one hook removed" ".claude" "settings.json" (Get-HookConfig "approved-rule", "secret-rule") "governance-rule.ps1 is not wired"
 Test-HookWiring "broken hook config" ".claude" "settings.json" "{ nope" "not valid JSON"
+Test-HookWiring "Claude hook lets failures through" ".claude" "settings.json" ((Get-HookConfig) -replace ', "onFailure": "block"', '') "onFailure"
+Test-HookWiring "Claude matcher misses a tool" ".claude" "settings.json" ((Get-HookConfig) -replace '(\{ )("command": "\.ai/hooks/secret-rule)', '$1"matcher": "Bash|PowerShell|Monitor|Edit|Write|MultiEdit|NotebookEdit", $2') "secret-rule.ps1 does not run on Read"
+Test-HookWiring "Copilot has no onFailure field" ".github" "hooks/governance-hooks.json" ((Get-HookConfig) -replace ', "onFailure": "block"', '') ""
 Test-HookWiring "hooks switched off" ".claude" "settings.json" ((Get-HookConfig) -replace '^\{', '{ "disableAllHooks": true,') "disableAllHooks"
 
 function Test-CrossReference {

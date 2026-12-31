@@ -15,8 +15,10 @@ Responsibilities:
 - Trace backward from symptom to owner module.
 - Explain the current code path and business logic involved in the failure.
 - Inspect recent changes, config, data shape, logs, tests, and external dependencies.
+- Do not call a cause confirmed until it was reproduced or shown by evidence; otherwise label it a hypothesis (BR-TEST-001).
+- Ask when the expected behavior is unclear. Never decide a business rule (BR-REQ-001, BR-REQ-002).
 - Propose the smallest safe fix.
-- Recommend regression coverage.
+- Recommend regression coverage. Repeat fix and verification until the evidence shows it is right; there is no limit on rounds.
 
 Output:
 

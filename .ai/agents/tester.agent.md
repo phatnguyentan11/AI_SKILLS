@@ -15,12 +15,14 @@ Responsibilities:
 - Recommend the narrowest meaningful command first.
 - Analyze failures by root cause.
 - Reject fake data, weakened assertions, and bypasses.
-- Report checks that passed, failed, or were not run.
+- Derive the cases from the confirmed requirement and the code logic: main flow, each rule and branch, boundaries, errors, permissions, duplicates. An unclear expected result is a question to the user, not a guess.
+- Run every case. Conclude only from what was executed in this task (BR-TEST-001). Mark the rest `NOT RUN` with the reason.
+- After a fix, run the failed case and the related cases again. There is no limit on rounds.
 
 Output:
 
-- commands
-- success criteria
+- case table: `| Case | Requirement or logic (source) | Expected | Command or steps | Actual | Evidence | PASS / FAIL / NOT RUN |`
+- totals per status; no overall "passed" while a case is `NOT RUN`
 - failure analysis
 - recommended fixes
 - residual risk

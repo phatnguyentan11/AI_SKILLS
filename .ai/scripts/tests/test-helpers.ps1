@@ -27,6 +27,32 @@ function Invoke-TestScript {
   return [pscustomobject]@{ ExitCode = $LASTEXITCODE; Output = $output }
 }
 
+# Runs one hook once per payload, a few processes at a time, and returns the results in order.
+function Invoke-HookBatch {
+  param([string]$Hook, [string[]]$Payloads, [int]$BatchSize = 6)
+  for ($n = 0; $n -lt $Payloads.Count; $n += $BatchSize) {
+    $running = @($Payloads[$n..([Math]::Min($n + $BatchSize, $Payloads.Count) - 1)] | ForEach-Object {
+      $info = New-Object Diagnostics.ProcessStartInfo
+      $info.FileName = $script:engine
+      $info.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$Hook`""
+      $info.RedirectStandardInput = $true
+      $info.RedirectStandardError = $true
+      $info.UseShellExecute = $false
+      $info.CreateNoWindow = $true
+      $process = [Diagnostics.Process]::Start($info)
+      $bytes = (New-Object Text.UTF8Encoding($false)).GetBytes($_)
+      $process.StandardInput.BaseStream.Write($bytes, 0, $bytes.Length)
+      $process.StandardInput.Close()
+      $process
+    })
+    foreach ($process in $running) {
+      $output = $process.StandardError.ReadToEnd()
+      $process.WaitForExit()
+      [pscustomobject]@{ ExitCode = $process.ExitCode; Output = $output; Seconds = ($process.ExitTime - $process.StartTime).TotalSeconds }
+    }
+  }
+}
+
 function Assert-That {
   param([bool]$Condition, [string]$Label, [string]$Detail = "")
   if ($Condition) { $script:passed++; Write-Host "[PASS] $Label"; return }

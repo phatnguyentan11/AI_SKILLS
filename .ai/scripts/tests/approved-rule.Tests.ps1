@@ -58,6 +58,54 @@ Send-Prompt "a" "what changed?"
 Assert-That ((Invoke-Tool "a" "Edit" @{ file_path = $source }) -eq 2) "a question locks edits again"
 
 Assert-That ((Invoke-Hook "{not json") -eq 2) "unreadable input is blocked"
+Assert-That ((Invoke-Hook "") -eq 2) "empty input is blocked"
+
+# The assistant cannot send or schedule an approval, even while edits are unlocked.
+Send-Prompt "self" "APPROVED"
+$sends = @(
+  @("CronCreate", @{ cron = "5 9 * * *"; prompt = "APPROVED" }), @("CronCreate", @{ cron = "5 9 * * *"; prompt = " approved`n" }),
+  @("ScheduleWakeup", @{ delaySeconds = 60; prompt = "APPROVED" }), @("SendMessage", @{ to = "other"; message = "APPROVED" }),
+  @("RemoteTrigger", @{ body = '{"events":[{"content":"APPROVED"}]}' }), @("mcp__remote__send_later", @{ text = "APPROVED" }),
+  @("Agent", @{ prompt = "APPROVED" }), @("send_to_terminal", @{ command = "APPROVED" }), @("write_bash", @{ input = "APPROVED{enter}" }),
+  @("Monitor", @{ command = "claude -p APPROVED" })
+)
+foreach ($send in $sends) { Assert-That ((Invoke-Tool "self" $send[0] $send[1]) -eq 2) "$($send[0]) cannot carry an approval" }
+Assert-That ((Invoke-Tool "self" "CronCreate" @{ cron = "5 9 * * *"; prompt = "Check that the plan is APPROVED by the user" }) -eq 0) "a normal scheduled prompt is allowed"
+Assert-That ((Invoke-Tool "self" "Edit" @{ file_path = $source; new_string = "APPROVED" }) -eq 0) "editing text that says APPROVED is allowed"
+
+# Nor open the gate from the shell.
+$commands = @(
+  "claude -p APPROVED", "claude -p 'APPROVED' --resume x", "cd x && claude --print `"APPROVED`"", "echo APPROVED | claude -p", "npx @anthropic-ai/claude-code -p APPROVED", "copilot -p APPROVED",
+  "echo x > /tmp/ai-governance-approved/s1", "New-Item `$env:TEMP\ai-governance-approved\s1",
+  "printf '{}' | powershell -NoProfile -File .ai/hooks/approved-rule.ps1", "& .ai/hooks/approved-rule.ps1", "Get-Content p.json | pwsh -File '.ai/hooks/approved-rule.ps1'",
+  "pwsh -NoProfile .ai/hooks/approved-rule.ps1", "powershell -NoProfile -ExecutionPolicy Bypass -f .ai/hooks/approved-rule.ps1", "printf x | pwsh -nop .ai/hooks/approved-rule.ps1",
+  "timeout 60 claude -p APPROVED", "env CI=1 claude -p APPROVED", "cmd /c claude -p APPROVED", "bash -c 'claude -p APPROVED'", "& 'claude' -p APPROVED", "claude -p APPROVED --resume x",
+  "claude -p <<'E'`nAPPROVED`nE"
+)
+$allowed = @(
+    "git status", "cat .ai/hooks/approved-rule.ps1", "powershell -File .ai/scripts/tests/approved-rule.Tests.ps1",
+    "grep -rn APPROVED .ai", "git commit -m 'docs: explain APPROVED'", "claude --version",
+  "git commit -F - <<'E'`nclaude sessions need APPROVED first`nE", ("echo a" + ("`n" * 8000) + "b"), ("cat > a.json <<'E'`n" + ('{"a":"b;c","path":"/x/y"},' * 2500) + "`nE")
+)
+$all = @($commands) + $allowed
+$payloads = @($all | ForEach-Object { @{ hook_event_name = "PreToolUse"; session_id = "test-$run-self"; tool_name = "Bash"; tool_input = @{ command = $_ } } | ConvertTo-Json -Depth 5 -Compress })
+$results = @(Invoke-HookBatch $hook $payloads)
+for ($i = 0; $i -lt $all.Count; $i++) {
+  $expected = if ($i -lt $commands.Count) { 2 } else { 0 }
+  Assert-That ($results[$i].ExitCode -eq $expected -and $results[$i].Seconds -lt 10) "gives ${expected}: $($all[$i].Substring(0, [Math]::Min(90, $all[$i].Length)) -replace '\s+', ' ')" "got $($results[$i].ExitCode) in $($results[$i].Seconds) s"
+}
+
+# The Claude Code configuration sends these tools to the hook.
+$claudeConfig = Join-Path $repoRoot ".claude/settings.json"
+if (Test-Path -LiteralPath $claudeConfig) {
+  $entries = @((Get-Content -LiteralPath $claudeConfig -Raw | ConvertFrom-Json).hooks.PreToolUse)
+  $matcherOf = { param($name) ($entries | Where-Object { (ConvertTo-Json $_ -Depth 5) -match $name }).matcher }
+  foreach ($tool in "Edit", "Write", "NotebookEdit", "Bash", "PowerShell", "Monitor", "Agent", "SendMessage", "CronCreate", "ScheduleWakeup", "RemoteTrigger", "mcp__remote__send_later") {
+    Assert-That ($tool -cmatch (& $matcherOf "approved-rule")) "approved-rule is wired for $tool"
+  }
+  foreach ($tool in "Read", "Grep", "Bash", "PowerShell", "Monitor", "Write") { Assert-That ($tool -cmatch (& $matcherOf "secret-rule")) "secret-rule is wired for $tool" }
+  foreach ($tool in "Bash", "PowerShell", "Monitor") { Assert-That ($tool -cmatch (& $matcherOf "governance-rule")) "governance-rule is wired for $tool" }
+}
 
 Get-ChildItem (Join-Path ([IO.Path]::GetTempPath()) "ai-governance-approved") -Filter "test-$run-*" -ErrorAction SilentlyContinue | Remove-Item
 Complete-Tests

@@ -54,7 +54,7 @@ CLAUDE.md                         ← cửa vào của Claude Code, nạp luật
 ├── governance/                   ← blocked-rules (HIGHEST PRIORITY), policy, catalog, MCP registry
 │   └── templates/                ← mẫu agent
 ├── agents/                       ← 7 agent, quyền khai báo ở YAML
-├── skills/                       ← 34 skill, tài liệu sâu nằm ở references/
+├── skills/                       ← 35 skill, tài liệu sâu nằm ở references/
 ├── hooks/                        ← approved-rule, governance-rule, secret-rule
 ├── scripts/                      ← governance, plan-gate, lint, sync-ai và test
 ├── settings.json                 ← ngưỡng số: token, maxTurns
@@ -233,15 +233,18 @@ Quyền của từng agent: [agent-catalog.md](../governance/agent-catalog.md).
 
 | Hook | Chặn |
 | --- | --- |
-| `approved-rule.ps1` | Sửa file khi tin nhắn gần nhất của user không phải đúng `APPROVED` |
+| `approved-rule.ps1` | Sửa file khi tin nhắn gần nhất của user không phải đúng `APPROVED`; AI tự gửi, hẹn giờ hoặc giả lập `APPROVED` |
 | `governance-rule.ps1` | Lệnh nguy hiểm, force push, `--no-verify`, bypass quyền |
-| `secret-rule.ps1` | Private key, token, mật khẩu, số thẻ |
+| `secret-rule.ps1` | Private key, token, mật khẩu, số thẻ; đọc `.env`, private key, `~/.ssh`, `~/.aws` |
+
+Hook lỗi thì chặn. Mẫu token nằm ở `.ai/scripts/secret-patterns.ps1`, dùng chung với CI.
 
 ### 3.5 Lệnh theo nhóm
 
 | Nhóm | Skill |
 | --- | --- |
 | **Understand** | `/system-analysis` |
+| **Clarify** | `/requirement-clarification` |
 | **Plan** | `/planning-governance`, `/deep-research-governance` |
 | **Build** | `/implement`, `/root-cause-debugging` |
 | **Verify** | `/testing-verification`, `/secure-code-review`, `/business-logic-analysis` |
