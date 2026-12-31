@@ -1,38 +1,54 @@
 # Official Docs Snapshot
 
-Reviewed on 2026-05-13.
+Reviewed on 2026-12-31 from the vendor documentation. Recheck before changing file locations or formats. "Not documented" means the pages read do not answer it; test it once in the client.
 
-## Confirmed From Official Docs
+## Where Each Assistant Reads
 
-- Repository-wide custom instructions use `.github/copilot-instructions.md`.
-- Path-specific custom instructions use `.github/instructions/**/*.instructions.md` with optional YAML frontmatter and `applyTo` glob patterns.
-- VS Code prompt files use `.github/prompts/**/*.prompt.md` and are invoked manually like slash commands.
-- Repository-level custom agents use `.github/agents` and Markdown agent profiles.
-- Project agent skills can live in `.github/skills/<skill-name>/SKILL.md`.
-- Agent skills also work with Copilot cloud agent, GitHub Copilot CLI, and VS Code agent mode.
+| Content | GitHub Copilot | Claude Code |
+| --- | --- | --- |
+| Always-on rules | `.github/copilot-instructions.md` or `AGENTS.md` | `CLAUDE.md` (`@path` imports, up to four hops); `AGENTS.md` only when there is no `CLAUDE.md` |
+| Path rules | `.github/instructions/**/*.instructions.md` with `applyTo` | `.claude/rules/*.md` with `paths` |
+| Agents | `.github/agents/*.agent.md` | `.claude/agents/*.md` |
+| Skills | `.github/skills/<name>/SKILL.md` | `.claude/skills/<name>/SKILL.md` |
+| Hooks | `.github/hooks/*.json`; Copilot CLI also reads `.claude/settings.json` | `.claude/settings.json` |
+| Personal files | `~/.copilot/` (`agents`, `skills`, `instructions`, `copilot-instructions.md`, `hooks`) | `~/.claude/` (`agents`, `skills`, `rules`, `CLAUDE.md`) |
+
+## Confirmed Facts
+
+- Prompt files (`*.prompt.md`) are legacy and work only in the Local harness, which is deprecated and will be removed in February 2027. Use skills.
+- Copilot does not read custom agents and instructions stored in the VS Code profile folder.
+- Agent limits come from the YAML header. Without `tools` an agent gets every tool. Bullets in the Markdown body are not configuration.
+- Copilot tool aliases: `read`, `search`, `edit`, `execute`, `web`, `agent`, `todo`. Unknown names are ignored.
+- A Copilot skill needs `name` (equal to its folder; lowercase, digits, hyphens; up to 64 characters) and `description` (up to 1024). `argument-hint`, `user-invocable` and `disable-model-invocation` work in both products.
+- Copilot hooks: exit code 2 denies the call; a hook that times out lets the call proceed. The cloud agent reads `.github/hooks/*.json` only and uses the `bash` or `command` entry.
+- Copilot CLI runs every matching hook of every source, so a hook wired in both files runs twice.
+- Repository instructions and path instructions can stack. Avoid conflicts because all relevant instructions can be provided together.
 - Copilot can use MCP for external tools and data. If MCP is unavailable, provide manual fallback steps.
 - Azure DevOps has a Microsoft MCP server for `dev.azure.com` context; use narrow domains such as `core`, `work`, `work-items`, `repositories`, `wiki`, and `pipelines` when approved.
 - Deep Research can use web search, remote MCP servers, and file search over internal vector stores when those sources are approved.
-- Custom instructions can stack. Avoid conflicts because all relevant instructions can be provided together.
-- Copilot code review can use repository custom instructions, but review contexts have a custom-instruction size limit; place the most important review rules near the start of `.github/copilot-instructions.md`.
-- GitHub's official Copilot homepage positions Copilot as an enterprise workflow assistant across IDEs, GitHub, terminal, project tools, chat apps, and MCP servers, with governance controls for organizations.
 - The `github/awesome-copilot` repository demonstrates a broad customization ecosystem: agents, instructions, skills, hooks, workflows, plugins, and docs.
+
+## Not Documented
+
+- Whether Copilot also loads `.claude/skills` and `.claude/agents`, and which copy wins when a name exists in both folders.
+- How Copilot treats extra YAML keys such as `version` and `last_reviewed` in a skill.
+- A Claude Code setting that points skills or agents at `.github/`.
 
 ## Official Sources
 
-- Repository custom instructions: https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions
-- Repository instructions in IDEs: https://docs.github.com/en/copilot/how-tos/configure-custom-instructions-in-your-ide/add-repository-instructions-in-your-ide
-- Copilot CLI custom instructions: https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions
-- VS Code custom instructions: https://code.visualstudio.com/docs/copilot/customization/custom-instructions
-- VS Code prompt files: https://code.visualstudio.com/docs/copilot/customization/prompt-files
-- VS Code custom agents: https://code.visualstudio.com/docs/copilot/customization/custom-agents
-- GitHub custom agents concept: https://docs.github.com/en/copilot/concepts/agents/copilot-cli/about-custom-agents
-- Copilot agent skills: https://docs.github.com/en/copilot/concepts/agents/about-agent-skills
-- Adding agent skills: https://docs.github.com/copilot/how-tos/copilot-cli/customize-copilot/add-skills
-- Model Context Protocol: https://docs.github.com/en/copilot/concepts/context/copilot-extensions
-- Building Copilot Extensions: https://docs.github.com/en/copilot/building-copilot-extensions/about-building-copilot-extensions
+- VS Code, migrate customizations: https://code.visualstudio.com/docs/agent-customization/migrate-customizations
+- VS Code, custom agents: https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference
+- VS Code, agent skills: https://code.visualstudio.com/docs/agents/reference/agent-skills-reference
+- VS Code, custom instructions: https://code.visualstudio.com/docs/agents/reference/custom-instructions-reference
+- VS Code, hooks: https://code.visualstudio.com/docs/agents/reference/hooks-reference
+- GitHub, custom agents configuration: https://docs.github.com/en/copilot/reference/custom-agents-configuration
+- GitHub, hooks: https://docs.github.com/en/copilot/reference/hooks-reference
+- GitHub, Copilot CLI custom instructions: https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions
+- Claude Code, memory and rules: https://code.claude.com/docs/en/memory
+- Claude Code, skills: https://code.claude.com/docs/en/skills
+- Claude Code, subagents: https://code.claude.com/docs/en/sub-agents
+- Claude Code, hooks: https://code.claude.com/docs/en/hooks
 - Copilot code review: https://docs.github.com/en/copilot/how-tos/use-copilot-agents/request-a-code-review/use-code-review
-- GitHub Copilot homepage: https://github.com/features/copilot
 - Awesome GitHub Copilot: https://github.com/github/awesome-copilot
 - Azure DevOps MCP Server: https://github.com/microsoft/azure-devops-mcp
 - MCP Architecture: https://modelcontextprotocol.io/docs/learn/architecture
@@ -40,8 +56,8 @@ Reviewed on 2026-05-13.
 
 ## Architecture Decision
 
-Use `.github/` as the complete standalone package. Keep safety gates at the top of `.github/copilot-instructions.md`, keep executable Copilot resources in standard `.github` subfolders, and keep explanatory knowledge in `.github/governance/`.
+`.github/` is the single source. Keep safety gates at the top of `.github/copilot-instructions.md`, executable resources in the standard `.github` subfolders, and explanatory knowledge in `.github/governance/`. Claude Code files are generated from it: see [ADR-0003](../docs/adr/ADR-0003-copilot-and-claude-from-one-source.md).
 
 ## Retrieval Keywords
 
-official docs, custom instructions, prompt files, custom agents, agent skills, Copilot CLI, VS Code Copilot, MCP, repository instructions, standalone `.github`.
+official docs, custom instructions, prompt files, custom agents, agent skills, hooks, Copilot CLI, VS Code Copilot, Claude Code, MCP, repository instructions.

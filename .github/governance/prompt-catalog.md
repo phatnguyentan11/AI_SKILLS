@@ -1,44 +1,44 @@
-# Prompt Catalog
+# Command Catalog
 
-Purpose: list reusable prompt files in this standalone Copilot package.
+Purpose: map the former prompt files to the skills that replaced them.
 
-Prompt files live in `.github/prompts/*.prompt.md` and can be invoked manually in compatible Copilot clients.
+Copilot no longer loads `*.prompt.md` files, and Claude Code never did. Both run skills as slash commands, so one name works in both. The full text of each prompt was kept as a workflow section of its skill.
 
-## Prompt Files
+| Former command | Use now | For |
+| --- | --- | --- |
+| `/ask` | `/system-analysis` | Answer technical questions with repository context |
+| `/analyze-code` | `/system-analysis` | Architecture, code flow, business logic, dependencies, blast radius |
+| `/explain-code` | `/system-analysis` | Explain existing code and business flow |
+| `/scout` | `/system-analysis` | Locate relevant files and symbols |
+| `/plan` | `/planning-governance` | Create or update an implementation plan |
+| `/banking-plan` | `/planning-governance` | Regulated plan with risk, rollback, approvals, verification, docs gates |
+| `/implement` | `/implement` | Implement an approved plan |
+| `/devloop` | `/devloop` | Analyze, plan, approval, implement, test, review, docs |
+| `/fix` | `/root-cause-debugging` | Diagnose and fix issues |
+| `/logic-check` | `/business-logic-analysis` | Business logic, edge cases, integration behavior |
+| `/test` | `/testing-verification` | Find, run, and analyze tests |
+| `/review` | `/secure-code-review` | Review code or recent changes |
+| `/line-review` | `/secure-code-review` | Review every changed line |
+| `/docs-update` | `/docs-base-maintenance` | Update project documentation |
+| `/docs-base-update` | `/docs-base-maintenance` | Update `.github/docs/` after a change |
+| `/mcp` | `/mcp-integration-governance` | Select MCP tools or manual fallbacks |
+| `/azure-devops-intake` | `/azure-devops-intake` | Turn an approved work item into plan inputs |
+| `/db-schema-context` | `/db-schema-context` | Read-only database schema metadata |
+| `/deep-research` | `/deep-research-governance` | Evidence-backed research reports |
+| `/architecture-research` | `/deep-research-governance` | Compare architecture options, ADR-ready |
+| `/notify-teams` | `/teams-notify` | Sanitized Adaptive Card to MS Teams |
+| `/notify-discord` | `/discord-notify` | Sanitized embed to Discord |
 
-| Prompt file                                         | Purpose                                                                                                                                                                           |
-| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.github/prompts/ask.prompt.md`                     | Answer technical questions with repository context                                                                                                                                |
-| `.github/prompts/analyze-code.prompt.md`            | Analyze architecture, code flow, business logic, dependencies, and blast radius                                                                                                   |
-| `.github/prompts/explain-code.prompt.md`            | Explain existing code and business flow                                                                                                                                           |
-| `.github/prompts/plan.prompt.md`                    | Create implementation plans                                                                                                                                                       |
-| `.github/prompts/banking-plan.prompt.md`            | Create regulated finance plans with risk, rollback, approvals, verification, and docs gates                                                                                       |
-| `.github/prompts/implement.prompt.md`               | Implement scoped changes                                                                                                                                                          |
-| `.github/prompts/fix.prompt.md`                     | Diagnose and fix issues                                                                                                                                                           |
-| `.github/prompts/logic-check.prompt.md`             | Check business logic, code logic, edge cases, and integration behavior                                                                                                            |
-| `.github/prompts/test.prompt.md`                    | Find, run, and analyze tests                                                                                                                                                      |
-| `.github/prompts/review.prompt.md`                  | Review code or recent changes                                                                                                                                                     |
-| `.github/prompts/line-review.prompt.md`             | Review every changed line for banking-grade delivery                                                                                                                              |
-| `.github/prompts/docs-update.prompt.md`             | Update project documentation                                                                                                                                                      |
-| `.github/prompts/docs-base-update.prompt.md`        | Update `.github/docs/` after a feature, fix, migration, or operational change                                                                                                     |
-| `.github/prompts/scout.prompt.md`                   | Locate relevant files and symbols                                                                                                                                                 |
-| `.github/prompts/mcp.prompt.md`                     | Select MCP tools or manual fallbacks                                                                                                                                              |
-| `.github/prompts/azure-devops-intake.prompt.md`     | Read approved Azure DevOps work item context and produce codebase-fit plan inputs                                                                                                 |
-| `.github/prompts/db-schema-context.prompt.md`       | Use read-only database schema metadata for planning, review, or debugging                                                                                                         |
-| `.github/prompts/deep-research.prompt.md`           | Produce evidence-backed research reports with approved sources                                                                                                                    |
-| `.github/prompts/architecture-research.prompt.md`   | Compare architecture options and produce ADR-ready recommendations                                                                                                                |
-| `.github/prompts/devloop.prompt.md`                 | Run analyze -> plan -> approval -> implement -> test -> review -> docs loop                                                                                                       |
-| `.github/prompts/notify-teams.prompt.md`            | Post a sanitized Adaptive Card to MS Teams via Power Automate Workflow webhook                                                                                                    |
-| `.github/prompts/notify-discord.prompt.md`          | Post a sanitized embed to Discord via incoming webhook (parallel sibling of notify-teams)                                                                                         |
+When a skill holds several workflows, say which one you need, for example `/system-analysis explain the transfer flow`.
 
-## Prompt Design Rules
+## Workflow Design Rules
 
-- Keep prompt files task-specific.
-- Reference `.github/governance/workflow-playbook.md` instead of duplicating all workflow rules.
-- Use `#codebase` for broad repository retrieval.
+- Keep each workflow task-specific.
+- Reference `.github/skills/planning-governance/references/workflow-playbook.md` instead of duplicating all workflow rules.
+- `#codebase` means workspace search: Copilot has it built in; Claude Code uses its search tools.
 - Ask only blocking questions.
 - Report verification evidence.
 
 ## Retrieval Keywords
 
-prompt files, `.prompt.md`, analyze code, explain code, logic check, devloop, plan, fix, test, review, docs, scout, git, MCP, Azure DevOps, database schema, internal knowledge, deep research, architecture research, banking plan, line review, docs base update.
+slash commands, skills, former prompt files, analyze code, explain code, logic check, devloop, plan, fix, test, review, docs, scout, MCP, Azure DevOps, database schema, deep research, architecture research, notify.

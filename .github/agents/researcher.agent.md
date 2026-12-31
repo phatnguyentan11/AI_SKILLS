@@ -1,6 +1,8 @@
 ---
 name: Researcher
 description: Gather repository and documentation context before implementation.
+tools: [read, search, web]
+skills: [system-analysis, docs-base-maintenance]
 ---
 
 # Researcher Agent
@@ -23,17 +25,14 @@ Output:
 - recommended next steps
 - unresolved questions
 
-Follow `.github/copilot-instructions.md` and `.github/governance/copilot-architecture.md`.
+Follow `.github/copilot-instructions.md` and `.github/docs/system-overview.md`.
 
-## Runtime metadata
+## Operating limits
 
-- model: `inherit`
-- tools: `Read, Grep, Glob`
-- mcpServers: `[]`
-- permissionMode: `plan`
-- memory: `project`
-- isolation: `none`
+Tools and skills are declared in the YAML header and enforced by the client.
+
 - maxTurns: 15
-- skills: `[system-analysis, docs-base-maintenance]`
+- Web access is for official documentation only. Never send code, names, or internal data in a request.
+- Subagents, permission bypass, and edits without `APPROVED` are blocked.
 
 See `.github/governance/agent-runtime-policy.md` and `.github/governance/blocked-rules.md`.

@@ -4,40 +4,64 @@ Package không có script cài. Mở repo này bằng Claude Code hoặc GitHub 
 
 Cần có: Windows PowerShell 5.1, hoặc PowerShell 7 (`pwsh`) trên macOS/Linux.
 
+## Chọn trợ lý
+
+| Dùng | Cần chép |
+| --- | --- |
+| Chỉ GitHub Copilot | `.github/`, `AGENTS.md`, `.copilot-settings.json`, `.vscode/mcp.json` |
+| Chỉ Claude Code | Như cả hai: `CLAUDE.md` và hook dùng lại file trong `.github/` |
+| Cả hai | Thêm `CLAUDE.md`, `.claude/`, `.mcp.json` |
+
 ## 1. Cài vào một project
 
 ```text
-Đọc INSTALL.md và cài package này vào project <đường dẫn project>.
+Đọc INSTALL.md và cài package này vào project <đường dẫn project>, cho <Copilot | Claude Code | cả hai>.
 1. So sánh trước, liệt kê file sẽ thêm / ghi đè / giữ nguyên. Chờ tôi gõ APPROVED.
-2. Chép .github/ (trừ plans/ và docs/), AGENTS.md, .copilot-settings.json, .mcp.json, .vscode/mcp.json.
+2. Chép .github/ (trừ plans/ và docs/) và các file theo bảng "Chọn trợ lý".
    File đã có ở project mà khác nội dung: sao lưu thành <tên>.bak-<yyyyMMdd>, không gộp hay xoá khi chưa hỏi tôi.
    Không ghi đè CODEOWNERS, workflow và cấu hình MCP riêng của project.
 3. Tạo .github/plans/ và .github/docs/ nếu chưa có. Không đụng plan, changelog, log đang có.
-   Bản cũ có .github/copilot/: đã đổi tên thành .github/governance/. Báo file nào trong đó tôi đã sửa,
-   chép folder mới, sửa các đường dẫn cũ, rồi hỏi tôi trước khi xoá folder cũ.
-4. Nếu dùng Claude Code: gộp mục "Hook cho Claude Code" vào .claude/settings.json, giữ nguyên cấu hình cũ.
-5. Chạy phần "Kiểm tra" và báo kết quả. Không commit, không push.
+4. Project đã có bản cũ: báo file nào trong các thư mục dưới đây tôi đã sửa, chép bản mới, sửa đường dẫn cũ,
+   rồi hỏi tôi trước khi xoá.
+   - .github/copilot/ -> .github/governance/
+   - .github/prompts/ -> skill, theo bảng trong .github/governance/prompt-catalog.md
+   - .github/docs/aspnet/, .github/governance/references/ và các playbook -> references/ của skill liên quan
+   - .github/agents/_template.agent.md -> .github/governance/templates/agent-template.md
+5. Nếu dùng Claude Code: CLAUDE.md hoặc .claude/settings.json đã có thì gộp, giữ nguyên phần cũ.
+   Phần gộp vào settings.json lấy từ .claude/settings.json của package.
+   Chạy .github/scripts/sync-claude.ps1. Script báo trùng tên thì hỏi tôi, không tự ghi đè.
+6. Chạy phần "Kiểm tra" và báo kết quả. Không commit, không push.
 ```
 
-## 2. Cài global cho VS Code
+## 2. Cài global trên máy
 
-Chỉ gồm agents, prompts, instructions và skills. Hook và `AGENTS.md` cần cài theo từng project.
+Chỉ gồm agents, instructions và skills. Hook, `AGENTS.md` và `CLAUDE.md` cần cài theo từng project.
+
+| Trợ lý | Nguồn | Đích |
+| --- | --- | --- |
+| GitHub Copilot | `.github/{agents,instructions,skills}` | `~/.copilot/{agents,instructions,skills}` |
+| Claude Code | `.claude/{agents,rules,skills}` | `~/.claude/{agents,rules,skills}` |
+
+Copilot không còn đọc agent và instruction trong thư mục profile của VS Code (`%APPDATA%\Code\User`).
 
 ```text
-Đọc INSTALL.md và cài global cho VS Code.
-1. So sánh .github/{agents,prompts,instructions,skills} với thư mục User của VS Code
-   (Windows: %APPDATA%\Code\User). Liệt kê file thêm / ghi đè / dư. Chờ tôi gõ APPROVED.
-2. Sao lưu các file sẽ ghi đè vào một thư mục <User>\ai-governance-backup-<yyyyMMdd>, rồi chép.
-3. File dư do bản cũ để lại: liệt kê và hỏi trước khi xoá. Không đụng file không thuộc package.
-4. Báo số file đã chép và nhắc tôi khởi động lại VS Code.
+Đọc INSTALL.md và cài global cho <Copilot | Claude Code | cả hai>.
+1. So sánh nguồn và đích theo bảng mục 2. Liệt kê file thêm / ghi đè / dư. Chờ tôi gõ APPROVED.
+   Nêu rõ agent, skill trùng tên với bộ khác tôi đang dùng và hỏi tôi giữ bản nào.
+2. Sao lưu các file sẽ ghi đè vào <đích>/ai-governance-backup-<yyyyMMdd>, rồi chép.
+3. Bản cũ trong %APPDATA%\Code\User: liệt kê file thuộc package và hỏi trước khi xoá.
+   Không đụng file không thuộc package.
+4. Báo số file đã chép và nhắc tôi khởi động lại VS Code hoặc Claude Code.
 ```
+
+Các file này trỏ tới `.github/...` của project. Ở project chưa cài package, AI không tìm thấy file được nhắc tới, nên với việc banking hãy cài theo project.
 
 ## 3. Gỡ
 
 ```text
-Đọc INSTALL.md và gỡ package khỏi <đường dẫn project | VS Code global>.
+Đọc INSTALL.md và gỡ package khỏi <đường dẫn project | global>.
 Chỉ xoá file có trong package này và chưa bị sửa. File đã sửa: liệt kê để tôi quyết định.
-Giữ .github/plans/ và .github/docs/. Bỏ 3 hook khỏi .claude/settings.json. Chờ tôi gõ APPROVED trước khi xoá.
+Giữ .github/plans/ và .github/docs/. Bỏ 3 hook khỏi .claude/settings.json; bỏ 3 dòng import khỏi CLAUDE.md nếu file có nội dung riêng. Chờ tôi gõ APPROVED trước khi xoá.
 ```
 
 ## Hook
@@ -49,46 +73,13 @@ Giữ .github/plans/ và .github/docs/. Bỏ 3 hook khỏi .claude/settings.json
 | `secret-rule` | Private key, token, mật khẩu ghi thẳng, số thẻ |
 
 - **GitHub Copilot:** tự đọc `.github/hooks/governance-hooks.json`.
-- **Claude Code:** cần thêm phần dưới đây.
+- **Claude Code:** đọc `.claude/settings.json`.
+- **Copilot CLI:** đọc cả hai file nên mỗi hook chạy hai lần; kết quả chặn không đổi.
 - **Tắt một hook:** xoá mục của nó trong file cấu hình tương ứng.
 
-### Hook cho Claude Code
+### macOS và Linux
 
-Gộp vào `.claude/settings.json` của project. Trên macOS/Linux, đổi `powershell` thành `pwsh` và bỏ `"-ExecutionPolicy", "Bypass"`.
-
-```json
-{
-  "hooks": {
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          { "type": "command", "command": "powershell", "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${CLAUDE_PROJECT_DIR}/.github/hooks/approved-rule.ps1"], "timeout": 30 }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
-        "hooks": [
-          { "type": "command", "command": "powershell", "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${CLAUDE_PROJECT_DIR}/.github/hooks/approved-rule.ps1"], "timeout": 30 }
-        ]
-      },
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          { "type": "command", "command": "powershell", "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${CLAUDE_PROJECT_DIR}/.github/hooks/governance-rule.ps1"], "timeout": 30 }
-        ]
-      },
-      {
-        "matcher": "Bash|PowerShell|Edit|Write|MultiEdit|NotebookEdit",
-        "hooks": [
-          { "type": "command", "command": "powershell", "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${CLAUDE_PROJECT_DIR}/.github/hooks/secret-rule.ps1"], "timeout": 30 }
-        ]
-      }
-    ]
-  }
-}
-```
+Trong `.claude/settings.json`, đổi `powershell` thành `pwsh` và bỏ `"-ExecutionPolicy", "Bypass"`. Cấu hình của Copilot đã có sẵn lệnh `pwsh`.
 
 ## MCP
 
@@ -99,7 +90,22 @@ Gộp vào `.claude/settings.json` của project. Trên macOS/Linux, đổi `pow
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .github\scripts\tests\governance-selftest.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .github\scripts\lint-skills.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .github\scripts\sync-claude.ps1 -Check
 powershell -NoProfile -ExecutionPolicy Bypass -File .github\scripts\pre-push-governance-check.ps1 -Mode Warn
 ```
 
-Thử hook thật: mở phiên mới, nhờ AI sửa một file mà chưa gõ `APPROVED`. Nó phải bị chặn với dòng `[approved-rule]`.
+Thử trong từng trợ lý bạn dùng:
+
+1. **Hook:** mở phiên mới, nhờ AI sửa một file mà chưa gõ `APPROVED`. Nó phải bị chặn với dòng `[approved-rule]`.
+2. **Agent:** mở danh sách agent, thấy `Planner` (Copilot) hoặc `planner` (Claude Code). Nhờ `security-reviewer` sửa file; nó không có công cụ để sửa.
+3. **Skill:** gõ `/` và thấy `/planning-governance`.
+
+## Chạy hai trợ lý cùng lúc
+
+Hai trợ lý sửa chung một thư mục có thể ghi đè nhau. Cho mỗi bên một worktree:
+
+```powershell
+git worktree add ..\<project>-claude -b <branch-cho-claude>
+```
+
+Duyệt plan riêng ở từng phiên: `APPROVED` ở phiên này không mở khoá phiên kia.

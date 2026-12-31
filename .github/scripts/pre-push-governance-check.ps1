@@ -80,11 +80,14 @@ if ($hasCopilotPackage) {
     $requiredFiles = @(
       ".github/copilot-instructions.md",
       ".github/governance/blocked-rules.md",
-      ".github/governance/workflow-playbook.md",
-      ".github/governance/banking-grade-engineering.md",
-      ".github/governance/codebase-analysis-playbook.md",
+      ".github/skills/planning-governance/references/workflow-playbook.md",
+      ".github/instructions/banking-grade-engineering.instructions.md",
+      ".github/skills/system-analysis/references/codebase-analysis-playbook.md",
       ".github/governance/azure-devops-mcp-playbook.md",
-      ".github/governance/deep-research-playbook.md",
+      ".github/skills/deep-research-governance/references/deep-research-playbook.md",
+      ".github/skills/implement/SKILL.md",
+      ".github/hooks/governance-hooks.json",
+      ".github/docs/system-overview.md",
       ".github/docs/project-docs-base.md",
       ".github/docs/project-changelog.md",
       ".github/docs/feature-delivery-log.md"
@@ -111,13 +114,19 @@ if ($hasCopilotPackage) {
   }
 
   Invoke-Step "Validate YAML frontmatter" {
-    $frontmatterFiles = Get-ChildItem ".github" -Recurse -File -Include *.instructions.md,*.prompt.md,*.agent.md,SKILL.md
+    $frontmatterFiles = Get-ChildItem ".github" -Recurse -File -Include *.instructions.md,*.agent.md,SKILL.md
     foreach ($file in $frontmatterFiles) {
       $firstLine = Get-Content $file.FullName -TotalCount 1
       if ($firstLine -ne "---") {
         throw "Missing YAML frontmatter in $($file.FullName)"
       }
     }
+  }
+
+  # The Claude Code copy is optional; when present it must match the source.
+  if (Test-Path ".claude/.sync-manifest") {
+    $engine = (Get-Process -Id $PID).Path
+    Invoke-External "Claude Code copy matches .github" $engine @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ".github/scripts/sync-claude.ps1", "-Check")
   }
 } else {
   Write-Info "No Copilot package detected. Skipping package validation."
@@ -189,7 +198,7 @@ Invoke-Step "Scan for banking .NET policy violations" {
     throw "No blocked scan rules found in $blockedRulesPath"
   }
 
-  $policyTargets = Get-ChildItem -Recurse -File -Force -Include *.cs,*.csproj,*.props,*.targets,*.json,*.jsonc,*.yml,*.yaml,*.agent.md,*.prompt.md,*.instructions.md,SKILL.md,*.ps1,*.sh,*.py,*.js,*.ts |
+  $policyTargets = Get-ChildItem -Recurse -File -Force -Include *.cs,*.csproj,*.props,*.targets,*.json,*.jsonc,*.yml,*.yaml,*.agent.md,*.instructions.md,SKILL.md,*.ps1,*.sh,*.py,*.js,*.ts |
     Where-Object {
       $_.FullName -notmatch "[\\/]\.git[\\/]" -and
       $_.FullName -notmatch "[\\/](bin|obj|node_modules|dist|coverage|\.artifacts)[\\/]" -and

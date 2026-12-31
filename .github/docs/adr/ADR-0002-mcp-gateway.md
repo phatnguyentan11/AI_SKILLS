@@ -46,4 +46,4 @@ Revert `.mcp.json` / `.vscode/mcp.json` to direct URLs. Workflows fall back to e
 ## References
 
 - ADR-0001
-- `.github/governance/mcp-gateway-policy.md`
+- `.github/skills/mcp-integration-governance/references/mcp-gateway-policy.md`

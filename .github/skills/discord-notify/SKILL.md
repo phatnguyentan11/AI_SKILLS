@@ -1,6 +1,7 @@
 ---
 name: discord-notify
 description: Post a sanitized embed to a Discord channel via an incoming webhook. Reads webhook URL from env DISCORD_WEBHOOK_URL. Redacts secrets and PII patterns. Used in parallel with teams-notify. Triggered by "notify discord", "post to discord", or "send PR ping".
+argument-hint: "[pr_url, title, status, risk_class, summary]"
 ---
 
 # discord-notify
@@ -44,7 +45,48 @@ Run on request, in parallel with (or as an alternative to) `teams-notify`. Sends
 ## References
 
 - `scripts/post-discord.ps1`
-- `.github/prompts/notify-discord.prompt.md`
 - `.github/skills/teams-notify/SKILL.md` (parallel sibling)
 - `.github/governance/blocked-rules.md` (EX-003, BR-LOG-005)
 - Discord Developer Docs: "Execute Webhook" endpoint.
+
+## Workflow: Send From Chat
+
+Replaces the former `notify-discord` prompt.
+
+Tiny helper prompt. Delegates to the `discord-notify` skill.
+
+### Input
+
+- **Required:** `pr_url` — the GitHub PR URL when `status=success`. When `status=failed|blocked`, may be any opaque label such as `local://.github/plans/<ts>-<slug>/00-overview.md` (max 512 chars).
+- **Required:** `title` — short PR title (already sanitized by the conventional-commit step).
+- **Optional:** `status` — `success` (default) | `failed` | `blocked`. Drives embed title + color and relaxes `pr_url` validation when not `success`.
+- **Optional:** `risk_class` — `low` | `medium` | `high` | `regulated`. Default `low`.
+- **Optional:** `summary` — one-line plan summary (max 280 chars). Trimmed and redacted before send.
+- **Optional:** `dry_run` — when `true`, print the payload but do not POST.
+
+### Hard rules
+
+- Webhook URL **must** be read from env `DISCORD_WEBHOOK_URL`. Never inline, never commit, never echo to chat.
+- Embed body **must** be sanitized by the `discord-notify` skill (strip ANSI, redact patterns for email/PAN/CVV/secrets, max 4 KB JSON).
+- Failure is **non-blocking** for the caller. Return a warning if the POST fails (incl. Discord 429 rate-limit); do not abort the parent loop.
+- When `DISCORD_WEBHOOK_URL` is unset, the skill silently exits (no warning, no log). This is intentional.
+- Transport is the official Discord webhook endpoint (hosts: `discord.com`, `discordapp.com`, `ptb.discord.com`, `canary.discord.com`).
+
+### Sequence
+
+1. Validate `pr_url`:
+   - When `status=success` → must match `^https://github\.com/[^/]+/[^/]+/pull/\d+$`.
+   - When `status=failed|blocked` → must be non-empty and ≤512 chars (opaque label allowed).
+2. Validate `risk_class` and `status` are in the allowlist; default `risk_class=low`, `status=success`.
+3. Invoke `pwsh -File .github/skills/discord-notify/scripts/post-discord.ps1 -PrUrl <pr_url> -Title <title> -RiskClass <risk_class> -Status <status> -Summary <summary> [-DryRun]`.
+4. Surface the script's exit code and HTTP status to the caller.
+
+### Output
+
+- Status: `posted` / `skipped` (env unset or dry-run) / `warning` (POST failed or 429).
+- HTTP status code from Discord (204 on success).
+
+### References
+
+- `.github/skills/teams-notify/SKILL.md` (parallel sibling)
+- `.github/governance/blocked-rules.md` (EX-003, BR-LOG-005)

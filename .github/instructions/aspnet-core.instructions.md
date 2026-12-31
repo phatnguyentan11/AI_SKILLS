@@ -8,7 +8,7 @@ applyTo: "**/*.cs,**/*.csproj,**/*.sln,**/*.razor,**/*.cshtml"
 
 Use these rules only when the target repository is a .NET or ASP.NET Core codebase.
 
-For deeper sanitized patterns, use `.github/governance/references/aspnet-core-service-patterns.md` and `.github/governance/references/dotnet-data-integration-patterns.md` after reading the target codebase.
+For deeper sanitized patterns, use `.github/skills/aspnet-core-governance/references/aspnet-core-service-patterns.md` and `.github/skills/database-data-integrity/references/dotnet-data-integration-patterns.md` after reading the target codebase.
 
 ## Analysis First
 

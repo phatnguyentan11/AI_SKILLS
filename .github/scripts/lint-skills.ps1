@@ -1,8 +1,12 @@
-# Lint .github/skills/*/SKILL.md, .github/agents/*.agent.md, .github/prompts/*.prompt.md
+# Lint .github/skills/*/SKILL.md, .github/agents/*.agent.md, .github/instructions/*.instructions.md
 # - YAML frontmatter present
 # - name: lowercase-hyphen, <=64 chars, not containing forbidden tokens
 # - description: <=1024 chars, present
 # - body length (approx tokens) <= 5000 tokens (chars/4) for SKILL.md
+# - SKILL.md name equals its folder name (Copilot does not load it otherwise)
+# - agents: tools declared in YAML, known aliases, role limits, existing skills
+#   (a missing tools field gives an agent every tool)
+# - no *.prompt.md: Copilot no longer loads prompt files
 [CmdletBinding()]
 param(
   [string]$Path = ".github",
@@ -10,14 +14,50 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+. (Join-Path $PSScriptRoot "yaml-list.ps1")
 $problems = New-Object System.Collections.Generic.List[string]
+$TOOL_ALIASES = @("read", "search", "edit", "execute", "web", "todo")
+$READ_ONLY_ROLES = @{
+  "system-analyst" = @("edit", "execute"); "security-reviewer" = @("edit", "execute")
+  "researcher" = @("edit", "execute"); "research-architect" = @("edit", "execute")
+  "code-reviewer" = @("edit")
+}
 
 function Add-Problem { param([string]$m) $problems.Add($m) | Out-Null }
+
+function Test-Agent {
+  param([IO.FileInfo]$File, [string]$Yaml, [string]$Body)
+  $label = $File.FullName
+  $role = $File.Name -replace '\.agent\.md$', ''
+  try {
+    $tools = @(Get-YamlList $Yaml "tools")
+    $skills = @(Get-YamlList $Yaml "skills")
+  } catch {
+    Add-Problem "${label}: $($_.Exception.Message)"
+    return
+  }
+  if ($tools.Count -eq 0) { Add-Problem "${label}: missing 'tools' (the agent would get every tool)" }
+  foreach ($tool in $tools) {
+    if ($tool -eq "agent") { Add-Problem "${label}: agents must not spawn subagents"; continue }
+    $isServer = $tool -match '^(?<server>[A-Za-z0-9_-]+)/\*$' -and ($TOOL_ALIASES + 'agent') -notcontains $Matches.server
+    if ($TOOL_ALIASES -notcontains $tool -and -not $isServer) { Add-Problem "${label}: unknown tool '$tool'" }
+    if ($READ_ONLY_ROLES.ContainsKey($role) -and $READ_ONLY_ROLES[$role] -contains $tool) { Add-Problem "${label}: read-only role must not have '$tool'" }
+  }
+  foreach ($skill in $skills) {
+    if (-not (Test-Path (Join-Path $Path "skills/$skill/SKILL.md"))) { Add-Problem "${label}: unknown skill '$skill'" }
+  }
+  if ($Body -match '(?m)^- (tools|skills|model|mcpServers|permissionMode):') { Add-Problem "${label}: '$($Matches[1])' is ignored in the body; declare it in YAML" }
+  if ("$Yaml`n$Body" -match '(?i)permissionMode\s*:\s*`?bypassPermissions') { Add-Problem "${label}: permissionMode bypassPermissions is forbidden (BR-AGENT-001)" }
+}
 
 $files = Get-ChildItem -Path $Path -Recurse -File -Include SKILL.md,*.agent.md,*.prompt.md,*.instructions.md `
   | Where-Object { $_.FullName -notmatch "[\\/]\.git[\\/]" }
 
 foreach ($file in $files) {
+  if ($file.Name -like "*.prompt.md") {
+    Add-Problem "$($file.FullName): legacy prompt file; create a skill in .github/skills instead"
+    continue
+  }
   $raw = Get-Content $file.FullName -Raw
   if ($raw -notmatch "^---\r?\n") {
     Add-Problem "$($file.FullName): missing YAML frontmatter"
@@ -42,6 +82,7 @@ foreach ($file in $files) {
     $name = $nameMatch.Groups["v"].Value.Trim('"',"'")
     if ($name.Length -gt 64) { Add-Problem "$($file.FullName): name length $($name.Length) > 64" }
     if ($file.Name -eq "SKILL.md") {
+      if ($name -cne $file.Directory.Name) { Add-Problem "$($file.FullName): name '$name' must match its folder '$($file.Directory.Name)'" }
       if ($name -notmatch "^[a-z0-9][a-z0-9-]*$") {
         Add-Problem "$($file.FullName): SKILL.md name must be lowercase-hyphen, got '$name'"
       }
@@ -56,7 +97,9 @@ foreach ($file in $files) {
   if (-not $descMatch.Success) {
     Add-Problem "$($file.FullName): missing 'description'"
   } else {
-    $desc = $descMatch.Groups["v"].Value.Trim('"',"'")
+    $rawDesc = $descMatch.Groups["v"].Value
+    if ($rawDesc -notmatch '^["'']' -and $rawDesc -match ':\s') { Add-Problem "$($file.FullName): quote the description, ': ' is not valid in plain YAML" }
+    $desc = $rawDesc.Trim('"',"'")
     if ($desc.Length -gt 1024) { Add-Problem "$($file.FullName): description length $($desc.Length) > 1024" }
   }
 
@@ -68,12 +111,7 @@ foreach ($file in $files) {
     }
   }
 
-  # agent permissionMode bypass check
-  if ($file.Name -like "*.agent.md") {
-    if ($fm -match "(?i)permissionMode\s*:\s*bypassPermissions") {
-      Add-Problem "$($file.FullName): permissionMode bypassPermissions is forbidden (BR-AGENT-001)"
-    }
-  }
+  if ($file.Name -like "*.agent.md") { Test-Agent $file $fm $body }
 }
 
 if ($problems.Count -eq 0) {

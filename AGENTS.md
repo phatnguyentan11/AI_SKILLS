@@ -4,7 +4,8 @@ Open standard ([agents.md](https://agents.md/)) read by GitHub Copilot, Claude C
 
 ## Project identity
 
-- Repository purpose: standalone Copilot/AI-agent governance package for banking-grade engineering.
+- Repository purpose: governance package for banking-grade engineering with GitHub Copilot and Claude Code.
+- `.github/` is the only place to edit. `.claude/rules`, `.claude/agents` and `.claude/skills` are generated: change the source, then run `.github/scripts/sync-claude.ps1`.
 - Source-of-truth instruction file: `.github/copilot-instructions.md`.
 - Install or upgrade: `INSTALL.md` (the user asks an AI agent to do it).
 - Blocked rules (highest priority): `.github/governance/blocked-rules.md`.
@@ -14,8 +15,8 @@ Open standard ([agents.md](https://agents.md/)) read by GitHub Copilot, Claude C
 ## Default behavior
 
 - **Plan before edit (BR-PLAN-001).** For any feature/fix/migration/security/data/operational change, produce a plan first and wait for explicit human approval before writing code. Authoritative definition: `.github/governance/blocked-rules.md` § BR-PLAN-001.
-- **Reference-first.** Read existing instructions, agents, skills, prompts under `.github/` before creating new ones.
-- **Component-first.** Search `.github/agents/`, `.github/skills/`, `.github/prompts/`, `.github/governance/`, and target codebase for approved components before generating new helpers/wrappers/middleware.
+- **Reference-first.** Read existing instructions, agents and skills under `.github/` before creating new ones.
+- **Component-first.** Search `.github/agents/`, `.github/skills/`, `.github/governance/`, and target codebase for approved components before generating new helpers/wrappers/middleware.
 - **No silent code.** Every change must declare: scope, affected files, security/privacy/data impact, risks, rollback, verification, docs impact.
 - **No auto-merge.** Never merge PRs; never `git push --force`; never `--no-verify`.
 
@@ -28,17 +29,19 @@ Open standard ([agents.md](https://agents.md/)) read by GitHub Copilot, Claude C
 
 - Subagent runtime policy: `.github/governance/agent-runtime-policy.md`.
 - Persona catalog: `.github/governance/agent-catalog.md`.
+- Every agent declares `tools` in its YAML header. Without it the client grants every tool.
+- Running Copilot and Claude Code at the same time: give each its own git worktree so they do not overwrite each other.
 - Hooks in `.github/hooks/` run on every tool call: `approved-rule` (edits only after `APPROVED`), `governance-rule` (dangerous commands), `secret-rule` (secrets, card numbers). Never work around a block; report it.
 
 ## Skill defaults
 
 - Skill index: `.github/governance/skills-index.md`.
-- Use Anthropic Agent Skills 3-level progressive disclosure. Body of each `SKILL.md` should stay ≤5k tokens; move long checklists/templates into `reference/`; move deterministic operations into `scripts/`.
+- Use Anthropic Agent Skills 3-level progressive disclosure. Body of each `SKILL.md` should stay ≤5k tokens; move long checklists/templates into `references/`; move deterministic operations into `scripts/`.
 - Skills must not fetch external URLs from `scripts/`.
 
-## Prompt defaults
+## Command defaults
 
-- Prompt catalog: `.github/governance/prompt-catalog.md`.
+- Skills are the slash commands. Former prompt names: `.github/governance/prompt-catalog.md`.
 - For end-to-end delivery, use **Planner agent** (create plan) then `/implement` or `/devloop`.
 
 ## Verification commands (Windows / PowerShell)
@@ -46,6 +49,7 @@ Open standard ([agents.md](https://agents.md/)) read by GitHub Copilot, Claude C
 ```powershell
 powershell -File .github/scripts/pre-push-governance-check.ps1
 powershell -File .github/scripts/lint-skills.ps1
+powershell -File .github/scripts/sync-claude.ps1 -Check
 powershell -File .github/scripts/tests/governance-selftest.ps1
 ```
 

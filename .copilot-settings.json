@@ -1,6 +1,5 @@
 {
-  "$schema": "https://raw.githubusercontent.com/nguyentanphatka/ai-skills/main/.schema/copilot-settings.schema.json",
-  "_comment": "Single source of truth for AI session numeric settings. Referenced by .github/copilot-instructions.md and AGENTS.md. NOT a runtime-enforced config — consumed as governance context by AI agents.",
+    "_comment": "Single source of truth for AI session numeric settings. Referenced by .github/copilot-instructions.md and AGENTS.md for GitHub Copilot and Claude Code. NOT a runtime-enforced config — consumed as governance context by AI agents.",
 
   "contextBudget": {
     "_comment": "Token tier thresholds. See Context Load Order in .github/copilot-instructions.md.",

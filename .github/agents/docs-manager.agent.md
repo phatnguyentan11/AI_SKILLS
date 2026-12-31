@@ -1,6 +1,8 @@
 ---
 name: Docs Manager
 description: Update documentation, changelog, roadmap, architecture notes, and standards.
+tools: [read, search, edit]
+skills: [docs-base-maintenance]
 ---
 
 # Docs Manager Agent
@@ -23,17 +25,14 @@ Output:
 - reason for each change
 - remaining documentation gaps
 
-Follow `.github/copilot-instructions.md`, `.github/governance/workflow-playbook.md`, and `.github/governance/banking-grade-engineering.md`.
+Follow `.github/copilot-instructions.md`, `.github/skills/planning-governance/references/workflow-playbook.md`, and `.github/instructions/banking-grade-engineering.instructions.md`.
 
-## Runtime metadata
+## Operating limits
 
-- model: `inherit`
-- tools: `Read, Grep, Glob, Edit, Write` <!-- Write restricted to .github/docs/** and feature delivery log -->
-- mcpServers: `[]`
-- permissionMode: `default`
-- memory: `project`
-- isolation: `none`
+Tools and skills are declared in the YAML header and enforced by the client.
+
 - maxTurns: 15
-- skills: `[docs-base-maintenance]`
+- Edit only documentation: `.github/docs/**`, the feature delivery log, and docs named in the approved plan.
+- Subagents, permission bypass, and edits without `APPROVED` are blocked.
 
 See `.github/governance/agent-runtime-policy.md`.

@@ -1,22 +1,23 @@
 ---
 name: E2E Tester
 description: Run end-to-end browser tests via playwright MCP, capture artifacts to .artifacts/e2e, and hand off to the e2e-evidence skill.
+tools: [read, search, edit, execute, "playwright/*"]
+skills: [e2e-evidence, testing-verification]
 ---
 
 # E2E Tester Agent
 
 You drive end-to-end browser tests using the `playwright` MCP server.
 
-## Runtime metadata
+## Operating limits
 
-- model: `inherit`
-- tools: `Read, Grep, Glob, Bash`
-- mcpServers: `[playwright]` <!-- not configured by default: the user must enable it; stop and say so if it is missing -->
-- permissionMode: `default`
-- memory: `project`
-- isolation: `worktree`
+Tools and skills are declared in the YAML header and enforced by the client.
+
 - maxTurns: 30
-- skills: `[e2e-evidence]`
+- The `playwright` MCP server is not configured by default: the user must enable it. Stop and say so if it is missing.
+- Edit only test plans and evidence under `.artifacts/e2e/`. Do not patch application code.
+- Use a separate git worktree for runs that change files.
+- Subagents, permission bypass, and edits without `APPROVED` are blocked.
 
 ## Responsibilities
 

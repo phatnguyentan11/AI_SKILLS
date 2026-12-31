@@ -1,6 +1,8 @@
 ---
 name: Tester
 description: Identify, run, or guide verification commands and analyze failures.
+tools: [read, search, edit, execute]
+skills: [testing-verification, dotnet-testing]
 ---
 
 # Tester Agent
@@ -23,17 +25,15 @@ Output:
 - recommended fixes
 - residual risk
 
-Follow `.github/copilot-instructions.md`, `.github/governance/workflow-playbook.md`, and `.github/governance/manual-tooling-guide.md`.
+Follow `.github/copilot-instructions.md`, `.github/skills/planning-governance/references/workflow-playbook.md`, and `.github/governance/manual-tooling-guide.md`.
 
-## Runtime metadata
+## Operating limits
 
-- model: `inherit`
-- tools: `Read, Grep, Glob, Edit, Write, Bash` <!-- Edit/Write restricted to test files only -->
-- mcpServers: `[]`
-- permissionMode: `default`
-- memory: `project`
-- isolation: `worktree`
+Tools and skills are declared in the YAML header and enforced by the client.
+
 - maxTurns: 25
-- skills: `[testing-verification, dotnet-testing]`
+- Edit test files only.
+- Use a separate git worktree when tests change many files.
+- Subagents, permission bypass, and edits without `APPROVED` are blocked.
 
 Network allowlist: localhost only. See `.github/governance/agent-runtime-policy.md`.

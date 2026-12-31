@@ -1,6 +1,6 @@
 # Quick reference
 
-Cheat sheet cho developer dùng Project AI hằng ngày.
+Cheat sheet cho developer dùng Project AI hằng ngày, với GitHub Copilot hoặc Claude Code.
 
 ## One-liner (Planner → /implement)
 
@@ -20,7 +20,9 @@ Flow: analyze → plan → **APPROVED** → implement → review → test → do
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | Cài / nâng cấp / gỡ | Nhờ AI theo `INSTALL.md` |
 | Chạy governance check                 | `powershell -NoProfile -ExecutionPolicy Bypass -File .github\scripts\pre-push-governance-check.ps1 -Mode Warn` |
-| Lint skill catalog                    | `pwsh -File .github\scripts\lint-skills.ps1`                                                                   |
+| Lint skill và agent | `powershell -NoProfile -ExecutionPolicy Bypass -File .github\scripts\lint-skills.ps1` |
+| Sinh lại bản Claude Code | `powershell -NoProfile -ExecutionPolicy Bypass -File .github\scripts\sync-claude.ps1` |
+| Đóng dấu plan đã duyệt | `powershell -NoProfile -ExecutionPolicy Bypass -File .github\scripts\approve-plan.ps1 -PlanSlug <slug>` |
 | Test 3 agent hook | `powershell -NoProfile -ExecutionPolicy Bypass -File .github\scripts\tests\governance-selftest.ps1` |
 
 ## Env vars (webhook notify — optional)
@@ -32,46 +34,39 @@ Flow: analyze → plan → **APPROVED** → implement → review → test → do
 
 Cả hai webhook env cùng bỏ trống → notify silent-skip (không lỗi).
 
-## Prompt map (22 prompts)
+## Command map
 
 ```mermaid
 mindmap
-  root((Prompts))
+  root((Lệnh))
     Delivery
       Planner agent
       /devloop
     Understand
-      /scout
-      /analyze-code
-      /explain-code
-      /ask
+      /system-analysis
     Plan
-      /plan
-      /banking-plan
-      /architecture-research
-      /deep-research
+      /planning-governance
+      /deep-research-governance
     Build
       /implement
-      /fix
+      /root-cause-debugging
     Verify
-      /test
-      /logic-check
+      /testing-verification
+      /business-logic-analysis
     Review
-      /review
-      /line-review
+      /secure-code-review
     Docs
-      /docs-update
-      /docs-base-update
+      /docs-base-maintenance
     MCP
-      /mcp
+      /mcp-integration-governance
       /db-schema-context
       /azure-devops-intake
     Notify
-      /notify-teams
-      /notify-discord
+      /teams-notify
+      /discord-notify
 ```
 
-## Agent map (10 agents + `_template`)
+## Agent map (10 agents)
 
 | Nhu cầu                                       | Agent                  |
 | --------------------------------------------- | ---------------------- |
@@ -87,7 +82,7 @@ mindmap
 | Nghiên cứu kiến trúc có nguồn                 | `research-architect`   |
 | Điều phối toàn luồng                          | Planner → `/implement` |
 
-## Skill map (31 skills, Anthropic 3-level)
+## Skill map (35 skills, Anthropic 3-level)
 
 | Domain              | Skills                                                                                            |
 | ------------------- | ------------------------------------------------------------------------------------------------- |
@@ -96,7 +91,8 @@ mindmap
 | Data                | `database-data-integrity`                                                                         |
 | Test & verification | `dotnet-testing`, `testing-verification`, `root-cause-debugging`                                  |
 | Release & ops       | `release-devops-governance`                                                                       |
-| Integration         | `mcp-integration-governance`, `deep-research-governance`                                          |
+| Delivery | `implement`, `devloop` |
+| Integration | `mcp-integration-governance`, `deep-research-governance`, `azure-devops-intake`, `db-schema-context` |
 | E2E + notify        | `e2e-evidence`, `teams-notify`, `discord-notify`                                                  |
 | .NET | `csharp-refactoring`, `csharp-async`, `dotnet-best-practices`, `dotnet-design-pattern-review` |
 | SQL | `sql-code-review`, `sql-optimization`, `postgresql-code-review`, `postgresql-optimization` |
@@ -114,14 +110,13 @@ flowchart TD
     A --> G{"Cần ping?"}
 
     B -- "Có" --> B1["Planner → /implement"]
-    C --> C1["/scout + system-analyst"]
-    C --> C2["/analyze-code"]
-    D --> D1["/banking-plan trước"]
+    C --> C1["/system-analysis + system-analyst"]
+    D --> D1["/planning-governance trước"]
     D1 --> D2["/implement sau khi duyệt"]
-    E --> E1["/test"]
-    E1 --> E2["/line-review"]
-    F --> F1["/docs-update hoặc /docs-base-update"]
-    G --> G1["/notify-teams · /notify-discord"]
+    E --> E1["/testing-verification"]
+    E1 --> E2["/secure-code-review"]
+    F --> F1["/docs-base-maintenance"]
+    G --> G1["/teams-notify · /discord-notify"]
 ```
 
 ## Good request templates
@@ -140,32 +135,32 @@ risk_class=high
 Analyze:
 
 ```text
-/analyze-code Hãy đọc flow hiện tại, liệt kê entry point, service, repository, data contract, side effect, test và blast radius.
+/system-analysis Hãy đọc flow hiện tại, liệt kê entry point, service, repository, data contract, side effect, test và blast radius.
 ```
 
 Plan:
 
 ```text
-/banking-plan Hãy lập plan thay đổi. Bao gồm scope, files, risk, rollback, verification và docs impact. Không implement trước khi tôi duyệt.
+/planning-governance Hãy lập plan thay đổi. Bao gồm scope, files, risk, rollback, verification và docs impact. Không implement trước khi tôi duyệt.
 ```
 
 Review:
 
 ```text
-/line-review Review từng dòng thay đổi. Ưu tiên security, privacy, data integrity, logging, exception, missing tests và docs impact.
+/secure-code-review Review từng dòng thay đổi. Ưu tiên security, privacy, data integrity, logging, exception, missing tests và docs impact.
 ```
 
 Docs:
 
 ```text
-/docs-base-update Cập nhật docs base, changelog và delivery log cho thay đổi này. Ghi rõ verification, rollback và residual risk.
+/docs-base-maintenance Cập nhật docs base, changelog và delivery log cho thay đổi này. Ghi rõ verification, rollback và residual risk.
 ```
 
 Notify thủ công:
 
 ```text
-/notify-teams pr_url=https://github.com/o/r/pull/123 title="feat(transfers): rate-limit" risk_class=high summary="60 req/min, fail-closed."
-/notify-discord pr_url=https://github.com/o/r/pull/123 title="feat(transfers): rate-limit" risk_class=high summary="60 req/min, fail-closed."
+/teams-notify pr_url=https://github.com/o/r/pull/123 title="feat(transfers): rate-limit" risk_class=high summary="60 req/min, fail-closed."
+/discord-notify pr_url=https://github.com/o/r/pull/123 title="feat(transfers): rate-limit" risk_class=high summary="60 req/min, fail-closed."
 ```
 
 ## Safety checklist
@@ -184,12 +179,13 @@ Notify thủ công:
 | -------------------------------------------------------------------------------- | ---------------------------------------- |
 | `.github/copilot-instructions.md` + `AGENTS.md`                                  | Luật nền always-on                       |
 | `.github/governance/blocked-rules.md`                                               | Rule cấm trung tâm (BR-\*)               |
-| `.github/governance/copilot-architecture.md`                                        | Kiến trúc package                        |
-| `.github/governance/workflow-playbook.md`                                           | Delivery flow                            |
+| `CLAUDE.md`, `.claude/settings.json` | Cửa vào và hook của Claude Code |
+| `.github/docs/system-overview.md`                                        | Kiến trúc package                        |
+| `.github/skills/planning-governance/references/workflow-playbook.md`                                           | Delivery flow                            |
 | `.github/governance/agent-runtime-policy.md`                                        | Runtime policy cho subagent              |
 | `.github/governance/mcp-server-registry.md`                                         | MCP server được duyệt                    |
 | `.github/governance/agent-catalog.md` · `prompt-catalog.md` · `skills-index.md`     | Catalog 3 loại component                 |
-| `.github/agents/planner.agent.md` · `.github/prompts/implement.prompt.md`        | Delivery chính                           |
+| `.github/agents/planner.agent.md` · `.github/skills/implement/SKILL.md`        | Delivery chính                           |
 | `.github/scripts/pre-push-governance-check.ps1` · `lint-skills.ps1`              | Governance check                         |
 | `.github/docs/project-docs-base.md` · `project-changelog.md` · `threat-model.md` | Technical docs base + changelog          |
 | `.github/hooks/governance-hooks.json` | Cấu hình 3 agent hook |

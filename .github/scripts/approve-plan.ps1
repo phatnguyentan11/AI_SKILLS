@@ -7,7 +7,7 @@
     Run this after typing APPROVED in the AI chat session.
     Updates the Status field in 00-overview.md from "draft" to "approved" and appends a
     tamper-evident approval stamp: reviewer name, timestamp, and SHA-256 hash of the plan
-    content as reviewed.
+    content as reviewed. If the plan changed after approval, run it again to approve the new text.
 
     This artifact is what CI (governance-check.yml) verifies.
     Without it, code commits are blocked by plan-gate-check.ps1 (BR-GATE-001).
@@ -27,6 +27,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+. (Join-Path $PSScriptRoot "plan-stamp.ps1")
 
 $repoRoot = git rev-parse --show-toplevel 2>$null
 if (-not $repoRoot) { Write-Error "Not inside a git repo."; exit 1 }
@@ -51,34 +52,30 @@ if (-not (Test-Path $overviewPath)) {
     exit 1
 }
 
-$content = Get-Content $overviewPath -Raw -Encoding UTF8
+$content = Get-PlanText $overviewPath
+$status = Get-PlanStatus $content
+$PlanSlug = Split-Path $planDir -Leaf
 
 # Guard: already approved
-if ($content -match '\|\s*Status\s*\|\s*approved\s*\|') {
+if ($status -eq "approved" -and (Test-PlanStamp $content $PlanSlug)) {
     Write-Host "[approve-plan] '$PlanSlug' is already approved. Nothing to do." -ForegroundColor Yellow
     exit 0
 }
 
 # Guard: already implemented
-if ($content -match '\|\s*Status\s*\|\s*implemented\s*\|') {
+if ($status -eq "implemented") {
     Write-Warning "[approve-plan] '$PlanSlug' is already implemented. Cannot re-approve a completed plan."
     exit 1
 }
 
-# Compute SHA-256 of plan content as reviewed — before any modification
-$hashBytes = [System.Security.Cryptography.SHA256]::Create().ComputeHash(
-    [System.Text.Encoding]::UTF8.GetBytes($content)
-)
-$planHash = ([System.BitConverter]::ToString($hashBytes) -replace '-', '').ToLower()
-
-# Update Status field: draft -> approved
-$updated = $content -replace '(\|\s*Status\s*\|)\s*draft\s*(\|)', '$1 approved $2'
-
-if ($updated -eq $content) {
-    # Status field missing entirely — insert after the Run ID row
-    Write-Host "[approve-plan] Status field not found; inserting into header table." -ForegroundColor Yellow
-    $updated = $content -replace '(\|\s*Run ID\s*\|[^\r\n]*[\r\n]+)', "`$1| Status          | approved                                   |`n"
+if (-not $status) {
+    Write-Error "00-overview.md has no '| Status | draft |' row."
+    exit 1
 }
+
+$planHash = Get-PlanHash $content $PlanSlug
+$statusPattern = New-Object regex $PLAN_STATUS_PATTERN
+$updated = $statusPattern.Replace((Remove-PlanStamp $content), "| Status       | approved                                |", 1)
 
 # Resolve reviewer identity
 $reviewer = (git config user.name 2>$null)
@@ -101,7 +98,7 @@ $stamp = @"
 
 $updated = $updated.TrimEnd() + $stamp + "`n"
 
-Set-Content -Path $overviewPath -Value $updated -Encoding UTF8 -NoNewline
+[IO.File]::WriteAllText($overviewPath, ($updated -replace "`r`n", "`n"), (New-Object Text.UTF8Encoding($false)))
 
 Write-Host "[approve-plan] Plan '$PlanSlug' approved and stamped." -ForegroundColor Green
 Write-Host "  File : $overviewPath" -ForegroundColor DarkGray

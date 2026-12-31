@@ -22,18 +22,26 @@ jobs:
           AI_GOVERNANCE_STRICT: "1"
         run: pwsh -File .github/scripts/pre-push-governance-check.ps1 -Mode Strict
 
-      - name: Lint skills/agents/prompts
+      - name: Lint skills/agents
         shell: pwsh
         run: pwsh -File .github/scripts/lint-skills.ps1
 
+      - name: Claude Code copy matches the source
+        shell: pwsh
+        run: pwsh -File .github/scripts/sync-claude.ps1 -Check
+
       - name: Plan gate check (BR-GATE-001)
         shell: pwsh
+        env:
+          EVENT_NAME: ${{ github.event_name }}
         run: |
-          $base = "${{ github.event.pull_request.base.sha }}"
-          if (-not $base -or $base -eq "") { $base = "HEAD~1" }
-          [string[]]$changedFiles = @(git diff --name-only "$base" HEAD 2>$null)
+          # Pull requests are blocked without an approved plan; a push to main only warns.
+          $mode = if ($env:EVENT_NAME -eq "pull_request") { "Strict" } else { "Warn" }
+          # HEAD is the merge commit of the pull request, so HEAD^1 is the exact target branch state.
+          $base = "HEAD^1"
+          [string[]]$changedFiles = @(git -c core.quotepath=false diff --name-only "$base" HEAD)
           if ($changedFiles.Count -gt 0) {
-            pwsh -File .github/scripts/plan-gate-check.ps1 -StagedFiles $changedFiles
+            pwsh -File .github/scripts/plan-gate-check.ps1 -Mode $mode -BaseRef $base -StagedFiles ($changedFiles -join ",")
           } else {
             Write-Host "[plan-gate] No changed files detected in CI context. Skipping."
           }
@@ -41,6 +49,18 @@ jobs:
       - name: Agent hook self-test
         shell: pwsh
         run: pwsh -File .github/scripts/tests/governance-selftest.ps1
+
+      - name: Approval hook tests
+        shell: pwsh
+        run: pwsh -File .github/scripts/tests/approved-rule.Tests.ps1
+
+      - name: Lint tests
+        shell: pwsh
+        run: pwsh -File .github/scripts/tests/lint-skills.Tests.ps1
+
+      - name: Claude sync tests
+        shell: pwsh
+        run: pwsh -File .github/scripts/tests/sync-claude.Tests.ps1
 
       - name: Plan gate behavioral tests
         shell: pwsh

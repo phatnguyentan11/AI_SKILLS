@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    CI gate: verifies an approved plan exists before allowing code commits.
+    CI gate: verifies that a code change carries its own approved plan.
 
 .DESCRIPTION
     Can be run manually (Warn mode by default, Strict when env/config set).
@@ -16,7 +16,8 @@
       - No .github/plans/ or plans/ directory exists (project not yet using this workflow).
 
     Block condition:
-      - Staged files include code/config AND no plan with Status = approved exists.
+      - Staged files include code/config AND none of the staged files is a 00-overview.md with
+        Status = approved whose approval stamp matches its content.
 
     Enforcement rule: BR-GATE-001 (see .github/governance/blocked-rules.md).
 
@@ -26,8 +27,13 @@
     Overridden by env var AI_GOVERNANCE_STRICT=1 or git config ai-governance.strict=true.
 
 .PARAMETER StagedFiles
-    Optional. Explicit list of staged file paths (relative). When omitted, reads from
+    Optional. Explicit list of staged file paths (relative), as an array or separated by commas
+    (for calls through -File). When omitted, reads from
     `git diff --cached --name-only`. Pass this from CI where no staging area exists.
+
+.PARAMETER BaseRef
+    Optional. Git revision the change is compared with. An approval that already exists there
+    belongs to an earlier change and does not count. Default: HEAD (staged files).
 
 .PARAMETER PlansRoot
     Optional. Override the plans directory path. Used by tests to inject temp directories
@@ -38,7 +44,7 @@
     pwsh .github/scripts/plan-gate-check.ps1
 
     # From CI (Strict mode, inject PR changed files):
-    pwsh .github/scripts/plan-gate-check.ps1 -Mode Strict -StagedFiles $changedFiles
+    pwsh .github/scripts/plan-gate-check.ps1 -Mode Strict -StagedFiles ($changedFiles -join ",")
 
     # From tests (inject both staged files and plans directory):
     pwsh .github/scripts/plan-gate-check.ps1 -Mode Strict -StagedFiles @("src/foo.cs") -PlansRoot "C:\tmp\test-plans"
@@ -51,11 +57,14 @@ param(
 
     [string[]]$StagedFiles = $null,
 
+    [string]$BaseRef = "HEAD",
+
     # For testing: override the plans directory search path
     [string]$PlansRoot = $null
 )
 
 $ErrorActionPreference = "SilentlyContinue"
+. (Join-Path $PSScriptRoot "plan-stamp.ps1")
 
 # Honour env var and git config overrides
 if ($env:AI_GOVERNANCE_STRICT -match "^(1|true|yes)$") {
@@ -81,15 +90,16 @@ if (-not $repoRoot) { exit 0 }  # Not in a git repo — skip silently
 
 # Resolve staged files
 if ($null -eq $StagedFiles) {
-    $StagedFiles = @(git diff --cached --name-only 2>$null)
+    $StagedFiles = @(git -c core.quotepath=false diff --cached --name-only 2>$null)
 }
+$StagedFiles = @($StagedFiles | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim().Replace("\", "/") } | Where-Object { $_ })
 if ($StagedFiles.Count -eq 0) { exit 0 }
 
 # Code/config extensions that require a plan
 $codeExts = @(
     '.cs', '.ts', '.js', '.tsx', '.jsx', '.py', '.go', '.rs', '.java',
     '.csproj', '.sln', '.props', '.targets', '.ps1', '.sh',
-    '.yml', '.yaml', '.config', '.xml', '.sql'
+    '.yml', '.yaml', '.json', '.jsonc', '.config', '.xml', '.sql'
 )
 
 $hasCode = @($StagedFiles | Where-Object {
@@ -117,15 +127,22 @@ if ($plansDirs.Count -eq 0) {
     exit 0
 }
 
-# Search for any plan with Status = approved
+# Only a plan that is part of this change counts, and only while its stamp matches its text.
 $approvedPlans = @()
+$rejectedPlans = @()
 foreach ($dir in $plansDirs) {
-    $overviews = Get-ChildItem $dir -Recurse -Filter "00-overview.md" -ErrorAction SilentlyContinue
-    foreach ($f in $overviews) {
-        $c = Get-Content $f.FullName -Raw -ErrorAction SilentlyContinue
-        if ($c -match '\|\s*Status\s*\|\s*approved\s*\|') {
-            $approvedPlans += $f.FullName
-        }
+    foreach ($folder in Get-ChildItem $dir -Directory -ErrorAction SilentlyContinue) {
+        $overview = Join-Path $folder.FullName "00-overview.md"
+        $prefix = if ((Split-Path (Split-Path $dir) -Leaf) -eq ".github") { ".github/plans" } else { "plans" }
+        $isInChange = $StagedFiles -ccontains "$prefix/$($folder.Name)/00-overview.md"
+        if (-not $isInChange -or -not (Test-Path $overview)) { continue }
+        $text = Get-PlanText $overview
+        $status = Get-PlanStatus $text
+        if ($status -ne "approved") { $rejectedPlans += "$($folder.Name): status is '$status'"; continue }
+        if (-not (Test-PlanStamp $text $folder.Name)) { $rejectedPlans += "$($folder.Name): no stamp, or the plan changed after approval"; continue }
+        $baseText = @(git -C $dir show "${BaseRef}:./$($folder.Name)/00-overview.md" 2>$null) -join "`n"
+        if ($baseText -and (Get-StampHash $baseText) -ceq (Get-StampHash $text)) { $rejectedPlans += "$($folder.Name): approved for an earlier change"; continue }
+        $approvedPlans += $overview
     }
 }
 
@@ -135,15 +152,19 @@ if ($approvedPlans.Count -gt 0) {
 }
 
 # No approved plan — build helpful message
+$planNotes = if ($rejectedPlans.Count -gt 0) { $rejectedPlans -join "`n    " } else { "none in this change" }
 $msg = @"
-Code files staged but no approved plan found. (BR-GATE-001)
+Code files changed without an approved plan in the same change. (BR-GATE-001)
 
   Steps to fix:
     1. Ensure a plan exists under .github/plans/<slug>/00-overview.md
        (the Planner agent creates this automatically when proposing a plan)
     2. Type APPROVED in the AI chat session
     3. Run: pwsh .github/scripts/approve-plan.ps1 -PlanSlug <slug>
-    4. Retry the commit
+    4. Commit the stamped plan together with the code
+
+  Plans checked:
+    $planNotes
 
   Code files detected:
     $($hasCode -join "`n    ")

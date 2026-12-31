@@ -36,6 +36,36 @@ Use this log after every feature, fix, migration, architecture change, security 
 - <links>
 ```
 
+## 2026-12-31 - GitHub Copilot and Claude Code from one source
+
+### Plan delta
+
+[20261231-032807-copilot-claude-dual-support](../plans/20261231-032807-copilot-claude-dual-support/00-overview.md): move the package to the formats Copilot reads today, add Claude Code beside it, and keep every banking-grade detail.
+
+### Added
+
+- `CLAUDE.md`, `.claude/`, `sync-claude.ps1`, `plan-stamp.ps1`, 4 skills, `README.md`, ADR-0003, 3 test files
+
+### Changed
+
+- 10 agents, 11 skills with merged workflows, plan gate, lint, CI, install guide, all overview docs
+
+### Removed
+
+- `.github/prompts/` (content moved to skills), `copilot-project-assessment.md`
+
+### Verification
+
+Windows PowerShell 5.1: hook self-test 65/65, approved-rule 23/23, lint tests 22/22, sync-claude tests 25/25, plan-gate 21/21; lint, sync `-Check` and Strict governance check passed. Not tested: the scripts on Linux (CI runs them there), and loading of agents, skills and hooks in VS Code Copilot.
+
+### Rollback
+
+Revert the commit. ADR-0003 describes how to drop only the Claude Code part.
+
+### Residual risk
+
+- Not tested inside VS Code Copilot: agent list, skill commands, hooks. Human review stays mandatory.
+
 ## 2026-12-31 - Rename `.github/copilot/` to `.github/governance/` (Unreleased)
 
 ### Plan delta

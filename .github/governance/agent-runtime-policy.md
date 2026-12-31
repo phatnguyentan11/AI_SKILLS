@@ -4,6 +4,17 @@
 
 Applies to every subagent declared in `.github/agents/*.agent.md` and every Copilot/Claude/Cursor task that consumes them.
 
+## What the client enforces
+
+| Setting | GitHub Copilot | Claude Code |
+| --- | --- | --- |
+| `tools` | `read, search` (read-only) | Yes, must be listed in YAML; omitting it grants every tool and fails lint |
+| `maxTurns` | Policy only | Generated from `- maxTurns: N` in the agent file |
+| `permissionMode`, `isolation`, `memory`, `effort` | Policy only | Policy only; not generated |
+| Path and command limits | Policy text plus the three hooks | Policy text plus the three hooks |
+
+"Policy only" means the agent is told to follow it and a human checks it.
+
 ## Defaults
 
 | Field                | Default                                             | Override allowed?                                                                        |
@@ -19,7 +30,7 @@ Applies to every subagent declared in `.github/agents/*.agent.md` and every Copi
 
 ## Hooks
 
-Configured in `.github/hooks/governance-hooks.json` (Copilot) and `.claude/settings.json` of the target project (Claude Code, see `INSTALL.md`). They apply to every agent; an agent file cannot opt out.
+Configured in `.github/hooks/governance-hooks.json` (Copilot) and `.claude/settings.json` (Claude Code). They apply to every agent; an agent file cannot opt out.
 
 | Hook | Event | Blocks |
 | --- | --- | --- |
@@ -27,22 +38,24 @@ Configured in `.github/hooks/governance-hooks.json` (Copilot) and `.claude/setti
 | `governance-rule.ps1` | PreToolUse | Destructive commands, force push, push to protected branches, `--no-verify`, permission bypass |
 | `secret-rule.ps1` | PreToolUse | Private keys, tokens, inline credentials, Luhn-valid card numbers |
 
-Limits: `approved-rule` checks edit tools, not files written through shell commands. Copilot lets the call proceed if a hook times out (30 s).
+Limits: `approved-rule` checks edit tools, not files written through shell commands. Copilot lets the call proceed if a hook times out (30 s). Copilot CLI reads both files and runs each hook twice; the result is the same.
 
 ## Permission matrix
 
-| Agent role         | Read | Edit/Write          | Bash                                                                                                                                    | MCP        | Network                        |
-| ------------------ | ---- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------ |
-| researcher         | ✓    | —                   | —                                                                                                                                       | —          | —                              |
-| system-analyst     | ✓    | —                   | ✓ (read-only commands)                                                                                                                  | —          | —                              |
-| planner            | ✓    | —                   | —                                                                                                                                       | —          | —                              |
-| research-architect | ✓    | —                   | —                                                                                                                                       | —          | WebFetch (allowlisted domains) |
-| code-reviewer      | ✓    | —                   | ✓ (`git status/diff/log`, `pwsh -File .github/scripts/*`, `dotnet build/test/format`, lint)                                             | —          | —                              |
-| security-reviewer  | ✓    | —                   | ✓ (read-only)                                                                                                                           | —          | —                              |
-| debugger           | ✓    | ✓                   | ✓                                                                                                                                       | —          | —                              |
-| tester             | ✓    | ✓ (test files only) | ✓                                                                                                                                       | playwright (if enabled) | localhost only                 |
-| e2e-tester         | ✓    | —                   | ✓                                                                                                                                       | playwright (if enabled) | allowlisted test domains       |
-| docs-manager       | ✓    | ✓ (docs only)       | —                                                                                                                                       | —          | — |
+| Agent role | Read | Edit/Write | Commands | MCP | Network |
+| --- | --- | --- | --- | --- | --- |
+| researcher | ✓ | — | — | — | Official documentation only |
+| system-analyst | ✓ | — | — | — | — |
+| planner | ✓ | ✓ (`.github/plans/` only) | — | — | — |
+| research-architect | ✓ | — | — | — | Allowlisted domains |
+| code-reviewer | ✓ | — | ✓ (`git status/diff/log`, `pwsh -File .github/scripts/*`, `dotnet build/test/format`, lint) | — | — |
+| security-reviewer | ✓ | — | — | — | — |
+| debugger | ✓ | ✓ | ✓ | — | — |
+| tester | ✓ | ✓ (test files only) | ✓ | playwright (if enabled) | localhost only |
+| e2e-tester | ✓ | ✓ (`.artifacts/e2e/` only) | ✓ | playwright (if enabled) | Allowlisted test domains |
+| docs-manager | ✓ | ✓ (docs only) | — | — | — |
+
+The client enforces the columns. The limits in brackets are policy: an agent that can run commands can still write files through the shell, so review its diff.
 
 ## Hard prohibitions
 

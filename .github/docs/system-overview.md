@@ -1,14 +1,14 @@
-# System Overview — AI_SKILLS Copilot Package
+# System Overview — AI_SKILLS cho GitHub Copilot và Claude Code
 
-> **Phiên bản:** 2026-05-19 · **Tác giả:** Copilot · **Rủi ro:** low (docs only)
+> **Phiên bản:** 2026-12-31. Gộp từ `introduce/01-system-overview.md` và `governance/copilot-architecture.md`.
 
 ---
 
 ## 1. Hệ thống là gì? (What is this system?)
 
-**AI_SKILLS** là một **AI development operating layer** nằm hoàn toàn trong thư mục `.github/`. Nó không phải chatbot, không phải model gateway, không phải backend service.
+**AI_SKILLS** là một **AI development operating layer** có bản gốc trong thư mục `.github/`, dùng chung cho hai trợ lý. Nó không phải chatbot, không phải model gateway, không phải backend service.
 
-Nó là **bộ luật, quy trình, prompt, agent, skill và governance script** giúp GitHub Copilot / Claude Code làm việc như một đồng đội kỹ thuật có kỷ luật trong môi trường regulated (banking-grade).
+Nó là **bộ luật, quy trình, agent, skill và governance script** giúp GitHub Copilot / Claude Code làm việc như một đồng đội kỹ thuật có kỷ luật trong môi trường regulated (banking-grade).
 
 > **Mục tiêu cuối:** nhận requirement → analyze → plan → implement → review → test → docs → báo cáo kết quả.
 
@@ -16,7 +16,7 @@ Nó là **bộ luật, quy trình, prompt, agent, skill và governance script** 
 
 ```
 Layer 1 — Always-on instructions
-         copilot-instructions.md + AGENTS.md
+         blocked-rules.md + copilot-instructions.md + AGENTS.md (Claude Code nạp qua CLAUDE.md)
              ↓
 Layer 2 — Conditional instructions
          aspnet / banking / package-knowledge-base
@@ -27,14 +27,14 @@ Layer 3 — Knowledge base
 Layer 4 — Agents (10 active)
          planner, system-analyst, code-reviewer, security-reviewer, ...
              ↓
-Layer 5 — Skills (31 active)
+Layer 5 — Skills (35 active, cũng là slash command)
          banking-grade-engineering, secure-code-review, testing-verification, ...
              ↓
-Layer 6 — Prompts (22 active)
-         /plan, /review, /fix, /test, /devloop ...
+Layer 6 — Bản cho Claude Code
+         .claude/rules, agents, skills sinh bởi sync-claude.ps1
              ↓
 Layer 7 — Hooks + Scripts + Workflows
-         approved-rule, governance-rule, secret-rule; governance-check (CI), lint-skills, plan-gate
+         approved-rule, governance-rule, secret-rule; governance-check (CI), lint-skills, plan-gate, sync-claude
              ↓
 Layer 8 — Notify channels
          Teams + Discord webhooks (env-gated, silent-skip, PII-redacted)
@@ -43,27 +43,102 @@ Layer 8 — Notify channels
 ### Package map
 
 ```
-.github/
+AGENTS.md                         ← luật chung cho mọi trợ lý
+CLAUDE.md                         ← cửa vào của Claude Code, nạp các file luật ở trên
+.github/                          ← BẢN GỐC, chỉ sửa ở đây
 ├── copilot-instructions.md       ← always-on system prompt
-├── AGENTS.md (root)              ← open-standard agent contract
 ├── instructions/                 ← 3 conditional instruction files
 │   ├── aspnet-core.instructions.md
-│   ├── banking-grade-engineering.instructions.md
+│   ├── banking-grade-engineering.instructions.md   ← áp dụng cho mọi file
 │   └── copilot-package-knowledge-base.instructions.md
-├── governance/                   ← knowledge base (blocked-rules, ADR, policies)
-│   ├── blocked-rules.md          ← HIGHEST PRIORITY policy
-│   ├── mcp-server-registry.md
-│   ├── agent-catalog.md
-│   └── *.md (14 files)
-├── agents/                       ← 10 agent personas + 1 template
-├── skills/                       ← 31 domain skill modules
-├── prompts/                      ← 22 workflow prompts
+├── governance/                   ← blocked-rules (HIGHEST PRIORITY), policy, catalog, MCP registry
+│   └── templates/                ← mẫu agent
+├── agents/                       ← 10 agent, quyền khai báo ở YAML
+├── skills/                       ← 35 skill, tài liệu sâu nằm ở references/
 ├── hooks/                        ← approved-rule, governance-rule, secret-rule
-├── scripts/                      ← governance, plan-gate, lint
+├── scripts/                      ← governance, plan-gate, lint, sync-claude
 ├── workflows/                    ← 2 GitHub Actions
-├── plans/                        ← per-task plan folders (auto-generated, 1 folder per task)
+├── plans/                        ← per-task plan folders (1 folder per task)
 ├── docs/                         ← technical records (this file)
 └── introduce/                    ← developer onboarding (Vietnamese)
+.claude/
+├── settings.json                 ← viết tay, gọi cùng 3 hook ở .github/hooks/
+└── rules/ agents/ skills/        ← sinh tự động, không sửa tay
+```
+
+### Big picture
+
+```mermaid
+flowchart TB
+    User["Developer / Tech Lead"] --> Chat["Copilot Chat / Claude Code"]
+    Chat --> Entry["Planner agent<br/>(create plan)"]
+    Entry --> Package[".github package"]
+
+    Package --> Rules["Rules<br/>instructions + blocked-rules"]
+    Package --> Playbooks["Playbooks<br/>architecture + workflow + MCP"]
+    Package --> Roles["Roles<br/>agents + skills"]
+    Package --> Actions["Actions<br/>skills + scripts"]
+    Package --> CI["CI/Notify<br/>workflows + Teams/Discord"]
+
+    Rules --> Loop["Flow:<br/>analyze → plan → implement → review → test → docs"]
+    Playbooks --> Loop
+    Roles --> Loop
+    Actions --> Loop
+
+    Loop --> Report["Báo cáo: file đã đổi + verification evidence"]
+```
+
+Một câu để nhớ:
+
+> Project AI biến Copilot từ công cụ trả lời thành một quy trình làm việc: đọc trước, plan trước, kiểm chứng trước.
+
+### Hai trợ lý chạy song song
+
+| Nội dung | GitHub Copilot đọc | Claude Code đọc |
+| --- | --- | --- |
+| Luật luôn áp dụng | `.github/copilot-instructions.md`, `AGENTS.md` | `CLAUDE.md` (nạp `blocked-rules.md`, `copilot-instructions.md`, `AGENTS.md`) |
+| Luật theo file | `.github/instructions/` | `.claude/rules/` |
+| Agent | `.github/agents/` | `.claude/agents/` |
+| Skill, slash command | `.github/skills/` | `.claude/skills/` |
+| Hook | `.github/hooks/governance-hooks.json` | `.claude/settings.json` |
+| MCP | `.vscode/mcp.json` (trống) | `.mcp.json` (trống) |
+
+- Sửa ở `.github/`, chạy `sync-claude.ps1`, commit cả hai. CI báo lỗi khi `.claude/` lệch bản gốc.
+- Copilot chỉ được chắc chắn nạp `blocked-rules.md` khi nó mở file đó; `copilot-instructions.md` yêu cầu đọc trước. Claude Code nạp thẳng qua import.
+- Chạy cả hai cùng lúc: mỗi trợ lý một git worktree, để không ghi đè file của nhau.
+
+### Quy tắc đặt file
+
+- Put always-on rules in `.github/copilot-instructions.md`.
+- Put path-specific or task-specific rules in `.github/instructions/*.instructions.md`.
+- Put persistent role/persona behavior in `.github/agents/*.agent.md`.
+- Put reviewed, safe, reusable capabilities and slash-command workflows in `.github/skills/<skill>/SKILL.md`.
+- Put agent hooks in `.github/hooks/`.
+- Put auditable governance scripts in `.github/scripts/`.
+- Put explanatory docs and catalogs in `.github/governance/`.
+- Put long-form sanitized references in the `references/` folder of the skill that uses them.
+- Put package delivery documentation in `.github/docs/`.
+
+### Quy tắc độc lập
+
+- The package must not depend on external local folders.
+- Do not reference removed source folders or legacy drafts.
+- Do not copy shell scripts, generated assets, credentials, or tool-specific automation into skills unless separately audited.
+- Skills should be Markdown-only unless a bank-approved owner explicitly accepts tool/script risk.
+
+### Trust boundary
+
+Có 3 agent hook, 2 GitHub Actions, PR template và 2 kênh notify ngoài. Không có git hook, không có server-side auto-merge, không có Cloud-Agent.
+
+```mermaid
+flowchart LR
+    Dev["Máy developer"] --> Change["Thay đổi trong working tree"]
+    Change --> DevCommit["Developer tự commit / push / mở PR"]
+
+    DevCommit --> GH["GitHub"]
+    GH --> WF["Workflows<br/>governance-check<br/>exception-expiry-reminder"]
+    GH --> PR["PR<br/>chủ repo tự review"]
+    PR --> Human["Human review + manual merge"]
 ```
 
 ---
@@ -106,7 +181,7 @@ sequenceDiagram
 | -------------------- | --------------------------------------------------------- |
 | `system-analyst`     | Phân tích architecture, flow, blast radius trước khi plan |
 | `planner`            | Viết plan (scope, risks, rollback, verification)          |
-| `researcher`         | Tìm context trong codebase / docs                         |
+| `researcher`         | Tìm context trong codebase, docs và tài liệu chính thức   |
 | `tester`             | Xác định verification commands, phân tích failures        |
 | `debugger`           | Root cause analysis, minimal fix                          |
 | `code-reviewer`      | Review severity-ranked                                    |
@@ -115,11 +190,14 @@ sequenceDiagram
 | `research-architect` | Evidence-backed research, ADR recommendations             |
 | `e2e-tester`         | Playwright MCP → browser tests → artifacts                |
 
-### 3.2 Skills (31 active)
+Quyền của từng agent: [agent-catalog.md](../governance/agent-catalog.md).
+
+### 3.2 Skills (35 active)
 
 | Domain      | Skill                                                    |
 | ----------- | -------------------------------------------------------- |
 | Governance  | `banking-grade-engineering`, `planning-governance`       |
+| Delivery    | `implement`, `devloop`                                   |
 | Analysis    | `system-analysis`, `business-logic-analysis`             |
 | Security    | `secure-code-review`                                     |
 | Testing     | `dotnet-testing`, `testing-verification`                 |
@@ -128,7 +206,7 @@ sequenceDiagram
 | DevOps      | `release-devops-governance`                              |
 | Docs        | `docs-base-maintenance`                                  |
 | Debug       | `root-cause-debugging`                                   |
-| Integration | `mcp-integration-governance`, `deep-research-governance` |
+| Integration | `mcp-integration-governance`, `deep-research-governance`, `azure-devops-intake`, `db-schema-context` |
 | Notify      | `discord-notify`, `teams-notify`                         |
 | Evidence    | `e2e-evidence`                                           |
 | .NET | `csharp-refactoring`, `csharp-async`, `dotnet-best-practices`, `dotnet-design-pattern-review` |
@@ -140,10 +218,13 @@ sequenceDiagram
 | Script                          | Mục đích                                                   |
 | ------------------------------- | ---------------------------------------------------------- |
 | `pre-push-governance-check.ps1` | Full package validation — chạy thủ công hoặc từ CI         |
-| `plan-gate-check.ps1`           | Kiểm tra plan approved (CI `governance-check.yml`)         |
+| `plan-gate-check.ps1`           | Plan đã duyệt phải nằm trong chính thay đổi đó và khớp con dấu |
 | `approve-plan.ps1`              | Stamp plan approved (reviewer, timestamp, hash)            |
-| `lint-skills.ps1`               | Kiểm tra YAML frontmatter của tất cả SKILL.md              |
-| `pre-push-dotnet-check.ps1`     | `dotnet format --verify-no-changes` + `dotnet test`        |
+| `lint-skills.ps1`               | YAML, tên skill, quyền agent, cấm prompt kiểu cũ           |
+| `sync-claude.ps1`               | Sinh `.claude/` từ `.github/`; `-Check` trong CI           |
+| `plan-stamp.ps1`, `yaml-list.ps1` | Hàm dùng chung: con dấu plan; đọc danh sách trong YAML |
+| `pre-push-dotnet-check.ps1`     | `dotnet build` khi push có file .NET, chạy thủ công        |
+| `remove-memory.ps1`             | Dọn plan draft/implemented, giữ plan approved              |
 
 ### 3.4 Hooks
 
@@ -153,24 +234,47 @@ sequenceDiagram
 | `governance-rule.ps1` | Lệnh nguy hiểm, force push, `--no-verify`, bypass quyền |
 | `secret-rule.ps1` | Private key, token, mật khẩu, số thẻ |
 
-### 3.5 Prompts chính (22 total)
+### 3.5 Lệnh theo nhóm
 
-| Nhóm           | Prompts                                                              |
-| -------------- | -------------------------------------------------------------------- |
-| **Loop**       | `/devloop`                                                           |
-| **Understand** | `/scout`, `/analyze-code`, `/explain-code`, `/ask`                   |
-| **Plan**       | `/plan`, `/banking-plan`, `/architecture-research`, `/deep-research` |
-| **Build**      | `/implement`, `/fix`                                                 |
-| **Verify**     | `/test`, `/line-review`, `/review`, `/logic-check`                   |
-| **Notify**     | `/notify-teams`, `/notify-discord`                                   |
-| **Docs**       | `/docs-update`, `/docs-base-update`                                  |
-| **Other**      | `/mcp`, `/db-schema-context`, `/azure-devops-intake` |
+| Nhóm | Skill |
+| --- | --- |
+| **Loop** | `/devloop` |
+| **Understand** | `/system-analysis` |
+| **Plan** | `/planning-governance`, `/deep-research-governance` |
+| **Build** | `/implement`, `/root-cause-debugging` |
+| **Verify** | `/testing-verification`, `/secure-code-review`, `/business-logic-analysis` |
+| **Notify** | `/teams-notify`, `/discord-notify` |
+| **Docs** | `/docs-base-maintenance` |
+| **Other** | `/mcp-integration-governance`, `/db-schema-context`, `/azure-devops-intake` |
+
+Tên lệnh cũ và skill thay thế: [prompt-catalog.md](../governance/prompt-catalog.md).
+
+### 3.6 Hệ thống bảo vệ điều gì
+
+| Rủi ro                                | Cách package giảm rủi ro                                                         |
+| ------------------------------------- | -------------------------------------------------------------------------------- |
+| AI sửa code không hiểu flow           | Bắt đọc context, trace flow, phân tích blast radius (`system-analyst`, `/system-analysis`) |
+| AI tạo pattern mới lung tung          | Component-first, blocked-rules, centralized DI/config guidance                   |
+| AI bỏ qua security/privacy            | Banking gates, `secure-code-review`, CI secret scan, blocked data rules          |
+| AI nói xong nhưng không test          | Evidence-required, `testing-verification`, `dotnet-testing`, delivery log        |
+| Docs bị lệch implementation           | Docs base, `project-changelog.md`, `feature-delivery-log.md`                     |
+| Prompt-injection từ requirement paste | Planner agent strip control chars + injection markers, treat as data             |
+| Secret/PII rò qua webhook             | `teams-notify` / `discord-notify` redact PAN/CVV/token/email, cap 4 KB           |
+
+### 3.7 Điều package này không làm
+
+- Không thay thế human reviewer; **không auto-merge**, không `git push --force`, không `--no-verify`.
+- Không đọc external source nếu chưa được phê duyệt; MCP chỉ dùng các server trong `mcp-server-registry.md`.
+- Có 3 agent hook (`approved-rule`, `governance-rule`, `secret-rule`); không có git hook, không có Cloud Agent.
+- Không chứa production model, dataset, eval harness hoặc telemetry.
+- Không cho phép secret, token, PAN/CVV/PIN/OTP, PII, account data, card data, internal bank identifier hoặc production data đi vào prompt, test, docs, log, screenshot hay commit.
+- Không bảo đảm AI luôn đúng: hook và CI chặn được sửa file chưa duyệt, lệnh nguy hiểm và secret; luật nghiệp vụ vẫn cần người review.
 
 ---
 
 ## 4. Chấm điểm hệ thống (System Maturity Score)
 
-> Đánh giá theo 6 chiều, mỗi chiều tối đa 10 điểm. Ngày đánh giá: **2026-05-19**.
+> Đánh giá theo 6 chiều, mỗi chiều tối đa 10 điểm. Ngày đánh giá: **2026-05-19**. Đây là bản tự đánh giá tại thời điểm đó, giữ làm lịch sử; số liệu hiện tại ở mục 1 và 3.
 
 ### 4.1 Architecture & Design (8.5/10)
 
@@ -277,7 +381,7 @@ sequenceDiagram
 - Windows 10/11 hoặc Windows Server 2019+
 - PowerShell 7+ (`pwsh`) + Windows PowerShell 5.1 (`powershell`)
 - Git 2.x
-- VS Code với extension **GitHub Copilot Chat**
+- VS Code với **GitHub Copilot**, hoặc **Claude Code**, hoặc cả hai
 
 ### Bước 1 — Cài đặt
 
@@ -295,7 +399,7 @@ Nếu không đặt → notify silent-skip, không lỗi.
 
 ### Bước 3 — Chạy delivery flow
 
-Dùng **Planner agent** trong Copilot Chat:
+Dùng **Planner agent** (Copilot: chọn agent `Planner`; Claude Code: agent `planner`):
 
 ```text
 Create a plan for: <yêu cầu của bạn>
@@ -321,14 +425,13 @@ Flow:
 ### Bước 4 — Manual flow (khi muốn kiểm soát từng bước)
 
 ```text
-/scout          → tìm context, file liên quan
-/analyze-code   → hiểu flow và dependencies
-/banking-plan   → viết plan, dừng chờ duyệt
-/implement      → implement theo scope
-/test           → chạy verification
-/line-review    → review từng dòng
-/docs-base-update → cập nhật docs
-/notify-discord → gửi notify Discord (tùy chọn)
+/system-analysis        → tìm context, hiểu flow và dependencies
+/planning-governance    → viết plan, dừng chờ duyệt
+/implement              → implement theo scope
+/testing-verification   → chạy verification
+/secure-code-review     → review từng dòng
+/docs-base-maintenance  → cập nhật docs
+/discord-notify         → gửi notify Discord (tùy chọn)
 ```
 
 ### Bước 5 — Kiểm tra governance thủ công
@@ -336,6 +439,9 @@ Flow:
 ```powershell
 # Lint toàn bộ skills catalog
 pwsh -File .github\scripts\lint-skills.ps1
+
+# Bản Claude Code có khớp .github không
+powershell -NoProfile -ExecutionPolicy Bypass -File .github\scripts\sync-claude.ps1 -Check
 
 # Full governance check
 powershell -NoProfile -ExecutionPolicy Bypass -File .github\scripts\pre-push-governance-check.ps1 -Mode Warn
@@ -377,11 +483,32 @@ A: Có HIGH/CRITICAL security finding ở bước Review. Đọc plan folder →
 A: Kiểm tra env var `DISCORD_WEBHOOK_URL` / `TEAMS_WEBHOOK_URL` đã set chưa. Script silent-skip khi unset — không phải lỗi. Xem `$LASTEXITCODE` của `post-discord.ps1`.
 
 **Q: Muốn thêm agent mới?**  
-A: Copy `.github/agents/_template.agent.md` → fill fields → add entry vào `agent-catalog.md` và `skills-index.md`.
+A: Copy `.github/governance/templates/agent-template.md` thành `.github/agents/<tên>.agent.md` → điền `tools` và `skills` → thêm vào `agent-catalog.md` → chạy `lint-skills.ps1` và `sync-claude.ps1`.
+
+**Q: Sửa file trong `.claude/` có được không?**  
+A: Chỉ `settings.json` và file bạn tự thêm. `rules/`, `agents/`, `skills/` do script sinh; sửa ở `.github/` rồi chạy `sync-claude.ps1`.
 
 ---
 
 ## 7. Tài liệu liên quan
+
+### Đọc theo vai trò
+
+```mermaid
+flowchart TD
+    Start["Bạn là ai?"] --> Dev{"Developer"}
+    Start --> Lead{"Tech lead / Architect"}
+    Start --> Reviewer{"Reviewer / Security"}
+
+    Dev --> D1["02-huong-dan-su-dung.md"]
+    Dev --> D3["Planner agent + /implement"]
+    Lead --> L1["docs/system-overview.md"]
+    Lead --> L2["docs/adr/"]
+    Lead --> L3["docs/project-docs-base.md"]
+    Reviewer --> R1["governance/blocked-rules.md"]
+    Reviewer --> R2["docs/threat-model.md"]
+    Reviewer --> R3["docs/feature-delivery-log.md"]
+```
 
 | Tài liệu                                                                  | Mô tả                           |
 | ------------------------------------------------------------------------- | ------------------------------- |
@@ -389,7 +516,6 @@ A: Copy `.github/agents/_template.agent.md` → fill fields → add entry vào `
 | [blocked-rules.md](../governance/blocked-rules.md)                           | Highest-priority policy         |
 | [agent-catalog.md](../governance/agent-catalog.md)                           | Danh sách agents                |
 | [mcp-server-registry.md](../governance/mcp-server-registry.md)               | Approved MCP servers            |
-| [introduce/01-system-overview.md](../introduce/01-system-overview.md)     | Kiến trúc chi tiết (Vietnamese) |
 | [introduce/02-huong-dan-su-dung.md](../introduce/02-huong-dan-su-dung.md) | Usage guide (Vietnamese)        |
 | [introduce/04-quick-reference.md](../introduce/04-quick-reference.md)     | Daily cheat sheet               |
 | [threat-model.md](threat-model.md)                                        | Trust boundary + risk model     |

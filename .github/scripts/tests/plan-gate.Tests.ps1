@@ -16,6 +16,16 @@
       T09 — approve-plan.ps1: updates Status from draft to approved.
       T10 — approve-plan.ps1: is idempotent (re-running does not error).
       T11 — approve-plan.ps1: refuses to re-approve an implemented plan.
+      T12 — Blocks when the approved plan is not part of the change.
+      T13 — Blocks when the plan was edited after approval.
+      T14 — Blocks a plan marked approved without a stamp.
+      T15 — approve-plan.ps1: stamps again after an edited plan is re-approved.
+      T16 — Checks every file of the list.
+      T17 — Blocks a plan folder copied under a new name.
+      T18 — Blocks a plan with the same path outside the plans folder.
+      T19 — Blocks a plan that was already approved in the base version.
+      T20 — Sees staged code files with non-ASCII names.
+      T21 — Hook configuration (.json) needs a plan.
 
 .OUTPUTS
     Writes PASS/FAIL lines to stdout. Exits 0 if all pass, 1 if any fail.
@@ -84,14 +94,14 @@ Test plan for unit tests.
 # Using external process ensures exit N is captured in $LASTEXITCODE.
 function Invoke-Gate {
     param(
-        [string]$StagedFile = "",   # single file — sufficient for behavior tests
+        [string[]]$StagedFile = @(),
         [string]$Mode = "Warn",
         [string]$PlansRoot = ""
     )
     $argList = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $gateScript, "-Mode", $Mode)
-    if ($StagedFile) { $argList += @("-StagedFiles", $StagedFile) }
+    if ($StagedFile.Count -gt 0) { $argList += @("-StagedFiles", ($StagedFile -join ",")) }
     if ($PlansRoot)  { $argList += @("-PlansRoot",   $PlansRoot)  }
-    $null = & powershell @argList 2>&1
+    $null = & $ps @argList 2>&1
     return $LASTEXITCODE
 }
 
@@ -101,10 +111,25 @@ function Invoke-Approve {
     $argList = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $approveScript, "-PlanSlug", $PlanSlug)
     Push-Location $RepoRoot
     try {
-        $null = & powershell @argList 2>&1
+        $null = & $ps @argList 2>&1
         return $LASTEXITCODE
     } finally {
         Pop-Location
+    }
+}
+
+# Creates a git repo with one plan stamped by approve-plan.ps1.
+function New-ApprovedRepo {
+    $repo = New-TempDir
+    $null = git -C $repo init --quiet 2>$null
+    $null = git -C $repo config user.email "test@test.com" 2>$null
+    $null = git -C $repo config user.name "Test User" 2>$null
+    $plan = New-TempPlan -Status "draft" -BaseDir (Join-Path $repo ".github/plans")
+    $null = Invoke-Approve -RepoRoot $repo -PlanSlug $plan.Slug
+    return @{
+        Repo = $repo; Dir = $plan.Dir; Slug = $plan.Slug
+        Overview = (Join-Path $plan.PlanDir "00-overview.md")
+        Changed = ".github/plans/$($plan.Slug)/00-overview.md"
     }
 }
 
@@ -139,8 +164,8 @@ Assert-Exit 0 $exit "T03: Non-existent plans dir -> skip"
 
 # T04: Approved plan exists + code staged → allow (exit 0)
 Write-Host "`n-- T04: Approved plan exists"
-$plan = New-TempPlan -Status "approved"
-$exit = Invoke-Gate -StagedFile "src/foo.cs" -Mode "Strict" -PlansRoot $plan.Dir
+$approved = New-ApprovedRepo
+$exit = Invoke-Gate -StagedFile @("src/foo.cs", $approved.Changed) -Mode "Strict" -PlansRoot $approved.Dir
 Assert-Exit 0 $exit "T04: Approved plan -> allow"
 
 # T05: No approved plan, Warn mode → warn but allow (exit 0)
@@ -203,6 +228,69 @@ $null = git -C $fakeRepo2 config user.name "Test User" 2>$null
 $plan2 = New-TempPlan -Status "implemented" -BaseDir (Join-Path $fakeRepo2 ".github/plans")
 $exitCode3 = Invoke-Approve -RepoRoot $fakeRepo2 -PlanSlug $plan2.Slug
 Assert-Exit 1 $exitCode3 "T11: approve-plan refuses already-implemented plan"
+
+# T12: approved plan exists but is not part of the change
+Write-Host "`n-- T12: Approved plan outside the change"
+$exit = Invoke-Gate -StagedFile "src/foo.cs" -Mode "Strict" -PlansRoot $approved.Dir
+Assert-Exit 2 $exit "T12: Plan from another change does not satisfy gate"
+
+# T13: plan edited after approval
+Write-Host "`n-- T13: Plan edited after approval"
+$edited = New-ApprovedRepo
+Add-Content -Path $edited.Overview -Value "`n## Plan Update 1`n`nWider scope." -Encoding UTF8
+$exit = Invoke-Gate -StagedFile @("src/foo.cs", $edited.Changed) -Mode "Strict" -PlansRoot $edited.Dir
+Assert-Exit 2 $exit "T13: Edited plan does not satisfy gate"
+
+# T14: status changed by hand, no stamp
+Write-Host "`n-- T14: Approved status without a stamp"
+$plan = New-TempPlan -Status "approved"
+$exit = Invoke-Gate -StagedFile @("src/foo.cs", ".github/plans/$($plan.Slug)/00-overview.md") -Mode "Strict" -PlansRoot $plan.Dir
+Assert-Exit 2 $exit "T14: Unstamped plan does not satisfy gate"
+
+# T15: re-approval of the edited plan
+Write-Host "`n-- T15: Edited plan approved again"
+$null = Invoke-Approve -RepoRoot $edited.Repo -PlanSlug $edited.Slug
+$exit = Invoke-Gate -StagedFile @("src/foo.cs", $edited.Changed) -Mode "Strict" -PlansRoot $edited.Dir
+Assert-Exit 0 $exit "T15: Re-stamped plan satisfies gate"
+
+# T16: the code file is not the first entry of the list
+Write-Host "`n-- T16: Several changed files"
+$exit = Invoke-Gate -StagedFile @("README.md", "src/foo.cs") -Mode "Strict" -PlansRoot $approved.Dir
+Assert-Exit 2 $exit "T16: Every file of the list is checked"
+
+# T17: an old approved plan copied to a new slug
+Write-Host "`n-- T17: Copied plan"
+$old = New-ApprovedRepo
+$copy = Join-Path $old.Dir "20260202-000000-copy"
+Copy-Item (Split-Path $old.Overview) $copy -Recurse
+$exit = Invoke-Gate -StagedFile @("src/foo.cs", ".github/plans/20260202-000000-copy/00-overview.md") -Mode "Strict" -PlansRoot $old.Dir
+Assert-Exit 2 $exit "T17: Copied plan does not satisfy gate"
+
+# T18: look-alike path
+Write-Host "`n-- T18: Look-alike path"
+$exit = Invoke-Gate -StagedFile @("src/foo.cs", "docs/plans/$($old.Slug)/00-overview.md") -Mode "Strict" -PlansRoot $old.Dir
+Assert-Exit 2 $exit "T18: Path outside the plans folder does not satisfy gate"
+
+# T19 + T20 run the gate inside a repo with a committed plan
+Write-Host "`n-- T19: Approval from an earlier change"
+$null = git -C $old.Repo add . 2>$null
+$null = git -C $old.Repo commit -q -m "base" 2>$null
+Add-Content -Path $old.Overview -Value "" -Encoding UTF8
+$exit = Invoke-Gate -StagedFile @("src/foo.cs", $old.Changed) -Mode "Strict" -PlansRoot $old.Dir
+Assert-Exit 2 $exit "T19: Approval of an earlier change does not satisfy gate"
+
+Write-Host "`n-- T20: Non-ASCII file name"
+$null = git -C $old.Repo checkout -q -- . 2>$null
+$null = New-Item (Join-Path $old.Repo ("src" + [char]0x0110 + ".cs")) -ItemType File -Force
+$null = git -C $old.Repo add ("src" + [char]0x0110 + ".cs") 2>$null
+Push-Location $old.Repo
+$exit = Invoke-Gate -Mode "Strict"
+Pop-Location
+Assert-Exit 2 $exit "T20: Non-ASCII code file needs a plan"
+
+Write-Host "`n-- T21: Hook configuration"
+$exit = Invoke-Gate -StagedFile ".claude/settings.json" -Mode "Strict" -PlansRoot $old.Dir
+Assert-Exit 2 $exit "T21: Hook configuration needs a plan"
 
 # ── cleanup ───────────────────────────────────────────────────────────────────
 

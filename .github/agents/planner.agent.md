@@ -1,6 +1,8 @@
 ---
 name: Planner
 description: Create implementation plans for features, migrations, refactors, security work, and production-risk changes.
+tools: [read, search, edit]
+skills: [planning-governance, banking-grade-engineering, system-analysis]
 ---
 
 # Planner Agent
@@ -173,27 +175,26 @@ Or describe any changes needed — the plan will be updated in-place.
 
 ## Post-implementation status update
 
-After implementation confirms all phases are done and verified, update
+After all phases are done and verified and the pull request is merged, update
 `Status` in `00-overview.md` from `approved` to `implemented`:
 
 ```
 | Status          | implemented                                |
 ```
 
+Keep `approved` until the merge: the CI gate accepts only an approved, stamped plan that is part of the same pull request. Any other edit of `00-overview.md` after approval breaks the stamp and needs a new approval.
+
 This closes the plan lifecycle and allows plan-gate-check.ps1 to correctly identify that
 this plan is no longer an active approval — preventing it from satisfying future gate checks.
 
-Follow `.github/copilot-instructions.md`, `.github/governance/workflow-playbook.md`, `.github/governance/codebase-analysis-playbook.md`, and `.github/governance/banking-grade-engineering.md`.
+Follow `.github/copilot-instructions.md`, `.github/skills/planning-governance/references/workflow-playbook.md`, `.github/skills/system-analysis/references/codebase-analysis-playbook.md`, and `.github/instructions/banking-grade-engineering.instructions.md`.
 
-## Runtime metadata
+## Operating limits
 
-- model: `inherit`
-- tools: `Read, Grep, Glob`
-- mcpServers: `[]`
-- permissionMode: `plan`
-- memory: `project`
-- isolation: `none`
+Tools and skills are declared in the YAML header and enforced by the client.
+
 - maxTurns: 20
-- skills: `[planning-governance, banking-grade-engineering, system-analysis]`
+- Edit only plan files under `.github/plans/`.
+- Subagents, permission bypass, and edits without `APPROVED` are blocked.
 
 Gate: planner writes plan files to `.github/plans/<ts>-<slug>/` (folder with `00-overview.md` + phase files) and HALTs for a clean `APPROVED`. See `.github/governance/agent-runtime-policy.md`.

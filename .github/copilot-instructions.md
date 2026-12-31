@@ -1,14 +1,14 @@
 # GitHub Copilot Repository Instructions
 
-Standalone banking-grade Copilot package. Active files live under `.github/`.
+Banking-grade rules for GitHub Copilot and Claude Code. `.github/` is the source; Claude Code loads this file through `CLAUDE.md`, and its files in `.claude/` are generated.
 
 ## Context Load Order
 
 When context window is under pressure, load in this priority order and stop when budget is exhausted:
 
-1. **Tier 1 (always — ≤10k tokens)**: `blocked-rules.md` → this file
-2. **Tier 2 (task-relevant — ≤20k tokens)**: active agent/skill + `workflow-playbook.md` + `banking-grade-engineering.md`
-3. **Tier 3 (on-demand)**: `references/`, `docs/aspnet/`, `plans/`, `introduce/`
+1. **Tier 1 (always — ≤10k tokens)**: `blocked-rules.md` → this file → `banking-grade-engineering.instructions.md`. Never skip Tier 1 to save tokens.
+2. **Tier 2 (task-relevant — ≤20k tokens)**: active agent/skill + `workflow-playbook.md`
+3. **Tier 3 (on-demand)**: `references/` of the active skill, `plans/`, `introduce/`
 
 Numeric thresholds: see `.copilot-settings.json` at workspace root. If only Tier 1 fits, note "reduced context mode" in the response.
 
@@ -47,7 +47,7 @@ Use these gates to eliminate free-style implementation:
 
 ## Package Map
 
-Active: `.github/copilot-instructions.md`, `.github/instructions`, `.github/prompts`, `.github/agents`, `.github/skills`; knowledge: `.github/governance/**/*.md`; docs: `.github/docs/**/*.md`; settings: `.copilot-settings.json` (token limits, agent runtime defaults — single source of truth for all numeric thresholds).
+Active: `.github/copilot-instructions.md`, `.github/instructions`, `.github/agents`, `.github/skills`, `.github/hooks` (approved, governance and secret rules); generated for Claude Code: `.claude/rules`, `.claude/agents`, `.claude/skills` (never edit; run `.github/scripts/sync-claude.ps1`); knowledge: `.github/governance/**/*.md`; docs: `.github/docs/**/*.md`; settings: `.copilot-settings.json` (token limits, agent runtime defaults — single source of truth for all numeric thresholds).
 
 ## Operating Contract
 
@@ -82,7 +82,8 @@ Active: `.github/copilot-instructions.md`, `.github/instructions`, `.github/prom
 
 ## Tooling Rules
 
-- In Copilot Chat (non-agent mode): MCP calls and shell execution are not available. Provide manual steps and expected output.
-- In Copilot Agent Mode: MCP servers and Bash tools declared in `.github/agents/*.agent.md` are available per `.github/governance/agent-runtime-policy.md`. Follow the permission matrix; do not assume broader access than declared.
+- When MCP or shell execution is not available, provide manual steps and expected output.
+- An agent has only the tools listed in the YAML header of its file. Follow the permission matrix in `.github/governance/agent-runtime-policy.md`; do not assume broader access than declared, and do not write files through the shell to get around it.
+- Hooks block unapproved edits, dangerous commands and secrets. Report a block; never work around it.
 
-Use `.github/governance/banking-grade-engineering.md`, `.github/governance/workflow-playbook.md`, `.github/governance/manual-tooling-guide.md`, `.github/governance/azure-devops-mcp-playbook.md`, and `.github/governance/deep-research-playbook.md`.
+Use `.github/instructions/banking-grade-engineering.instructions.md`, `.github/skills/planning-governance/references/workflow-playbook.md`, `.github/governance/manual-tooling-guide.md`, `.github/governance/azure-devops-mcp-playbook.md`, and `.github/skills/deep-research-governance/references/deep-research-playbook.md`.

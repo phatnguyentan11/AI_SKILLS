@@ -8,7 +8,7 @@ A skill is promoted only when it is:
 
 - truly useful for Copilot-assisted development
 - reviewed and rewritten as Copilot-native Markdown
-- free of shell scripts, browser automation, generated assets, credentials, or tool-specific side effects
+- free of unreviewed shell scripts, browser automation, generated assets, credentials, or tool-specific side effects
 - clear about when to use it
 - compatible with banking governance
 - safe to move as part of the standalone `.github/` package
@@ -38,6 +38,10 @@ A skill is promoted only when it is:
 | BRS Document Reading       | `.github/skills/brs-document-reading/SKILL.md`       | Read `.xlsx`/`.docx` BRS without Python: bundled read-only PowerShell scripts (built-in .NET zip + XML, no network) |
 | BRS Gap Analysis           | `.github/skills/brs-gap-analysis/SKILL.md`           | BRS/CR vs source code traceability: Done / Partial / Missing / Unclear with cell + `file:line` evidence             |
 | Markdown Report Charts     | `.github/skills/markdown-report-charts/SKILL.md`     | Markdown report skeleton + Mermaid charts/diagrams (pie, xychart, sequence, flowchart, gantt)                       |
+| Implement | `.github/skills/implement/SKILL.md` | Scoped implementation after `APPROVED`, with verification, line review and docs |
+| Dev Loop | `.github/skills/devloop/SKILL.md` | Full loop from analysis to docs; started by the user only |
+| Azure DevOps Intake | `.github/skills/azure-devops-intake/SKILL.md` | Turn an approved work item into plan inputs, read-only |
+| Database Schema Context | `.github/skills/db-schema-context/SKILL.md` | Read-only schema metadata, never production rows |
 
 ## Vendored .NET Skills
 
@@ -82,15 +86,29 @@ The following categories are intentionally not promoted as raw skills:
 
 These can be added later only after a bank-approved tool and data-risk review.
 
-## Reference Migration Decision
+## Reference Material
 
-The old package used `skills/<skill>/references/` for detailed docs. This package does not copy those folders one-to-one. Raw references were reviewed and either:
+Long-form material lives in the `references/` folder of the skill that uses it, so both assistants find it next to the rules:
 
-- condensed into focused `SKILL.md` rules
-- moved into `.github/governance/references/` as sanitized RAG-friendly knowledge
-- rejected because they depended on scripts, package installs, hooks, local paths, `.env` files, provider-specific commands, or project-specific identifiers
+| Topic | Location |
+| --- | --- |
+| Delivery workflow | `.github/skills/planning-governance/references/workflow-playbook.md` |
+| Codebase understanding, debugging and review patterns | `.github/skills/system-analysis/references/` |
+| ASP.NET Core service patterns and 10 pattern guides | `.github/skills/aspnet-core-governance/references/` |
+| Database and integration patterns | `.github/skills/database-data-integrity/references/` |
+| Research method | `.github/skills/deep-research-governance/references/` |
+| MCP gateway policy and connector template | `.github/skills/mcp-integration-governance/references/` |
 
-This keeps skills safe to trigger while preserving enough deep context for Copilot to reason about system analysis, ASP.NET Core patterns, data/integration flows, debugging, and review.
+Raw references of the old package were reviewed and either condensed into `SKILL.md` rules, kept as sanitized references, or rejected because they depended on scripts, package installs, hooks, local paths, `.env` files, provider-specific commands, or project-specific identifiers. DevOps, docs-seeker and sequential-thinking scripts were not copied.
+
+## Use Rule
+
+Use these references after the critical gates:
+
+1. Read any provided old/reference project first.
+2. Analyze the current target codebase.
+3. Use these references only where they match the real codebase.
+4. If reference guidance conflicts with actual code, follow actual code unless it creates security, privacy, data integrity, or compliance risk.
 
 ## Retrieval Keywords
 

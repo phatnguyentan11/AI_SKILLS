@@ -18,6 +18,35 @@ Semver changelog for this standalone `.github/` Copilot governance package. Upda
 ### Residual risk
 ```
 
+## [Unreleased] 2026-12-31 - GitHub Copilot and Claude Code from one source
+
+### Added
+
+- Claude Code support: `CLAUDE.md`, `.claude/settings.json`, and `sync-claude.ps1`, which generates `.claude/rules`, `.claude/agents` and `.claude/skills` from `.github/`. CI fails when they differ. See ADR-0003.
+- Skills `implement`, `devloop`, `azure-devops-intake`, `db-schema-context`; root `README.md`; tests for lint, sync and `approved-rule`.
+
+### Changed
+
+- **Breaking:** the 22 prompt files are now skills, because Copilot no longer loads `*.prompt.md`. Commands were renamed, for example `/plan` to `/planning-governance`. Map: `.github/governance/prompt-catalog.md`.
+- **Breaking path change:** playbooks, references, MCP gateway policy, connector template and the ASP.NET guides moved into the `references/` folder of their skill. The agent template moved to `.github/governance/templates/`.
+- The full banking policy is part of `banking-grade-engineering.instructions.md`, which applies to every file.
+- ASP.NET guides apply only when the target project already uses that style; controller-service-repository stays the default.
+- `introduce/01-system-overview.md` and `copilot-architecture.md` merged into `docs/system-overview.md`; `docs/README.md` into `project-docs-base.md`.
+- Global install path for Copilot is `~/.copilot/`, no longer the VS Code profile folder.
+
+### Removed
+
+- `copilot-project-assessment.md` (self-assessment).
+
+### Security / privacy
+
+- Agent tools are declared in YAML and enforced by the client. Before, the limits were only text and every agent had every tool.
+- The plan gate accepts only a plan stamped for the same pull request and unchanged since approval. Hook and settings files (`.json`) now need a plan too. In CI it had received the file list wrongly and only warned; it now blocks pull requests.
+
+### Residual risk
+
+- Agents with a command tool can write files through the shell. Phase files of a plan are not hashed. Loading in VS Code Copilot was not tested.
+
 ## [Unreleased] 2026-12-31 - Rename `.github/copilot/` to `.github/governance/`
 
 ### Changed

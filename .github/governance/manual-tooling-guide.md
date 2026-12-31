@@ -41,6 +41,17 @@ Run manually (CI `governance-check.yml` runs it in Strict mode):
 
 It checks package structure, `SKILL.md` inventory, YAML frontmatter, likely secrets, and conditional .NET restore/build/format/test/dependency audit when a target repository contains `.sln` or `.csproj` files.
 
+## Claude Code Copy
+
+After changing instructions, agents or skills:
+
+```powershell
+powershell -File .github\scripts\sync-claude.ps1
+powershell -File .github\scripts\sync-claude.ps1 -Check
+```
+
+Success means `[sync-claude] OK`.
+
 ## Agent Hooks
 
 If a hook blocks a call, read the reason it prints and fix the cause: send `APPROVED` for a presented plan, use a safer command, or replace the secret with an environment variable. Test the hooks with:

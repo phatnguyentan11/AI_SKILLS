@@ -4,6 +4,8 @@ Tài liệu này dành cho developer dùng Project AI hằng ngày. Đọc xong 
 
 > Workflow mặc định: **Planner agent** → `/implement` (hoặc `/devloop`).
 
+> Dùng được với **GitHub Copilot** và **Claude Code**: cùng tên agent, cùng tên lệnh, cùng bộ luật. Lệnh cũ như `/plan`, `/review` đã đổi tên, xem [prompt-catalog.md](../governance/prompt-catalog.md).
+
 ## TL;DR
 
 ```powershell
@@ -29,14 +31,13 @@ Hoặc theo nhịp **manual** (khi muốn kiểm soát từng bước):
 
 ```mermaid
 flowchart LR
-    A["/scout<br/>tìm context"] --> B["/analyze-code<br/>hiểu flow"]
-    B --> C["/banking-plan<br/>lập plan"]
-    C --> D["duyệt plan"]
-    D --> E["/implement<br/>sửa theo scope"]
-    E --> F["/test<br/>verify"]
-    F --> G["/line-review<br/>review"]
-    G --> H["/docs-base-update<br/>cập nhật docs"]
-    H --> I["/notify-teams hoặc /notify-discord<br/>(tuỳ chọn)"]
+  A["/system-analysis<br/>tìm context, hiểu flow"] --> C["/planning-governance<br/>lập plan"]
+  C --> D["duyệt plan"]
+  D --> E["/implement<br/>sửa theo scope"]
+  E --> F["/testing-verification<br/>verify"]
+  F --> G["/secure-code-review<br/>review"]
+  G --> H["/docs-base-maintenance<br/>cập nhật docs"]
+  H --> I["/teams-notify hoặc /discord-notify<br/>(tuỳ chọn)"]
 ```
 
 ## Bước 1 — Kiểm tra package
@@ -82,7 +83,7 @@ Hai bước:
 - **Bước 1 (Planner)**: Tạo plan file → user review → gõ `APPROVED` (đúng một từ; gửi tin nhắn khác sau đó sẽ khoá sửa file lại)
 - **Bước 2 (`/implement`)**: Implement → review → test → docs → báo cáo
 
-## Bước 3 — Chọn prompt theo tình huống (manual mode)
+## Bước 3 — Chọn lệnh theo tình huống (manual mode)
 
 ```mermaid
 flowchart TD
@@ -94,26 +95,19 @@ flowchart TD
     Need --> F{"Loop tự động?"}
     Need --> G{"Notify / Evidence?"}
 
-    A --> A1["/scout"]
-    A --> A2["/analyze-code"]
-    A --> A3["/explain-code"]
-    A --> A4["/ask"]
-    B --> B1["/plan"]
-    B --> B2["/banking-plan"]
-    B --> B3["/architecture-research"]
-    B --> B4["/deep-research"]
-    C --> C1["/implement"]
-    C --> C2["/fix"]
-    C --> C3["/devloop"]
-    D --> D1["/review"]
-    D --> D2["/line-review"]
-    D --> D3["/logic-check"]
-    E --> E1["/docs-update"]
-    E --> E2["/docs-base-update"]
-    F --> F1["Planner + /implement (default)"]
-    F --> F2["/devloop"]
-    G --> G1["/notify-teams"]
-    G --> G2["/notify-discord"]
+  A --> A1["/system-analysis<br/>tìm file, giải thích code, hỏi đáp"]
+  B --> B1["/planning-governance"]
+  B --> B2["/deep-research-governance"]
+  C --> C1["/implement"]
+  C --> C2["/root-cause-debugging"]
+  C --> C3["/devloop"]
+  D --> D1["/secure-code-review"]
+  D --> D2["/business-logic-analysis"]
+  E --> E1["/docs-base-maintenance"]
+  F --> F1["Planner + /implement (default)"]
+  F --> F2["/devloop"]
+  G --> G1["/teams-notify"]
+  G --> G2["/discord-notify"]
 ```
 
 ## Bước 4 — Chọn agent theo vai
@@ -148,47 +142,47 @@ risk_class=medium
 ### Phân tích flow
 
 ```text
-/analyze-code Hãy đọc flow hiện tại, liệt kê entry point, service, repository, data contract, integration, side effect, test và blast radius.
+/system-analysis Hãy đọc flow hiện tại, liệt kê entry point, service, repository, data contract, integration, side effect, test và blast radius.
 ```
 
 ### Lập plan banking-grade
 
 ```text
-/banking-plan Tôi cần thay đổi rule xử lý nghiệp vụ. Hãy lập plan gồm scope, affected files, security/privacy risk, data impact, rollback, verification và docs impact. Không implement trước khi tôi duyệt.
+/planning-governance Tôi cần thay đổi rule xử lý nghiệp vụ. Hãy lập plan gồm scope, affected files, security/privacy risk, data impact, rollback, verification và docs impact. Không implement trước khi tôi duyệt.
 ```
 
 ### Review sau thay đổi
 
 ```text
-/line-review Review từng dòng thay đổi. Ưu tiên correctness, security, privacy, logging, data integrity, exception handling, missing tests và docs impact.
+/secure-code-review Review từng dòng thay đổi. Ưu tiên correctness, security, privacy, logging, data integrity, exception handling, missing tests và docs impact.
 ```
 
 ### Cập nhật docs
 
 ```text
-/docs-base-update Cập nhật project-docs-base, project-changelog và feature-delivery-log. Ghi rõ verification, rollback và residual risk.
+/docs-base-maintenance Cập nhật project-docs-base, project-changelog và feature-delivery-log. Ghi rõ verification, rollback và residual risk.
 ```
 
 ### Gửi notify thủ công
 
 ```text
-/notify-teams pr_url=https://github.com/o/r/pull/123 title="feat(foo): server-side validation" risk_class=medium summary="Thêm validation amount/currency/idempotency cho endpoint Foo."
+/teams-notify pr_url=https://github.com/o/r/pull/123 title="feat(foo): server-side validation" risk_class=medium summary="Thêm validation amount/currency/idempotency cho endpoint Foo."
 ```
 
 ## Luồng một task chuẩn (manual mode)
 
 ```mermaid
 flowchart TB
-    T["Task mới"] --> S["/scout hoặc /analyze-code"]
-    S --> P["/banking-plan"]
+    T["Task mới"] --> S["/system-analysis"]
+    S --> P["/planning-governance"]
     P --> A{"Developer duyệt?"}
     A -- "Chưa" --> P
-    A -- "Rồi" --> I["/implement hoặc /fix"]
-    I --> V["/test"]
-    V --> R["/line-review"]
-    R --> D["/docs-base-update"]
+    A -- "Rồi" --> I["/implement hoặc /root-cause-debugging"]
+    I --> V["/testing-verification"]
+    V --> R["/secure-code-review"]
+    R --> D["/docs-base-maintenance"]
     D --> N{"Có webhook?"}
-    N -- "Có" --> N1["/notify-teams · /notify-discord"]
+    N -- "Có" --> N1["/teams-notify · /discord-notify"]
     N -- "Không" --> Done
     N1 --> Done["Summary: changes + evidence + residual risk"]
 ```
@@ -222,7 +216,10 @@ Ngoài ra:
 | PowerShell policy chặn script       | Dùng `powershell -NoProfile -ExecutionPolicy Bypass -File <path>`                         |
 | Governance báo policy/secret hit    | Đọc dòng được báo; sanitize hoặc đăng ký exception EX-\* có owner/reason/scope            |
 | Governance báo thiếu file           | Kiểm tra required files trong `pre-push-governance-check.ps1`                             |
-| `lint-skills.ps1` fail              | Skill thiếu frontmatter / body quá 5k token → xem `skills-index.md` để biết schema        |
+| `lint-skills.ps1` fail | Skill thiếu frontmatter, sai tên thư mục, body quá 5k token, hoặc agent thiếu `tools` → đọc dòng báo lỗi |
+| `sync-claude.ps1 -Check` fail | `.claude/` lệch bản gốc. Chạy `powershell -File .github\scripts\sync-claude.ps1` rồi commit cả hai |
+| CI báo `BR-GATE-001` | Plan chưa được đóng dấu, không nằm trong PR, hoặc đã sửa sau khi duyệt. Chạy `approve-plan.ps1` rồi commit |
+| Lệnh hoặc agent hiện hai lần trong Copilot | Copilot có thể đọc cả `.claude/`. Hai bản giống nhau, chọn bản nào cũng được |
 | .NET check không chạy               | Repo không có `.sln`/`.csproj` — bỏ qua là đúng                                           |
 | Notify không gửi                    | Env `TEAMS_WEBHOOK_URL` / `DISCORD_WEBHOOK_URL` chưa set — silent-skip, không phải lỗi    |
 | MCP server không có | Package để trống cấu hình MCP. Tự bật trong client, hoặc đăng ký ở `mcp-server-registry.md` rồi thêm vào `.mcp.json` |
@@ -236,7 +233,7 @@ Ngoài ra:
 Cập nhật `.github/docs/` (đặc biệt `project-changelog.md` và `feature-delivery-log.md`) khi thay đổi:
 
 - Setup, script, workflow.
-- Prompt, agent, skill, instruction.
+- Agent, skill, instruction (chạy `sync-claude.ps1` sau khi sửa).
 - Blocked rule, MCP registry, hoặc governance policy.
 - Workflow / luồng delivery / verification / rollback.
 - Nội dung onboarding trong `.github/introduce/`.

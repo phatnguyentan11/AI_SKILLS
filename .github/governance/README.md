@@ -1,10 +1,9 @@
 # Copilot Package Knowledge Base
 
-This directory belongs inside the standalone `.github/` Copilot package. It contains explanatory knowledge for Copilot and maintainers. Active runtime files live in sibling folders:
+This directory contains explanatory knowledge for GitHub Copilot, Claude Code and maintainers. Active runtime files live in sibling folders:
 
 - `.github/copilot-instructions.md`
 - `.github/instructions/*.instructions.md`
-- `.github/prompts/*.prompt.md`
 - `.github/agents/*.agent.md`
 - `.github/skills/*/SKILL.md`
 - `.github/scripts/pre-push-governance-check.ps1`
@@ -14,24 +13,25 @@ This directory belongs inside the standalone `.github/` Copilot package. It cont
 ## Start Here
 
 - [Install guide](../../INSTALL.md): ask an AI agent to install, upgrade or remove the package.
-- [Copilot Architecture](copilot-architecture.md): package layout and placement rules.
+- [Blocked Rules](blocked-rules.md): highest-priority policy.
+- [System Overview](../docs/system-overview.md): architecture, package layout, placement rules and usage.
 - [Introduce Docs](../introduce/README.md): professional onboarding, usage guide, presentation script, and quick reference.
-- [Banking Grade Engineering](banking-grade-engineering.md): regulated financial-services delivery policy.
-- [Workflow Playbook](workflow-playbook.md): planning, implementation, verification, review, docs, and release flow.
-- [Codebase Analysis Playbook](codebase-analysis-playbook.md): system analysis, code explanation, business logic, and blast-radius workflow.
+- [Banking Grade Engineering](../instructions/banking-grade-engineering.instructions.md): regulated financial-services delivery policy.
+- [Workflow Playbook](../skills/planning-governance/references/workflow-playbook.md): planning, implementation, verification, review, docs, and release flow.
+- [Codebase Analysis Playbook](../skills/system-analysis/references/codebase-analysis-playbook.md): system analysis, code explanation, business logic, and blast-radius workflow.
 - [Azure DevOps MCP Playbook](azure-devops-mcp-playbook.md): approved `dev.azure.com` work item, repo, wiki, and pipeline context.
-- [Deep Research Playbook](deep-research-playbook.md): evidence-backed architecture and library research.
-- [Reference Knowledge](references/README.md): sanitized deeper references migrated from the old package.
+- [Deep Research Playbook](../skills/deep-research-governance/references/deep-research-playbook.md): evidence-backed architecture and library research.
 - [Curated Skills Index](skills-index.md): promoted safe Copilot skills and excluded categories.
 - [Manual Tooling Guide](manual-tooling-guide.md): terminal, MCP, browser, database, GitHub CLI, and fallback rules.
-- [Prompt Catalog](prompt-catalog.md): reusable prompt files.
+- [Command Catalog](prompt-catalog.md): former prompt commands and the skills that replaced them.
 - [Agent Catalog](agent-catalog.md): custom agent profiles.
+- [Agent Template](templates/agent-template.md): start here for a new agent.
+- [MCP Server Registry](mcp-server-registry.md): approved servers (none by default).
 - [Official Docs Snapshot](official-docs-snapshot.md): official documentation references and assumptions.
-- [Copilot Project Assessment](copilot-project-assessment.md): current assessment and hardening roadmap.
 
 ## Package Rule
 
-This `.github/` folder must be movable into another repository without requiring any external folders. Do not add references to local source folders outside `.github/`.
+The package must be movable into another repository without requiring any external folders. Do not add references to local source folders outside the repository.
 
 ## Retrieval Keywords
 

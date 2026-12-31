@@ -11,7 +11,7 @@ last_reviewed: 2026-05-21
 
 Use when the repository is a .NET or ASP.NET Core service.
 
-For deeper reference material, use `.github/governance/references/aspnet-core-service-patterns.md` after reading the actual codebase.
+For deeper reference material, use `.github/skills/aspnet-core-governance/references/aspnet-core-service-patterns.md` after reading the actual codebase.
 
 ## Rules
 
