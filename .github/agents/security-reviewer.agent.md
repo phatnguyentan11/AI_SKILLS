@@ -34,9 +34,5 @@ Follow `.github/copilot-instructions.md` and `.github/copilot/banking-grade-engi
 - isolation: `none`
 - maxTurns: 20
 - skills: `[secure-code-review, banking-grade-engineering]`
-- hooks:
-  - PreToolUse: `[".github/hooks/validate-command.ps1", ".github/hooks/secret-scan-hook.ps1"]`
-  - PostToolUse: `[]`
-  - SubagentStop: `[]`
 
-Blocking-finding policy: any HIGH or CRITICAL finding must HALT the auto-loop until human resolution. See `.github/copilot/agent-runtime-policy.md`.
+Blocking-finding policy: any HIGH or CRITICAL finding must HALT the flow until human resolution. See `.github/copilot/agent-runtime-policy.md`.

@@ -40,9 +40,5 @@ Follow `.github/copilot/deep-research-playbook.md`, `.github/copilot/banking-gra
 - isolation: `none`
 - maxTurns: 20
 - skills: `[deep-research-governance, banking-grade-engineering]`
-- hooks:
-  - PreToolUse: `[]`
-  - PostToolUse: `[]`
-  - SubagentStop: `[]`
 
 WebFetch allowlist: vendor official docs, RFC/IETF, CVE/NVD, OWASP, Microsoft Learn, GitHub Docs, Anthropic Docs. No customer URLs. See `.github/copilot/agent-runtime-policy.md`.

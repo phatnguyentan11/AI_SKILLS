@@ -7,13 +7,13 @@ This directory belongs inside the standalone `.github/` Copilot package. It cont
 - `.github/prompts/*.prompt.md`
 - `.github/agents/*.agent.md`
 - `.github/skills/*/SKILL.md`
-- `.github/hooks/pre-push`
 - `.github/scripts/pre-push-governance-check.ps1`
 - `.github/docs/*.md`
 - `.github/introduce/*.md`
 
 ## Start Here
 
+- [Install guide](../../INSTALL.md): ask an AI agent to install, upgrade or remove the package.
 - [Copilot Architecture](copilot-architecture.md): package layout and placement rules.
 - [Introduce Docs](../introduce/README.md): professional onboarding, usage guide, presentation script, and quick reference.
 - [Banking Grade Engineering](banking-grade-engineering.md): regulated financial-services delivery policy.

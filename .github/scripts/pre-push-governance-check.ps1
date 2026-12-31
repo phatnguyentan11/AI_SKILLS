@@ -49,7 +49,7 @@ function Invoke-External {
   }
 }
 
-# Strict mode: check shell env var OR git config key (set by setup.ps1 / install-hooks.ps1)
+# Strict mode: check shell env var OR git config key (ai-governance.strict)
 if ($env:AI_GOVERNANCE_STRICT -match "^(1|true|yes)$") {
   $Mode = "Strict"
 } else {
@@ -125,7 +125,7 @@ if ($hasCopilotPackage) {
 
 Invoke-Step "Scan for likely secrets" {
   $patterns = @(
-    "-----BEGIN (RSA|DSA|EC|OPENSSH|PRIVATE) KEY-----",
+    "-----BEGIN ([A-Z]+ )*PRIVATE KEY-----",
     "gh[pousr]_[A-Za-z0-9_]{30,}",
     "AKIA[0-9A-Z]{16}",
     "(?i)(password|passwd|pwd|secret|token|api[_-]?key|client[_-]?secret)\s*[:=]\s*[""'][^""'\s]{12,}[""']"

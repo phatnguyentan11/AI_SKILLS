@@ -22,19 +22,14 @@ Prompt files live in `.github/prompts/*.prompt.md` and can be invoked manually i
 | `.github/prompts/docs-update.prompt.md`             | Update project documentation                                                                                                                                                      |
 | `.github/prompts/docs-base-update.prompt.md`        | Update `.github/docs/` after a feature, fix, migration, or operational change                                                                                                     |
 | `.github/prompts/scout.prompt.md`                   | Locate relevant files and symbols                                                                                                                                                 |
-| `.github/prompts/git.prompt.md`                     | Prepare commits, pushes, and PR commands                                                                                                                                          |
 | `.github/prompts/mcp.prompt.md`                     | Select MCP tools or manual fallbacks                                                                                                                                              |
 | `.github/prompts/azure-devops-intake.prompt.md`     | Read approved Azure DevOps work item context and produce codebase-fit plan inputs                                                                                                 |
 | `.github/prompts/db-schema-context.prompt.md`       | Use read-only database schema metadata for planning, review, or debugging                                                                                                         |
 | `.github/prompts/deep-research.prompt.md`           | Produce evidence-backed research reports with approved sources                                                                                                                    |
 | `.github/prompts/architecture-research.prompt.md`   | Compare architecture options and produce ADR-ready recommendations                                                                                                                |
 | `.github/prompts/devloop.prompt.md`                 | Run analyze -> plan -> approval -> implement -> test -> review -> docs loop                                                                                                       |
-| `.github/prompts/mcp-bootstrap.prompt.md`           | Bootstrap the approved MCP toolbelt on a fresh workstation                                                                                                                        |
 | `.github/prompts/notify-teams.prompt.md`            | Post a sanitized Adaptive Card to MS Teams via Power Automate Workflow webhook                                                                                                    |
 | `.github/prompts/notify-discord.prompt.md`          | Post a sanitized embed to Discord via incoming webhook (parallel sibling of notify-teams)                                                                                         |
-| `.github/prompts/pr-evidence.prompt.md`             | Attach sanitized Playwright screenshots/traces to a PR comment                                                                                                                    |
-| `.github/prompts/autofix-review-comments.prompt.md` | Apply `[apply]` PR review comments via debugger; capped at 3 iterations, no auto-merge                                                                                            |
-| `.github/prompts/loop-health.prompt.md`             | Diagnose stalled or failing auto-loop runs                                                                                                                                        |
 
 ## Prompt Design Rules
 

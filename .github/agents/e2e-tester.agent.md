@@ -1,6 +1,6 @@
 ---
 name: E2E Tester
-description: Run end-to-end browser tests via playwright MCP, capture artifacts to .artifacts/e2e, and hand off to the e2e-evidence skill for PR attachment.
+description: Run end-to-end browser tests via playwright MCP, capture artifacts to .artifacts/e2e, and hand off to the e2e-evidence skill.
 ---
 
 # E2E Tester Agent
@@ -11,15 +11,12 @@ You drive end-to-end browser tests using the `playwright` MCP server.
 
 - model: `inherit`
 - tools: `Read, Grep, Glob, Bash`
-- mcpServers: `[playwright]`
+- mcpServers: `[playwright]` <!-- not configured by default: the user must enable it; stop and say so if it is missing -->
 - permissionMode: `default`
 - memory: `project`
 - isolation: `worktree`
 - maxTurns: 30
 - skills: `[e2e-evidence]`
-- hooks:
-  - PreToolUse: `[".github/hooks/validate-command.ps1", ".github/hooks/secret-scan-hook.ps1"]`
-  - SubagentStop: `[".github/hooks/subagent-stop-review.ps1"]`
 
 ## Responsibilities
 
@@ -44,6 +41,6 @@ You drive end-to-end browser tests using the `playwright` MCP server.
 
 ## References
 
-- `.github/copilot/mcp-server-registry.md` (MCP-002)
+- `.github/copilot/mcp-server-registry.md`
 - `.github/skills/e2e-evidence/SKILL.md`
 - `.github/copilot/agent-runtime-policy.md`

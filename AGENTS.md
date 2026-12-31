@@ -6,8 +6,9 @@ Open standard ([agents.md](https://agents.md/)) read by GitHub Copilot, Claude C
 
 - Repository purpose: standalone Copilot/AI-agent governance package for banking-grade engineering.
 - Source-of-truth instruction file: `.github/copilot-instructions.md`.
+- Install or upgrade: `INSTALL.md` (the user asks an AI agent to do it).
 - Blocked rules (highest priority): `.github/copilot/blocked-rules.md`.
-- Plans (must approve before implement): `.github/plans/README.md`.
+- Plans (must approve before implement): `.github/plans/` (format: `.github/agents/planner.agent.md`).
 - Numeric settings (token limits, max turns, effort caps): `.copilot-settings.json` (root, same level as `.mcp.json`).
 
 ## Default behavior
@@ -20,15 +21,14 @@ Open standard ([agents.md](https://agents.md/)) read by GitHub Copilot, Claude C
 
 ## MCP defaults
 
-- Allowed servers are registered in `.github/copilot/mcp-server-registry.md`. Do not configure servers outside the registry.
-- Filesystem MCP: mount only `./docs`, `./specs`, `./samples`. Never the repo root or `.git/`.
-- Playwright MCP: always `--isolated`; always pass `--allowed-origins`; artifacts to `.artifacts/e2e/`.
+- `.mcp.json` and `.vscode/mcp.json` are empty on purpose: the agent uses its built-in tools and the servers the user enabled in their own client.
+- To add a project server, register it first in `.github/copilot/mcp-server-registry.md`.
 
 ## Agent defaults
 
 - Subagent runtime policy: `.github/copilot/agent-runtime-policy.md`.
 - Persona catalog: `.github/copilot/agent-catalog.md`.
-- Required hooks for any `Edit`/`Write`/`Bash` agent: see `.github/hooks/` and `.github/copilot/agent-runtime-policy.md`.
+- Hooks in `.github/hooks/` run on every tool call: `approved-rule` (edits only after `APPROVED`), `governance-rule` (dangerous commands), `secret-rule` (secrets, card numbers). Never work around a block; report it.
 
 ## Skill defaults
 
@@ -39,14 +39,14 @@ Open standard ([agents.md](https://agents.md/)) read by GitHub Copilot, Claude C
 ## Prompt defaults
 
 - Prompt catalog: `.github/copilot/prompt-catalog.md`.
-- For end-to-end requirement→PR loop, use **Planner agent** (create plan) then **Implementer PR agent** (implement + open PR).
+- For end-to-end delivery, use **Planner agent** (create plan) then `/implement` or `/devloop`.
 
 ## Verification commands (Windows / PowerShell)
 
 ```powershell
 powershell -File .github/scripts/pre-push-governance-check.ps1
 powershell -File .github/scripts/lint-skills.ps1
-powershell -File .github/skills/mcp-integration-governance/scripts/verify-mcp.ps1
+powershell -File .github/scripts/tests/governance-selftest.ps1
 ```
 
 ## Forbidden

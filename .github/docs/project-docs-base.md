@@ -17,7 +17,6 @@ This package contains banking-grade GitHub Copilot customization assets:
 - `.github/prompts/*.prompt.md`
 - `.github/agents/*.agent.md`
 - `.github/skills/*/SKILL.md`
-- `.github/hooks/pre-push`
 - `.github/scripts/pre-push-governance-check.ps1`
 - `.github/copilot/**/*.md`
 - `.github/docs/*.md`
@@ -128,13 +127,7 @@ Get-ChildItem .github -Recurse -File | Select-String -Pattern $secretPattern
 
 The secret-pattern command should return no matches.
 
-Enable the local warning hook with:
-
-```powershell
-git config core.hooksPath .github/hooks
-```
-
-The hook warns developers before `git push` but does not block by default. To enforce locally, run `.github\scripts\pre-push-governance-check.ps1 -Mode Strict` or set `AI_GOVERNANCE_STRICT=1` before pushing. Target repositories can still add server-side CI later if hard enforcement is required.
+Agent hooks (`.github/hooks/`): `approved-rule`, `governance-rule`, `secret-rule`. Test them with `.github\scripts\tests\governance-selftest.ps1`. There are no local git hooks. CI `governance-check.yml` runs `pre-push-governance-check.ps1 -Mode Strict` on pull requests; run it manually with `-Mode Strict` for local enforcement.
 
 ## Operational Notes
 
@@ -149,18 +142,12 @@ The hook warns developers before `git push` but does not block by default. To en
 
 | Metric | Target | Notes |
 |---|---|---|
-| Hook response time (PreToolUse) | < 2 s | `validate-command.ps1` and `secret-scan-hook.ps1` per invocation. No external calls. |
-| Hook response time (PostToolUse) | < 5 s | Includes optional lint tool invocation; lint is skipped if tool not found. |
-| SessionStart check | < 10 s | Node/npx check + MCP verify. Non-blocking unless `MCP_SESSION_STRICT=1`. |
-| Governance self-test pass rate | 100% | `governance-selftest.ps1` — all assertions must pass on every hook change. |
 | lint-skills.ps1 clean | 100% | Zero errors after any SKILL.md / agent / prompt edit. |
-| pre-push-governance-check.ps1 (Warn mode) | < 30 s | Local pre-push scan on standard repo size. |
+| pre-push-governance-check.ps1 (Warn mode) | < 30 s | Governance scan on standard repo size. |
+| Agent hook response time | < 2 s per tool call | Three PowerShell hooks, no network calls. |
 | Secret false-positive rate | < 1% | Luhn validation reduces card-number FP. Tracked via IR-1 incidents. |
-| Hook tampering detection | < 1 commit lag | `subagent-stop-review.ps1` checks manifest on every SubagentStop event. |
 
 ### SLO breach handling
 
-1. Hook latency > target: check if lint tool (dotnet/eslint/PSScriptAnalyzer) is slow; consider skipping optional tools in hot path.
-2. False positive spike: file an IR-1; add allowlist entry or refine pattern — never disable hook.
-3. Self-test failure: block all agent sessions until fixed; treat as P0.
+1. False positive spike: file an IR-1; add allowlist entry or refine pattern.
 

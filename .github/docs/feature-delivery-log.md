@@ -36,4 +36,87 @@ Use this log after every feature, fix, migration, architecture change, security 
 - <links>
 ```
 
-No entries yet.
+## 2026-12-31 - Three agent hooks, AI-assisted install, empty MCP config (Unreleased)
+
+### Plan delta
+
+Inline plan with three updates, approved in chat. Local changes of 2026-11-02 and 2026-11-03 brought back into this repository without project plans or project logs.
+
+### Added / Changed / Removed
+
+- See [project-changelog.md](project-changelog.md), entry 2026-12-31.
+
+### Verification
+
+- `governance-selftest.ps1` 65/65; hook Pester files 25/25 and 31/31 (run through a small local runner, Pester 5 not available); `plan-gate.Tests.ps1` 11/11; `lint-skills.ps1` OK; `pre-push-governance-check.ps1 -Mode Strict` passed.
+
+### Rollback
+
+- Revert the commit, or delete branch `sync/local-governance` before merge.
+
+### Docs updated
+
+- `AGENTS.md`, `INSTALL.md`, `.github/copilot/`, `.github/docs/`, `.github/introduce/`
+
+## 2026-11-03 - .NET + BRS skill pack (Unreleased)
+
+### Plan delta
+
+`.github/plans/20261103-000000-dotnet-brs-skills/00-overview.md` — Copilot had no Excel skill and improvised Python/openpyxl. Added a Python-free BRS reading skill, BRS gap analysis, Markdown/Mermaid reporting, and 10 vendored .NET/SQL/architecture skills from `dotnet/skills` and `github/awesome-copilot`.
+
+### Added
+
+- `skills/brs-document-reading/` (+ `scripts/read-xlsx.ps1`, `scripts/read-docx.ps1`)
+- `skills/brs-gap-analysis/`, `skills/markdown-report-charts/`
+- `skills/csharp-refactoring/` (+ `references/operation-catalog.md`), `skills/create-specification/`, `skills/dotnet-best-practices/`, `skills/csharp-async/`, `skills/dotnet-design-pattern-review/`, `skills/sql-code-review/`, `skills/postgresql-code-review/`, `skills/sql-optimization/`, `skills/postgresql-optimization/`, `skills/architecture-blueprint-generator/`
+- `skills/THIRD_PARTY_NOTICES.md`
+
+### Changed
+
+- `copilot/skills-index.md`
+
+### Removed
+
+- None.
+
+### Security / privacy
+
+- Read-only local scripts, DTD prohibited, 100 MB part cap, no network. PII rule repeated in every new/vendored skill.
+
+### Verification
+
+- See the plan folder for the command list; results recorded in the delivery report of this change.
+
+### Docs updated
+
+- `copilot/skills-index.md`, `docs/project-changelog.md`, this file.
+
+## 2026-11-02 - Remove all hooks and post-commit flows (Unreleased)
+
+### Plan delta
+
+Chat-approved plan (Plan Update 1): remove every git and agent hook and every flow after commit (push, PR, cloud agent, PR comments). No new blocking rule; flows simply contain no commit/push/PR steps. CI `governance-check.yml` kept.
+
+### Removed
+
+- See `project-changelog.md` 2026-11-02 entry (hooks, 3 agents, 6 prompts, cloud runbook/config, 2 workflows, EX-004).
+- Machine-level: `~/.ai-governance/`, and VS Code User copies of the removed agents/prompts.
+
+### Changed
+
+- Agents, policy, catalogs, blocked-rules, install scripts, notify/e2e skills, docs, onboarding.
+
+### Security / privacy
+
+- Agent-side secret/destructive-command hooks gone; CI secret scan remains.
+
+### Verification
+
+- `lint-skills.ps1` → OK (55 files).
+- `pre-push-governance-check.ps1 -Mode Warn` → passed (run in a temporary git-initialised copy; this folder is not a git repo and the script requires one).
+- Grep for removed components outside `plans/` and ADRs → only prohibitions (`--force`/`--no-verify`) and legacy `core.hooksPath` cleanup remain.
+- Not run: `plan-gate.Tests.ps1` (machine has Pester 3.4 only, no `pwsh`).
+
+### Docs updated
+
+- `docs/system-overview.md`, `docs/threat-model.md`, `docs/project-docs-base.md`, `introduce/*`, `copilot/*` catalogs and policies.

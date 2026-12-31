@@ -9,7 +9,7 @@
     tamper-evident approval stamp: reviewer name, timestamp, and SHA-256 hash of the plan
     content as reviewed.
 
-    This artifact is what .github/hooks/pre-commit and CI verify.
+    This artifact is what CI (governance-check.yml) verifies.
     Without it, code commits are blocked by plan-gate-check.ps1 (BR-GATE-001).
 
 .PARAMETER PlanSlug

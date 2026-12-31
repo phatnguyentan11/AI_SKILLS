@@ -2,7 +2,7 @@
 
 > **Numeric source of truth**: `.copilot-settings.json` at workspace root. Values in tables below are defaults; the settings file is the canonical reference.
 
-Applies to every subagent declared in `.github/agents/*.agent.md` and every Copilot/Claude/Cursor/Cloud Agent task that consumes them.
+Applies to every subagent declared in `.github/agents/*.agent.md` and every Copilot/Claude/Cursor task that consumes them.
 
 ## Defaults
 
@@ -10,31 +10,39 @@ Applies to every subagent declared in `.github/agents/*.agent.md` and every Copi
 | -------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | `model`              | `inherit` (use parent session model)                | Yes, with security approval for `opus`/`gpt-5-pro`                                       |
 | `tools`              | `Read, Grep, Glob` (read-only)                      | Yes, must enumerate explicitly                                                           |
-| `permissionMode`     | `default`                                           | `plan` (read-only) and `acceptEdits` (with hooks) allowed; `bypassPermissions` BLOCKED   |
+| `permissionMode`     | `default`                                           | `plan` (read-only) and `acceptEdits` allowed; `bypassPermissions` BLOCKED                |
 | `mcpServers`         | none                                                | Must reference IDs in `mcp-server-registry.md`; inline URL/command BLOCKED               |
-| `hooks.PreToolUse`   | required if `Bash`/`Edit`/`Write` in tools          | Cannot be removed                                                                        |
-| `hooks.PostToolUse`  | required if `Edit`/`Write` in tools (lint + format) | Cannot be removed                                                                        |
-| `hooks.SubagentStop` | required for any agent that commits/pushes          | Cannot be removed                                                                        |
 | `memory`             | `project`                                           | `user` requires security review (cross-workspace bleed)                                  |
 | `isolation`          | none (main worktree)                                | `worktree` REQUIRED for agents that touch PII paths, run migrations, or modify >10 files |
 | `maxTurns`           | 20                                                  | Configurable per agent; orchestrator overall max 60                                      |
 | `effort`             | `medium`                                            | `xhigh`/`max` require cost approval                                                      |
 
+## Hooks
+
+Configured in `.github/hooks/governance-hooks.json` (Copilot) and `.claude/settings.json` of the target project (Claude Code, see `INSTALL.md`). They apply to every agent; an agent file cannot opt out.
+
+| Hook | Event | Blocks |
+| --- | --- | --- |
+| `approved-rule.ps1` | UserPromptSubmit, PreToolUse | File edits unless the latest user message is exactly `APPROVED`. Plan folders, Claude memory and temp files are always writable |
+| `governance-rule.ps1` | PreToolUse | Destructive commands, force push, push to protected branches, `--no-verify`, permission bypass |
+| `secret-rule.ps1` | PreToolUse | Private keys, tokens, inline credentials, Luhn-valid card numbers |
+
+Limits: `approved-rule` checks edit tools, not files written through shell commands. Copilot lets the call proceed if a hook times out (30 s).
+
 ## Permission matrix
 
 | Agent role         | Read | Edit/Write          | Bash                                                                                                                                    | MCP        | Network                        |
 | ------------------ | ---- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------ |
-| researcher         | ✓    | —                   | —                                                                                                                                       | filesystem | —                              |
-| system-analyst     | ✓    | —                   | ✓ (read-only commands)                                                                                                                  | filesystem | —                              |
-| planner            | ✓    | —                   | —                                                                                                                                       | filesystem | —                              |
+| researcher         | ✓    | —                   | —                                                                                                                                       | —          | —                              |
+| system-analyst     | ✓    | —                   | ✓ (read-only commands)                                                                                                                  | —          | —                              |
+| planner            | ✓    | —                   | —                                                                                                                                       | —          | —                              |
 | research-architect | ✓    | —                   | —                                                                                                                                       | —          | WebFetch (allowlisted domains) |
-| code-reviewer      | ✓    | —                   | ✓ (`git status/diff/log/add/commit/push`, `gh pr view/create/status`, `pwsh -File .github/scripts/*`, `dotnet build/test/format`, lint) | —          | —                              |
-| implementer-pr     | ✓    | ✓                   | ✓ (`git worktree add/remove`, `git add/commit/push`, `gh pr create`, `pwsh -File .github/scripts/*`, `dotnet build/test/format`, lint)  | filesystem | —                              |
+| code-reviewer      | ✓    | —                   | ✓ (`git status/diff/log`, `pwsh -File .github/scripts/*`, `dotnet build/test/format`, lint)                                             | —          | —                              |
 | security-reviewer  | ✓    | —                   | ✓ (read-only)                                                                                                                           | —          | —                              |
-| debugger           | ✓    | ✓                   | ✓                                                                                                                                       | filesystem | —                              |
-| tester             | ✓    | ✓ (test files only) | ✓                                                                                                                                       | playwright | localhost only                 |
-| e2e-tester         | ✓    | —                   | ✓                                                                                                                                       | playwright | allowlisted test domains       |
-| docs-manager       | ✓    | ✓ (docs only)       | —                                                                                                                                       | filesystem | — |
+| debugger           | ✓    | ✓                   | ✓                                                                                                                                       | —          | —                              |
+| tester             | ✓    | ✓ (test files only) | ✓                                                                                                                                       | playwright (if enabled) | localhost only                 |
+| e2e-tester         | ✓    | —                   | ✓                                                                                                                                       | playwright (if enabled) | allowlisted test domains       |
+| docs-manager       | ✓    | ✓ (docs only)       | —                                                                                                                                       | —          | — |
 
 ## Hard prohibitions
 
@@ -45,18 +53,16 @@ Applies to every subagent declared in `.github/agents/*.agent.md` and every Copi
 - Reading `.git/`, `.copilot/auth/`, OS keyring directly.
 - `git push --force`, `git push --no-verify`, `--no-verify` of any kind.
 - Branch creation matching `main`, `master`, `release/*`, `prod*`.
-- **BR-IMPL-001** — `implementer-pr` (and any implementation path) starting edits when the user's last confirmation response contains updates or change requests — BLOCKED. Update plan and re-confirm first.
-- **BR-IMPL-002** — `implementer-pr` running without a verified existing plan folder under `.github/plans/` — BLOCKED.
+- **BR-IMPL-001** — Any implementation path starting edits when the user's last confirmation response contains updates or change requests — BLOCKED. Update plan and re-confirm first.
+- **BR-IMPL-002** — Plan-driven implementation running without a verified existing plan folder under `.github/plans/` — BLOCKED.
 
 ## Audit
 
 Every subagent invocation writes one JSONL record to `.artifacts/agent-audit.jsonl`:
 
 ```
-{ "ts": "...", "agent": "...", "model": "...", "mcp": [...], "tools_used": [...], "turns": N, "hooks_fired": [...], "exit": "..." }
+{ "ts": "...", "agent": "...", "model": "...", "mcp": [...], "tools_used": [...], "turns": N, "exit": "..." }
 ```
-
-Cloud Agent runs additionally forward to GitHub Org audit log → SIEM.
 
 ## Review
 

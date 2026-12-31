@@ -1,13 +1,13 @@
 ---
 name: teams-notify
-description: Post a sanitized Adaptive Card to a Microsoft Teams channel via a Power Automate Workflow webhook. Reads webhook URL from env TEAMS_WEBHOOK_URL. Redacts secrets and PII patterns. Used as the final notification step of the Implementer PR agent flow. Triggered by "notify teams", "post to teams", or "send PR ping".
+description: Post a sanitized Adaptive Card to a Microsoft Teams channel via a Power Automate Workflow webhook. Reads webhook URL from env TEAMS_WEBHOOK_URL. Redacts secrets and PII patterns. Run on request. Triggered by "notify teams", "post to teams", or "send PR ping".
 ---
 
 # teams-notify
 
 ## When to use
 
-Final step of the Implementer PR agent flow. Sends a one-card ping to the maintainer with the PR URL, title, risk class, and a one-line plan summary.
+Run on request. Sends a one-card ping to the maintainer with the PR URL, title, risk class, and a one-line plan summary.
 
 ## What it does
 
@@ -45,6 +45,5 @@ Final step of the Implementer PR agent flow. Sends a one-card ping to the mainta
 
 - `scripts/post-teams.ps1`
 - `.github/prompts/notify-teams.prompt.md`
-- `.github/agents/implementer-pr.agent.md`
 - `.github/copilot/blocked-rules.md` (EX-003)
 - Microsoft Learn: "Post to a channel when a webhook request is received" (Power Automate)

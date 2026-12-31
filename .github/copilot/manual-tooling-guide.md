@@ -31,48 +31,39 @@ If it fails, paste:
 - first stack trace
 ```
 
-## Local Pre-Push Governance
+## Governance Check
 
-This package uses a local Git pre-push hook as a developer warning gate before `git push`, not a build pipeline.
-
-Enable once per clone:
-
-```bash
-git config core.hooksPath .github/hooks
-```
-
-The hook runs `.github/scripts/pre-push-governance-check.ps1` in warning mode. It checks package structure, `SKILL.md` inventory, YAML frontmatter, likely secrets, and conditional .NET restore/build/format/test/dependency audit when a target repository contains `.sln` or `.csproj` files.
-
-Default behavior:
-
-- warnings are printed before push
-- push is allowed
-- no remote pipeline is triggered
-
-Strict local enforcement:
+Run manually (CI `governance-check.yml` runs it in Strict mode):
 
 ```powershell
-.github\scripts\pre-push-governance-check.ps1 -Mode Strict
+.github\scripts\pre-push-governance-check.ps1 -Mode Warn
 ```
 
-or set `AI_GOVERNANCE_STRICT=1` before pushing.
+It checks package structure, `SKILL.md` inventory, YAML frontmatter, likely secrets, and conditional .NET restore/build/format/test/dependency audit when a target repository contains `.sln` or `.csproj` files.
+
+## Agent Hooks
+
+If a hook blocks a call, read the reason it prints and fix the cause: send `APPROVED` for a presented plan, use a safer command, or replace the secret with an environment variable. Test the hooks with:
+
+```powershell
+powershell -File .github\scripts\tests\governance-selftest.ps1
+```
 
 ## GitHub CLI
 
-Use for PRs, issues, CI, and workflow logs when authenticated.
+Use for issues, CI, and workflow logs when authenticated.
 
 ```bash
 gh auth status
-gh pr status
 gh run list --limit 10
 gh run view <run-id> --log-failed
 ```
 
-Do not push, merge, or open PRs unless the user asks.
-
 ## MCP
 
 Copilot flow:
+
+No server is configured by this package.
 
 1. Ask whether the MCP server is enabled and approved for the repository.
 2. If enabled, use the exposed tool.

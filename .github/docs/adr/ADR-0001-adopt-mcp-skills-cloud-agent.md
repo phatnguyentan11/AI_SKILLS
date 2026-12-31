@@ -7,6 +7,8 @@ supersedes: —
 
 # ADR-0001: Adopt MCP + Anthropic Agent Skills + GitHub Copilot Cloud Agent
 
+> **Update 2026-12-31:** the Cloud Agent flow, the default MCP servers and their verification script were removed from the package. The skills decision still applies. The rest is kept as history.
+
 ## Context
 
 The `.github/` package is a standalone, banking-grade Copilot governance toolkit (instructions, prompts, agents, skills, hooks, scripts, docs). As of 2026-05-19 the AI coding-agent ecosystem has converged on three open or de-facto standards that fundamentally change how Copilot/Claude/Cursor work:

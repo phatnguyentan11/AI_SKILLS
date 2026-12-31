@@ -32,83 +32,21 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .github\scripts\pre-push-gov
 
 ## Giới hạn hiện tại
 
-- Chỉ local-only: setup script, local hook, local governance check.
-- Không thêm PR template, CODEOWNERS, branch protection, GitHub Actions hoặc CI/CD enforcement trong giai đoạn này.
+- Có 3 agent hook, governance check chạy tay hoặc trong CI. Không có script cài đặt, không có git hook.
+- Branch protection phải tự bật trên GitHub.
 - Không đưa secret, PII, customer data, card/account data, raw production log vào prompt hoặc docs.
 - Copilot hỗ trợ phân tích và thực thi, nhưng human review vẫn là bước quyết định cuối.
 
 ## Cài đặt
 
-### Máy mới — cài 1 lần, có hiệu lực trên toàn bộ máy
+Không còn script cài. Nhờ AI cài, nâng cấp hoặc gỡ theo [INSTALL.md](../../INSTALL.md).
 
-```powershell
-# 1. Clone repo này về
-git clone <url> D:\tools\ai-governance
-cd D:\tools\ai-governance
-
-# 2. Cài global — agents/prompts/instructions/skills vào VS Code + global git hook
-.\install.ps1
-
-# 3. Khởi động lại VS Code để nhận agents và prompts mới
-```
-
-Sau khi cài global:
-
-- Mọi project trên máy tự động có Copilot agents (`/plan`, `/review`, planner, security-reviewer…)
-- Pre-commit hook (format + plan-gate) chạy trên mọi repo
-- Plan-gate tự skip nếu repo không có `.github/plans/` — an toàn với repo không dùng governance
-
-### Cài vào một project cụ thể (full enforcement)
-
-```powershell
-.\install.ps1 -Scope Local -TargetPath D:\Projects\my-project
-```
-
-Thêm vào project: `.github/` scaffold, `AGENTS.md`, `CLAUDE.md`, `.copilot-settings.json`,
-và cài per-repo git hook (plan-gate bắt buộc, block commit nếu không có approved plan).
-
-### Reset / nâng cấp lên version mới
-
-```powershell
-# Ghi đè file cũ + xóa plan history cũ (draft/implemented)
-.\install.ps1 -Force -RemoveMemory
-```
-
-### Gỡ cài đặt
-
-```powershell
-# Gỡ global (VS Code files + git global hook)
-.\install.ps1 -Uninstall
-
-# Gỡ local (chỉ project cụ thể)
-.\install.ps1 -Uninstall -Scope Local -TargetPath D:\Projects\my-project
-```
-
-### Xem trước — không thay đổi gì
-
-```powershell
-.\install.ps1 -WhatIf
-.\install.ps1 -Scope Local -TargetPath D:\Projects\my-project -WhatIf
-```
-
-### Dọn dẹp plan history
+### Dọn plan cũ
 
 ```powershell
 # Xem trước
-.\install.ps1 -RemoveMemory -WhatIf
+powershell -File .github\scripts\remove-memory.ps1 -WhatIf
 
-# Xóa draft/implemented plans (giữ approved)
-.\install.ps1 -RemoveMemory -Force
+# Xóa plan draft/implemented, giữ approved
+powershell -File .github\scripts\remove-memory.ps1 -Force
 ```
-
-### Tham số tổng hợp
-
-| Flag                 | Ý nghĩa                                               |
-| -------------------- | ----------------------------------------------------- |
-| `-Scope Global`      | (mặc định) Cài vào VS Code User + global git hook     |
-| `-Scope Local`       | Scaffold `.github/` vào target project                |
-| `-TargetPath <path>` | Đường dẫn target project (dùng với Local)             |
-| `-RemoveMemory`      | Xóa plan folders cũ (draft/implemented), giữ approved |
-| `-Uninstall`         | Gỡ bỏ những gì đã cài                                 |
-| `-Force`             | Ghi đè file cũ không hỏi, tạo backup `.bak`           |
-| `-WhatIf`            | Dry run — in danh sách thay đổi, không thực hiện      |

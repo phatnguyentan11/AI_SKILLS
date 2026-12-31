@@ -38,6 +38,10 @@ jobs:
             Write-Host "[plan-gate] No changed files detected in CI context. Skipping."
           }
 
+      - name: Agent hook self-test
+        shell: pwsh
+        run: pwsh -File .github/scripts/tests/governance-selftest.ps1
+
       - name: Plan gate behavioral tests
         shell: pwsh
         run: pwsh -File .github/scripts/tests/plan-gate.Tests.ps1

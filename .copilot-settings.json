@@ -20,7 +20,7 @@
   },
 
   "secretScan": {
-    "_comment": "Thresholds for .github/hooks/secret-scan-hook.ps1.",
+    "_comment": "Thresholds for .github/hooks/secret-rule.ps1.",
     "maxFileSizeKbToScan": 512,
     "scanTimeoutSeconds": 30
   },

@@ -23,23 +23,14 @@ Follow `.github/copilot-instructions.md`, `.github/copilot/codebase-analysis-pla
 ## Runtime metadata
 
 - model: `inherit`
-- tools: `Read, Grep, Glob, Bash` <!-- Bash allowlist: git (status/diff/log/add/commit/push), gh (pr view/create/status), pwsh -File .github/scripts/*, dotnet (build/test/format), lint -->
+- tools: `Read, Grep, Glob, Bash` <!-- Bash allowlist: git (status/diff/log), pwsh -File .github/scripts/*, dotnet (build/test/format), lint -->
 - mcpServers: `[]`
 - permissionMode: `default`
 - memory: `project`
 - isolation: `none`
 - maxTurns: 25
 - skills: `[secure-code-review, banking-grade-engineering, release-devops-governance]`
-- hooks:
-  - PreToolUse: `[".github/hooks/validate-command.ps1", ".github/hooks/secret-scan-hook.ps1"]`
-  - PostToolUse: `[".github/hooks/post-tool-use-lint.ps1"]`
-  - SubagentStop: `[".github/hooks/subagent-stop-review.ps1"]`
 
-Extended Bash scope: code-reviewer may perform the **commit / push / `gh pr create`** step when invoked standalone for review. When using the standard two-agent flow, the `implementer-pr` agent handles commit/push/PR. The agent must:
-
-- Never use `git push --force`, `--no-verify`, or any flag matched by `BR-CLOUD-002`.
-- Never push to `main`, `master`, `release/*`, or `prod*`.
-- Always pass through `pre-push-governance-check.ps1` (pre-push hook fires automatically).
-- Refuse to commit when any HIGH/CRITICAL finding from its own review remains unresolved.
+The review ends with the findings report.
 
 See `.github/copilot/agent-runtime-policy.md`.

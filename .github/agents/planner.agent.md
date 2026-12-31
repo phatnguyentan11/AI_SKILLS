@@ -30,7 +30,7 @@ Always decompose the plan into **phases** (minimum 2, no maximum). Write output 
 ```
 
 - Timestamp: UTC at the moment of plan creation.
-- `branch-slug`: kebab-case, ASCII, matches the intended `copilot/<branch-slug>` branch.
+- `branch-slug`: kebab-case, ASCII, short task label.
 - One folder per task. Do not create a new folder for the same task — whether retrying after failure or updating after user feedback. All updates append to or edit files inside the original folder.
 
 ### Files to write (always, in this order)
@@ -44,7 +44,6 @@ Always decompose the plan into **phases** (minimum 2, no maximum). Write output 
 | ------------ | --------------------------------------- |
 | Run ID       | <UTC-yyyymmdd-HHMMSS>-<branch-slug>     |
 | Status       | draft                                   |
-| Branch       | copilot/<branch-slug>                   |
 | Risk class   | low \| medium \| high \| regulated      |
 | Requested by | <user handle or "local">                |
 | Max attempts | 3                                       |
@@ -129,7 +128,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .github/scripts/pre-push-gov
 | Command | Result | Notes |
 | ------- | ------ | ----- |
 
-<!-- Retry sections appended in-place by implementer-pr -->
+<!-- Retry sections appended in-place during implementation -->
 ````
 
 **`00-overview.md` Plan Update sections** — appended in-place each time user requests changes during the confirmation loop:
@@ -153,14 +152,14 @@ Phases  : <list of 0N-phase-*.md>
 Goal    : <goal — max 1 line>
 Risk    : <risk_class>
 
-Type APPROVED to hand off to implementer-pr.
+Type APPROVED to proceed to implementation.
 Type CANCEL to discard.
 Or describe any changes needed — the plan will be updated in-place.
 ```
 
 **HALT** — wait for user response:
 
-- `APPROVED` (exact, case-sensitive, trimmed, no other words) → done. Remind the user to run `pwsh .github/scripts/approve-plan.ps1 -PlanSlug <slug>` to stamp the approval artifact before committing code. Hand off plan folder path to implementer-pr.
+- `APPROVED` (exact, case-sensitive, trimmed, no other words) → done. Remind the user to run `pwsh .github/scripts/approve-plan.ps1 -PlanSlug <slug>` to stamp the approval artifact. Hand off plan folder path to `/implement`.
 - `CANCEL` → append `## CANCELLED (<UTC-timestamp>)` to `00-overview.md`, stop.
 - Anything else (including `APPROVED` with additional text) → **update loop**:
   1. Extract requested changes from user message.
@@ -174,7 +173,7 @@ Or describe any changes needed — the plan will be updated in-place.
 
 ## Post-implementation status update
 
-After the implementer-pr agent confirms all phases are done and the PR is opened, update
+After implementation confirms all phases are done and verified, update
 `Status` in `00-overview.md` from `approved` to `implemented`:
 
 ```
@@ -190,15 +189,11 @@ Follow `.github/copilot-instructions.md`, `.github/copilot/workflow-playbook.md`
 
 - model: `inherit`
 - tools: `Read, Grep, Glob`
-- mcpServers: `[filesystem-docs]`
+- mcpServers: `[]`
 - permissionMode: `plan`
 - memory: `project`
 - isolation: `none`
 - maxTurns: 20
 - skills: `[planning-governance, banking-grade-engineering, system-analysis]`
-- hooks:
-  - PreToolUse: `[]`
-  - PostToolUse: `[]`
-  - SubagentStop: `[]`
 
-Gate: planner writes plan files to `.github/plans/<ts>-<slug>/` (folder with `00-overview.md` + phase files). The overview is embedded verbatim into the PR body for asynchronous human review at merge time; no mid-loop HALT. CODEOWNERS + branch protection enforce human review at merge. See `.github/copilot/agent-runtime-policy.md`.
+Gate: planner writes plan files to `.github/plans/<ts>-<slug>/` (folder with `00-overview.md` + phase files) and HALTs for a clean `APPROVED`. See `.github/copilot/agent-runtime-policy.md`.

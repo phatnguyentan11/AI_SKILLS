@@ -11,7 +11,8 @@ Purpose: define the standalone `.github/` package layout for GitHub Copilot cust
 | Prompt files | `.github/prompts/**/*.prompt.md` | Reusable slash-command style workflows |
 | Custom agents | `.github/agents/**/*.agent.md` | Persistent personas such as planner, tester, reviewer, security reviewer |
 | Agent skills | `.github/skills/*/SKILL.md` | Curated domain capabilities, reviewed for governance |
-| Local pre-push governance | `.github/hooks/pre-push`, `.github/scripts/pre-push-governance-check.ps1` | Developer warning checks before `git push`: package structure, secret scan, and conditional .NET restore/build/format/test/audit |
+| Agent hooks | `.github/hooks/` | `approved-rule`, `governance-rule`, `secret-rule`; wired by `governance-hooks.json` |
+| Governance check | `.github/scripts/pre-push-governance-check.ps1` (run manually or by CI `governance-check.yml`) | Package structure, secret scan, and conditional .NET restore/build/format/test/audit |
 
 ## Supporting Files
 
@@ -29,7 +30,8 @@ Purpose: define the standalone `.github/` package layout for GitHub Copilot cust
 - Put reusable workflows in `.github/prompts/*.prompt.md`.
 - Put persistent role/persona behavior in `.github/agents/*.agent.md`.
 - Put reviewed, safe, reusable capabilities in `.github/skills/<skill>/SKILL.md`.
-- Put local developer warning hooks in `.github/hooks/` and their auditable implementation scripts in `.github/scripts/`.
+- Put agent hooks in `.github/hooks/`.
+- Put auditable governance scripts in `.github/scripts/`.
 - Put explanatory docs, catalogs, and assessment in `.github/copilot/`.
 - Put long-form sanitized references in `.github/copilot/references/`, not inside skill folders.
 - Put package delivery documentation in `.github/docs/`.

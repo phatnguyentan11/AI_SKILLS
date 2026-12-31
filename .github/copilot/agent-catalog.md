@@ -14,16 +14,15 @@ Custom agents live in `.github/agents/*.agent.md`.
 | `.github/agents/tester.agent.md`                          | Identify verification commands and analyze failures                                                            |
 | `.github/agents/debugger.agent.md`                        | Reproduce, trace root cause, and propose minimal fixes                                                         |
 | `.github/agents/code-reviewer.agent.md`                   | Review changes with severity-ranked findings                                                                   |
-| `.github/agents/implementer-pr.agent.md`                  | Execute an existing plan file through implement → review → test → PR. Requires a plan file; loops on confirmation until a clean `APPROVED` is received (BR-IMPL-001) |
 | `.github/agents/security-reviewer.agent.md`               | Review banking-grade security, privacy, data integrity, and audit risks                                        |
 | `.github/agents/docs-manager.agent.md`                    | Update docs, changelog, delivery log, and standards                                                            |
 | `.github/agents/research-architect.agent.md`              | Produce evidence-backed architecture research and ADR-ready recommendations                                    |
 | `.github/agents/e2e-tester.agent.md`  | Drive end-to-end browser tests via playwright MCP and capture artifacts          |
-| `.github/agents/_template.agent.md`  | Template for new agents — includes runtime metadata + required hooks              |
+| `.github/agents/_template.agent.md`  | Template for new agents — includes runtime metadata                               |
 
 ## Runtime metadata
 
-Each agent file declares the full runtime contract (model, tools, mcpServers, permissionMode, memory, isolation, hooks, skills, maxTurns) per `.github/copilot/agent-runtime-policy.md`. Hooks under `.github/hooks/` enforce destructive-command and secret-scan policy at PreToolUse, lint at PostToolUse, and governance review at SubagentStop.
+Each agent file declares the full runtime contract (model, tools, mcpServers, permissionMode, memory, isolation, skills, maxTurns) per `.github/copilot/agent-runtime-policy.md`.
 
 ## Agent Design Rules
 

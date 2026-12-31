@@ -1,10 +1,10 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Pre-commit and CI gate: verifies an approved plan exists before allowing code commits.
+    CI gate: verifies an approved plan exists before allowing code commits.
 
 .DESCRIPTION
-    Called by .github/hooks/pre-commit (Warn mode by default, Strict when env/config set).
+    Can be run manually (Warn mode by default, Strict when env/config set).
     Also called by CI via governance-check.yml (StagedFiles injected from git diff).
 
     Exit codes:
@@ -34,7 +34,7 @@
     without affecting the real repo structure.
 
 .EXAMPLE
-    # From pre-commit hook (Warn mode, auto-detect staged files):
+    # Manual run (Warn mode, auto-detect staged files):
     pwsh .github/scripts/plan-gate-check.ps1
 
     # From CI (Strict mode, inject PR changed files):

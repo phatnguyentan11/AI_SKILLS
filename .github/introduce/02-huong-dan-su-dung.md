@@ -1,31 +1,28 @@
 # Hướng dẫn sử dụng
 
-Tài liệu này dành cho developer dùng Project AI hằng ngày. Đọc xong bạn phải biết bốn việc: bật local hook, chạy delivery loop bằng **Planner + Implementer PR agents**, hỏi AI đúng cách, và biết lúc nào cần plan / verify / docs / notify.
+Tài liệu này dành cho developer dùng Project AI hằng ngày. Đọc xong bạn phải biết ba việc: chạy delivery flow bằng **Planner agent + `/implement`**, hỏi AI đúng cách, và biết lúc nào cần plan / verify / docs / notify.
 
-> Workflow mặc định: **Planner agent** → **Implementer PR agent**.
+> Workflow mặc định: **Planner agent** → `/implement` (hoặc `/devloop`).
 
 ## TL;DR
 
 ```powershell
-# 1. Cài hook local (chạy một lần)
-.github\scripts\setup.ps1
-
-# 2. Kiểm tra package trước khi push
+# 1. Kiểm tra package
 powershell -NoProfile -ExecutionPolicy Bypass -File .github\scripts\pre-push-governance-check.ps1 -Mode Warn
 
-# 3. (tuỳ chọn) cấu hình webhook notify — env-only, KHÔNG commit
+# 2. (tuỳ chọn) cấu hình webhook notify — env-only, KHÔNG commit
 $env:TEAMS_WEBHOOK_URL   = "<Power Automate Workflow webhook>"
 $env:DISCORD_WEBHOOK_URL = "<discord channel webhook>"
 ```
 
-Sau đó dùng AI theo nhịp **Planner + Implementer PR** (có plan file lưu lại):
+Sau đó dùng AI theo nhịp **Planner → /implement** (có plan file lưu lại):
 
 ```text
 # Bước 1: Planner agent
 "Create a plan for: <requirement>" risk_class=<low|medium|high|regulated>
 
-# Sau khi duyệt plan, gọi Implementer PR agent:
-plan_file=.github/plans/<timestamp>-<slug>/
+# Sau khi duyệt plan:
+/implement plan_file=.github/plans/<timestamp>-<slug>/
 ```
 
 Hoặc theo nhịp **manual** (khi muốn kiểm soát từng bước):
@@ -42,34 +39,7 @@ flowchart LR
     H --> I["/notify-teams hoặc /notify-discord<br/>(tuỳ chọn)"]
 ```
 
-## Bước 1 — Cài local hook
-
-Chạy một lần sau khi clone:
-
-```powershell
-.github\scripts\setup.ps1
-```
-
-Script sẽ:
-
-```mermaid
-flowchart TB
-    A["Run setup.ps1"] --> B["Find repo root"]
-    B --> C["Set core.hooksPath = .github/hooks"]
-    C --> D["Check required package files"]
-    D --> E["Count prompts, agents, skills"]
-    E --> F["Print next steps"]
-```
-
-Nếu muốn local hook **chặn** push khi governance fail:
-
-```powershell
-.github\scripts\setup.ps1 -Strict
-```
-
-Giai đoạn hiện tại ưu tiên `Warn` mode; `-Strict` là tùy chọn cho repo đã ổn định.
-
-## Bước 2 — Kiểm tra package
+## Bước 1 — Kiểm tra package
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .github\scripts\pre-push-governance-check.ps1 -Mode Warn
@@ -89,32 +59,30 @@ flowchart LR
     F -- "Có" --> H["restore/build/format/test/audit"]
 ```
 
-Kết quả "OK" mong đợi (cho phép tối đa **3–4 warning EX-\*** đã approved: EX-001 verify-mcp, EX-002 audit-export, EX-003 post-teams/post-discord).
+Kết quả "OK" mong đợi (cho phép warning **EX-003** đã approved: post-teams/post-discord).
 
-## Bước 3 — Chạy delivery loop (Planner → Implementer PR)
+## Bước 2 — Chạy delivery flow (Planner → /implement)
 
-Đây là entry chính. Một lệnh chạy toàn bộ luồng:
+Đây là entry chính:
 
 ```mermaid
 flowchart TB
     Req["1. Intake + sanitize<br/>strip prompt-injection"] --> Ana["2. Analyze<br/>system + business-logic"]
-    Ana --> Plan["3. Plan<br/>banking-grade, ghi vào PR body"]
-    Plan --> Impl["4. Implement<br/>worktree khi có"]
-    Impl --> Rev["5. Review<br/>secure-code-review + banking lens"]
-    Rev --> Test["6. Test<br/>dotnet + lint + governance"]
-    Test --> Commit["7. Commit<br/>Conventional Commits"]
-    Commit --> Push["8a. git push copilot/<slug>"]
-    Push --> PR["8b. gh pr create"]
-    PR --> Notify["9. Teams + Discord<br/>env-gated, silent-skip"]
-    Notify --> Stop["10. STOP — chờ human review"]
+    Ana --> Plan["3. Plan<br/>.github/plans/&lt;ts&gt;-&lt;slug&gt;/"]
+    Plan --> Gate["4. Chờ APPROVED"]
+    Gate --> Impl["5. Implement"]
+    Impl --> Rev["6. Review<br/>secure-code-review + banking lens"]
+    Rev --> Test["7. Test<br/>dotnet + lint + governance"]
+    Test --> Docs["8. Docs update"]
+    Docs --> Report["9. Báo cáo: changes + evidence + residual risk"]
 ```
 
-Đồng hồ hai bước:
+Hai bước:
 
-- **Bước 1 (Planner)**: Tạo plan file → user review → gõ `APPROVED`
-- **Bước 2 (Implementer PR)**: Implement → review → test → push → PR opened
+- **Bước 1 (Planner)**: Tạo plan file → user review → gõ `APPROVED` (đúng một từ; gửi tin nhắn khác sau đó sẽ khoá sửa file lại)
+- **Bước 2 (`/implement`)**: Implement → review → test → docs → báo cáo
 
-## Bước 4 — Chọn prompt theo tình huống (manual mode)
+## Bước 3 — Chọn prompt theo tình huống (manual mode)
 
 ```mermaid
 flowchart TD
@@ -137,24 +105,18 @@ flowchart TD
     C --> C1["/implement"]
     C --> C2["/fix"]
     C --> C3["/devloop"]
-    C --> C4["/git"]
     D --> D1["/review"]
     D --> D2["/line-review"]
     D --> D3["/logic-check"]
-    D --> D4["/autofix-review-comments"]
     E --> E1["/docs-update"]
     E --> E2["/docs-base-update"]
-    F --> F1["Planner + Implementer PR (default)"]
-    F --> F2["/auto-loop"]
-    F --> F3["/chat-to-pr"]
-    F --> F4["/loop-health"]
+    F --> F1["Planner + /implement (default)"]
+    F --> F2["/devloop"]
     G --> G1["/notify-teams"]
     G --> G2["/notify-discord"]
-    G --> G3["/pr-evidence"]
-    G --> G4["/mcp-bootstrap"]
 ```
 
-## Bước 5 — Chọn agent theo vai
+## Bước 4 — Chọn agent theo vai
 
 | Tình huống                   | Agent nên dùng           |
 | ---------------------------- | ------------------------ |
@@ -168,20 +130,19 @@ flowchart TD
 | Review security/privacy      | `security-reviewer`      |
 | Cập nhật docs                | `docs-manager`           |
 | Nghiên cứu kiến trúc         | `research-architect`     |
-| Implement → PR cho plan file | `implementer-pr`         |
-| Điều phối toàn luồng         | Planner → Implementer PR |
+| Điều phối toàn luồng         | Planner → `/implement`   |
 
 ## Prompt mẫu dùng ngay
 
-### Chạy delivery loop
+### Chạy delivery flow
 
 ```text
 # Bước 1: Planner agent
 Create a plan for: Thêm validation server-side cho endpoint Foo: kiểm tra amount > 0, currency ISO-4217, idempotency key bắt buộc.
 risk_class=medium
 
-# Bước 2: Sau khi duyệt, Implementer PR agent
-plan_file=.github/plans/<timestamp>-foo-validation/
+# Bước 2: Sau khi duyệt
+/implement plan_file=.github/plans/<timestamp>-foo-validation/
 ```
 
 ### Phân tích flow
@@ -252,27 +213,29 @@ Ngoài ra:
 - Không claim done nếu chưa có verification, hoặc chưa nói rõ check nào chưa chạy.
 - Không bật MCP server ngoài `mcp-server-registry.md`; không dùng `--allow-unrestricted-file-access`, không `bypassPermissions`.
 - Không `git push --force`, không `--no-verify`, không auto-merge PR.
-- Webhook URL **chỉ** đọc từ env `TEAMS_WEBHOOK_URL` / `DISCORD_WEBHOOK_URL`; cả hai cùng bỏ trống cũng được — loop sẽ silent-skip notify.
+- Webhook URL **chỉ** đọc từ env `TEAMS_WEBHOOK_URL` / `DISCORD_WEBHOOK_URL`; cả hai cùng bỏ trống cũng được — notify sẽ silent-skip.
 
 ## Troubleshooting
 
 | Vấn đề                              | Cách xử lý                                                                                |
 | ----------------------------------- | ----------------------------------------------------------------------------------------- |
-| Hook không chạy                     | Chạy lại `.github\scripts\setup.ps1`, kiểm tra `git config core.hooksPath`                |
 | PowerShell policy chặn script       | Dùng `powershell -NoProfile -ExecutionPolicy Bypass -File <path>`                         |
-| Pre-push hook báo policy/secret hit | Đọc dòng được báo; sanitize hoặc đăng ký exception EX-\* có owner/reason/scope            |
+| Governance báo policy/secret hit    | Đọc dòng được báo; sanitize hoặc đăng ký exception EX-\* có owner/reason/scope            |
 | Governance báo thiếu file           | Kiểm tra required files trong `pre-push-governance-check.ps1`                             |
 | `lint-skills.ps1` fail              | Skill thiếu frontmatter / body quá 5k token → xem `skills-index.md` để biết schema        |
 | .NET check không chạy               | Repo không có `.sln`/`.csproj` — bỏ qua là đúng                                           |
 | Notify không gửi                    | Env `TEAMS_WEBHOOK_URL` / `DISCORD_WEBHOOK_URL` chưa set — silent-skip, không phải lỗi    |
-| MCP server không lên                | Chạy `pwsh -File .github\skills\mcp-integration-governance\scripts\verify-mcp.ps1`        |
-| Webhook trả 4xx / 5xx               | Loop non-blocking; xem output table; nếu 429 là rate-limit Discord, đợi rồi gửi `/notify` |
+| MCP server không có | Package để trống cấu hình MCP. Tự bật trong client, hoặc đăng ký ở `mcp-server-registry.md` rồi thêm vào `.mcp.json` |
+| Hook báo `[approved-rule]` | Chưa có `APPROVED`, hoặc đã gửi tin nhắn khác sau đó. Xem plan rồi gõ đúng `APPROVED` |
+| Hook báo `[governance-rule]` | Lệnh nguy hiểm. Dùng cách an toàn hơn, hoặc tự chạy trong terminal |
+| Hook báo `[secret-rule]` | Thay secret/số thẻ bằng biến môi trường hoặc dữ liệu giả |
+| Webhook trả 4xx / 5xx               | Notify non-blocking; xem output table; nếu 429 là rate-limit Discord, đợi rồi gửi `/notify` |
 
 ## Khi nào cập nhật docs
 
 Cập nhật `.github/docs/` (đặc biệt `project-changelog.md` và `feature-delivery-log.md`) khi thay đổi:
 
-- Setup, hook, script, workflow.
+- Setup, script, workflow.
 - Prompt, agent, skill, instruction.
 - Blocked rule, MCP registry, hoặc governance policy.
 - Workflow / luồng delivery / verification / rollback.
@@ -281,7 +244,6 @@ Cập nhật `.github/docs/` (đặc biệt `project-changelog.md` và `feature-
 
 ## Tài liệu liên quan
 
-- [how-to-trigger-auto-loop.md](../copilot/how-to-trigger-auto-loop.md) — hướng dẫn trigger flow
 - [blocked-rules.md](../copilot/blocked-rules.md) — rule cấm trung tâm
 - [agent-runtime-policy.md](../copilot/agent-runtime-policy.md) — runtime policy cho subagent
 - [mcp-server-registry.md](../copilot/mcp-server-registry.md) — danh sách MCP được duyệt

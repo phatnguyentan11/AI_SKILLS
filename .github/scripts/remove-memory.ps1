@@ -23,9 +23,6 @@
 
     # Dry run — print what would be deleted
     pwsh .github/scripts/remove-memory.ps1 -WhatIf
-
-    # Called from install.ps1
-    .\install.ps1 -RemoveMemory -Force
 #>
 
 [CmdletBinding(SupportsShouldProcess)]

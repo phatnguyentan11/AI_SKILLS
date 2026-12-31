@@ -16,7 +16,7 @@
 .PARAMETER Status
   success | failed | blocked. Default: success. failed/blocked enables fail-notify mode (relaxes PrUrl validation, changes card title + color).
 .PARAMETER RequiredAction
-  Optional one-line instruction for the user (e.g. 'Fix BR-CLOUD-001 in .github/copilot/blocked-rules.md then re-run Implementer PR agent'). Shown as a bold card element on failed/blocked cards. Sanitized + truncated to 200 chars.
+  Optional one-line instruction for the user (e.g. 'Fix BR-CLOUD-001 in .github/copilot/blocked-rules.md then re-run the flow'). Shown as a bold card element on failed/blocked cards. Sanitized + truncated to 200 chars.
 .PARAMETER DryRun
   Print payload, do not POST.
 #>
@@ -104,7 +104,7 @@ $safeRequiredAction = Limit-Length (Redact-Secrets (Remove-Ansi $RequiredAction)
 
 $cardHeadline = switch ($Status) {
   'success' { 'PR ready for review' }
-  'failed'  { 'FAIL: implementer-pr loop aborted' }
+  'failed'  { 'FAIL: flow aborted' }
   'blocked' { 'BLOCKED: action required' }
   'pending' { "\u23f3 Pending \u2014 confirm in VS Code" }
 }
