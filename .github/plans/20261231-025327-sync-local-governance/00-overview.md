@@ -86,3 +86,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .github/scripts/pre-push-gov
 | Folder  | `.github/copilot/` renamed to `.github/governance/`; all paths updated. `.github/copilot-instructions.md` keeps its name |
 | EX-003  | Renewed until 2027-06-30 |
 | Scope   | One more commit on the same branch |
+
+## Plan Update 5
+
+| Changed | Detail |
+| ------- | ------ |
+| CODEOWNERS | Removed by the repository owner (single maintainer); docs updated |

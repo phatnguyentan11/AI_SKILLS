@@ -40,11 +40,12 @@ Use this log after every feature, fix, migration, architecture change, security 
 
 ### Plan delta
 
-[20261231-025327-sync-local-governance](../plans/20261231-025327-sync-local-governance/00-overview.md), Plan Update 4.
+[20261231-025327-sync-local-governance](../plans/20261231-025327-sync-local-governance/00-overview.md), Plan Updates 4 and 5.
 
 ### Changed
 
 - Folder renamed with `git mv`; paths updated in about 75 files. EX-003 renewed.
+- `CODEOWNERS` removed and docs updated.
 
 ### Verification
 

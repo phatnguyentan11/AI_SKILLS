@@ -196,7 +196,6 @@ sequenceDiagram
 | Host allowlists on all outbound HTTP         | ✅           | Discord, Teams URLs validated                           |
 | No production data in code/tests/logs        | ✅           | Enforced by blocked-rules + CI secret scan                    |
 | MCP least-privilege | ✅ | Không cấu hình server nào mặc định |
-| CODEOWNERS                                   | ✅           | Required reviewer on PRs                                      |
 
 **Score: 9 — Strong security posture (scored 2026-05-19)**
 

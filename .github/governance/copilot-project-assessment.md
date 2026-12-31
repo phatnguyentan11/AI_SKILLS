@@ -25,14 +25,14 @@ This `.github/` package is now structured as a standalone, banking-grade GitHub 
 - No target application stack is known yet.
 - ASP.NET/.NET guidance is included but should be treated as conditional path guidance, not universal architecture.
 - Governance checks run in CI (`governance-check.yml`) or manually via `.github/scripts/pre-push-governance-check.ps1`; there are no local git hooks. Agent hooks do not cover files written through shell commands.
-- No CODEOWNERS or branch protection can be enforced from this package alone.
+- The package ships without CODEOWNERS and cannot enforce branch protection; no second reviewer is mandatory.
 - Secret scanning and dependency checks are provided as local warning checks; target repositories still need CI enforcement if they require server-side gates.
 - Human accountable review remains mandatory for regulated banking code.
 - External connectors such as Azure DevOps, Slack, database schema readers, private knowledge sources, and Deep Research require enterprise approval before use.
 
 ## Required Target-Repo Hardening
 
-- Add CODEOWNERS.
+- Add CODEOWNERS when the target project has more than one maintainer.
 - Enable branch protection and server-side CI later if the target repository needs enforced gates beyond local warnings.
 - Add protected branch rules and mandatory human review.
 - Add stack-specific path instructions once the real codebase is known.

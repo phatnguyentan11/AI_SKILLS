@@ -44,7 +44,7 @@
 
 ## Approvals required
 
-- [ ] CODEOWNERS
+- [ ] Repository owner
 - [ ] Security (if risk class >= medium)
 - [ ] DBA (if migration)
 - [ ] DPO/Compliance (if PII)

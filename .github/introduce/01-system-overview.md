@@ -68,7 +68,7 @@ flowchart TB
 
 ## Trust boundary
 
-Có 3 agent hook, 2 GitHub Actions, CODEOWNERS, PR template và 2 kênh notify ngoài. Không có git hook, không có server-side auto-merge, không có Cloud-Agent.
+Có 3 agent hook, 2 GitHub Actions, PR template và 2 kênh notify ngoài. Không có git hook, không có server-side auto-merge, không có Cloud-Agent.
 
 ```mermaid
 flowchart LR
@@ -77,7 +77,7 @@ flowchart LR
 
     DevCommit --> GH["GitHub"]
     GH --> WF["Workflows<br/>governance-check<br/>exception-expiry-reminder"]
-    GH --> PR["PR<br/>CODEOWNERS review required"]
+    GH --> PR["PR<br/>chủ repo tự review"]
     PR --> Human["Human review + manual merge"]
 ```
 
@@ -149,7 +149,7 @@ flowchart TD
 | `.github/docs/`                                 | Docs base · changelog · delivery log · ADR · threat model            |
 | `.github/introduce/`                            | Usage guide, system overview, HTML slides                            |
 | `.mcp.json` + `.vscode/mcp.json`                | Trống mặc định; agent dùng công cụ và MCP user tự bật           |
-| `.github/CODEOWNERS` + `pull_request_template`  | Server-side review khi PR mở                                         |
+| `.github/pull_request_template.md`              | Checklist khi mở PR                                                  |
 
 ## Điều package này không làm
 
