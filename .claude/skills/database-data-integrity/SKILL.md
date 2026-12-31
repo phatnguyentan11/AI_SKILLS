@@ -5,7 +5,7 @@ version: 1.0.0
 last_reviewed: 2026-05-21
 ---
 
-<!-- Generated from .github/skills/database-data-integrity/SKILL.md by .github/scripts/sync-claude.ps1. Do not edit: change the source and run the script. -->
+<!-- Generated from .ai/skills/database-data-integrity/SKILL.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
 
 # Database Data Integrity
 
@@ -13,7 +13,7 @@ last_reviewed: 2026-05-21
 
 Use when changing persisted data, queries, migrations, indexes, reporting, or transaction boundaries.
 
-For deeper reference material, use `.github/skills/database-data-integrity/references/dotnet-data-integration-patterns.md` after reading the actual codebase.
+For deeper reference material, use `.claude/skills/database-data-integrity/references/dotnet-data-integration-patterns.md` after reading the actual codebase.
 
 ## Rules
 

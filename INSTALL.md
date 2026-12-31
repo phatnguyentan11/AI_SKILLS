@@ -8,29 +8,35 @@ Cần có: Windows PowerShell 5.1, hoặc PowerShell 7 (`pwsh`) trên macOS/Linu
 
 | Dùng | Cần chép |
 | --- | --- |
-| Chỉ GitHub Copilot | `.github/`, `AGENTS.md`, `.copilot-settings.json`, `.vscode/mcp.json` |
-| Chỉ Claude Code | Như cả hai: `CLAUDE.md` và hook dùng lại file trong `.github/` |
-| Cả hai | Thêm `CLAUDE.md`, `.claude/`, `.mcp.json` |
+| Luôn cần | `.ai/` (trừ `plans/`), `AGENTS.md` |
+| GitHub Copilot | Thêm `.github/`, `.vscode/mcp.json` |
+| Claude Code | Thêm `CLAUDE.md`, `.claude/`, `.mcp.json` |
+
+`.github/` và `.claude/` độc lập với nhau: chỉ dùng một trợ lý thì không cần thư mục kia. Workflow kiểm tra cả hai bên; nếu chỉ cài một, sửa `-Target All` trong `governance-check.yml` thành `Copilot` hoặc `Claude`. Claude Code muốn có CI thì chép thêm `.github/workflows/`.
 
 ## 1. Cài vào một project
 
 ```text
 Đọc INSTALL.md và cài package này vào project <đường dẫn project>, cho <Copilot | Claude Code | cả hai>.
 1. So sánh trước, liệt kê file sẽ thêm / ghi đè / giữ nguyên. Chờ tôi gõ APPROVED.
-2. Chép .github/ (trừ plans/ và docs/) và các file theo bảng "Chọn trợ lý".
+2. Chép các file theo bảng "Chọn trợ lý".
    File đã có ở project mà khác nội dung: sao lưu thành <tên>.bak-<yyyyMMdd>, không gộp hay xoá khi chưa hỏi tôi.
    Không ghi đè CODEOWNERS, workflow và cấu hình MCP riêng của project.
-3. Tạo .github/plans/ và .github/docs/ nếu chưa có. Không đụng plan, changelog, log đang có.
-4. Project đã có bản cũ: báo file nào trong các thư mục dưới đây tôi đã sửa, chép bản mới, sửa đường dẫn cũ,
-   rồi hỏi tôi trước khi xoá.
-   - .github/copilot/ -> .github/governance/
-   - .github/prompts/ -> skill, theo bảng trong .github/governance/prompt-catalog.md
-   - .github/docs/aspnet/, .github/governance/references/ và các playbook -> references/ của skill liên quan
-   - .github/agents/_template.agent.md -> .github/governance/templates/agent-template.md
+3. Tạo .ai/plans/ nếu chưa có. Trong .ai/docs/, project-changelog.md và feature-delivery-log.md chỉ giữ phần Template,
+   không chép lịch sử của package. Không đụng plan, changelog, log đang có của project.
+4. Project đã có bản cũ (luật nằm trong .github/): báo file nào tôi đã sửa so với package, đưa phần sửa đó vào .ai/,
+   rồi hỏi tôi trước khi xoá bản cũ.
+   - .github/{governance,docs,plans,introduce,scripts}/ -> .ai/ (giữ nguyên plan, changelog, log của project)
+   - .github/hooks/*.ps1 -> .ai/hooks/ (governance-hooks.json ở lại .github/hooks/)
+   - .github/{agents,instructions,skills}/ và copilot-instructions.md -> sao lưu ra ngoài, bản mới do script sinh
+   - .copilot-settings.json -> .ai/settings.json
+   - .github/copilot/ -> .ai/governance/
+   - .github/prompts/ -> skill, theo bảng trong .ai/governance/prompt-catalog.md
+   - docs/aspnet/, governance/references/ và các playbook -> references/ của skill liên quan
 5. Nếu dùng Claude Code: CLAUDE.md hoặc .claude/settings.json đã có thì gộp, giữ nguyên phần cũ.
    Phần gộp vào settings.json lấy từ .claude/settings.json của package.
-   Chạy .github/scripts/sync-claude.ps1. Script báo trùng tên thì hỏi tôi, không tự ghi đè.
-6. Chạy phần "Kiểm tra" và báo kết quả. Không commit, không push.
+6. Chạy .ai/scripts/sync-ai.ps1 -Target <Copilot | Claude | All>. Script báo trùng tên thì hỏi tôi, không tự ghi đè.
+7. Chạy phần "Kiểm tra" và báo kết quả. Không commit, không push.
 ```
 
 ## 2. Cài global trên máy
@@ -54,14 +60,14 @@ Copilot không còn đọc agent và instruction trong thư mục profile của 
 4. Báo số file đã chép và nhắc tôi khởi động lại VS Code hoặc Claude Code.
 ```
 
-Các file này trỏ tới `.github/...` của project. Ở project chưa cài package, AI không tìm thấy file được nhắc tới, nên với việc banking hãy cài theo project.
+Các file này trỏ tới `.ai/...` của project. Ở project chưa cài package, AI không tìm thấy file được nhắc tới, nên với việc banking hãy cài theo project.
 
 ## 3. Gỡ
 
 ```text
 Đọc INSTALL.md và gỡ package khỏi <đường dẫn project | global>.
 Chỉ xoá file có trong package này và chưa bị sửa. File đã sửa: liệt kê để tôi quyết định.
-Giữ .github/plans/ và .github/docs/. Bỏ 3 hook khỏi .claude/settings.json; bỏ 3 dòng import khỏi CLAUDE.md nếu file có nội dung riêng. Chờ tôi gõ APPROVED trước khi xoá.
+Giữ .ai/plans/ và .ai/docs/. Bỏ 3 hook khỏi .claude/settings.json; bỏ 3 dòng import khỏi CLAUDE.md nếu file có nội dung riêng. Chờ tôi gõ APPROVED trước khi xoá.
 ```
 
 ## Hook
@@ -83,15 +89,15 @@ Trong `.claude/settings.json`, đổi `powershell` thành `pwsh` và bỏ `"-Exe
 
 ## MCP
 
-`.mcp.json` và `.vscode/mcp.json` để trống. AI dùng công cụ có sẵn và các MCP bạn đã tự bật. Muốn thêm server cho project, đăng ký trước ở `.github/governance/mcp-server-registry.md`.
+`.mcp.json` và `.vscode/mcp.json` để trống. AI dùng công cụ có sẵn và các MCP bạn đã tự bật. Muốn thêm server cho project, đăng ký trước ở `.ai/governance/mcp-server-registry.md`.
 
 ## Kiểm tra
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .github\scripts\tests\governance-selftest.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .github\scripts\lint-skills.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .github\scripts\sync-claude.ps1 -Check
-powershell -NoProfile -ExecutionPolicy Bypass -File .github\scripts\pre-push-governance-check.ps1 -Mode Warn
+powershell -NoProfile -ExecutionPolicy Bypass -File .ai\scripts\tests\governance-selftest.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .ai\scripts\lint-skills.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .ai\scripts\sync-ai.ps1 -Check
+powershell -NoProfile -ExecutionPolicy Bypass -File .ai\scripts\pre-push-governance-check.ps1 -Mode Warn
 ```
 
 Thử trong từng trợ lý bạn dùng:

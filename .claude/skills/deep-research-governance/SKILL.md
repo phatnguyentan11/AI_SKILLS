@@ -6,7 +6,7 @@ version: 1.0.0
 last_reviewed: 2026-12-31
 ---
 
-<!-- Generated from .github/skills/deep-research-governance/SKILL.md by .github/scripts/sync-claude.ps1. Do not edit: change the source and run the script. -->
+<!-- Generated from .ai/skills/deep-research-governance/SKILL.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
 
 # Deep Research Governance
 
@@ -62,7 +62,7 @@ Report:
 
 Do not use unapproved internal data, secrets, production logs, customer data, or uncited claims.
 
-Follow `.github/skills/deep-research-governance/references/deep-research-playbook.md`.
+Follow `.claude/skills/deep-research-governance/references/deep-research-playbook.md`.
 
 ## Workflow: Architecture Research
 
@@ -93,4 +93,4 @@ Output:
 - verification and monitoring
 - residual risk
 
-Follow `.github/skills/deep-research-governance/references/deep-research-playbook.md`, `.github/skills/system-analysis/references/codebase-analysis-playbook.md`, and `.github/instructions/banking-grade-engineering.instructions.md`.
+Follow `.claude/skills/deep-research-governance/references/deep-research-playbook.md`, `.claude/skills/system-analysis/references/codebase-analysis-playbook.md`, and `.claude/rules/banking-grade-engineering.md`.

@@ -4,7 +4,7 @@ Purpose: define the default delivery workflow for this standalone Copilot packag
 
 ## Universal Flow
 
-1. Read `.github/copilot-instructions.md`.
+1. Read `.ai/core-instructions.md`.
 2. If a reference/old project is provided, read it first and compare it with the current package/codebase.
 3. Search repository context with workspace search or `#codebase`.
 4. If external context is needed, use approved read-only MCP/internal knowledge/deep research sources with least privilege.
@@ -14,7 +14,7 @@ Purpose: define the default delivery workflow for this standalone Copilot packag
 8. Run or request compile/typecheck/lint/tests and targeted security checks.
 9. Fix root-cause failures.
 10. Review every changed line for correctness, security, privacy, data integrity, docs, and backwards compatibility.
-11. Update `.github/docs/` after every feature or behavior change.
+11. Update `.ai/docs/` after every feature or behavior change.
 12. Summarize changed files, verification evidence, residual risk, and unrun checks.
 
 ## Planning Output

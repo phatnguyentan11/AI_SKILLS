@@ -4,6 +4,8 @@ description: Post a sanitized Adaptive Card to a Microsoft Teams channel via a P
 argument-hint: "[pr_url, title, status, risk_class, summary]"
 ---
 
+<!-- Generated from .ai/skills/teams-notify/SKILL.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
+
 # teams-notify
 
 ## When to use
@@ -14,7 +16,7 @@ Run on request. Sends a one-card ping to the maintainer with the PR URL, title, 
 
 1. Reads webhook URL from env `TEAMS_WEBHOOK_URL`. If absent, exits with a warning (non-blocking).
 2. Builds a minimal Adaptive Card (schema 1.5) with: title, PR URL link, risk class badge, optional one-line summary, timestamp.
-3. Redacts before send: ANSI escape sequences, common secret patterns (PAN-like 13–19 digit runs, CVV 3–4 digit isolated tokens, bearer tokens, `xox[bap]-` Slack tokens, GitHub `gh[pousr]_` tokens, AWS `AKIA[0-9A-Z]{16}`), email addresses (replaced with `<redacted-email>`), and anything matching the patterns in `.github/governance/blocked-rules.md` `BR-LOG-002/003`.
+3. Redacts before send: ANSI escape sequences, common secret patterns (PAN-like 13–19 digit runs, CVV 3–4 digit isolated tokens, bearer tokens, `xox[bap]-` Slack tokens, GitHub `gh[pousr]_` tokens, AWS `AKIA[0-9A-Z]{16}`), email addresses (replaced with `<redacted-email>`), and anything matching the patterns in `.ai/governance/blocked-rules.md` `BR-LOG-002/003`.
 4. Truncates the card body to 4 KB.
 5. POSTs via `Invoke-RestMethod` (Power Automate Workflow URL).
 6. Returns HTTP status code. Non-2xx is a warning, not a failure of the parent loop.
@@ -26,7 +28,7 @@ Run on request. Sends a one-card ping to the maintainer with the PR URL, title, 
 - Never include reviewer names, customer IDs, internal bank IDs, or secret-shaped strings.
 - Use Power Automate Workflow webhooks only. Classic Office 365 Connector incoming webhooks are deprecating per Microsoft (Aug 2024 announcement, retirement Oct 2024 onwards).
 - Network egress is limited to the Teams/Power Automate webhook host derived from the env var; verified by URL regex before POST.
-- The accompanying script `scripts/post-teams.ps1` is the only place HTTP is performed. Covered by approved exception **EX-003** in `.github/governance/blocked-rules.md` (BR-SKILL-001).
+- The accompanying script `scripts/post-teams.ps1` is the only place HTTP is performed. Covered by approved exception **EX-003** in `.ai/governance/blocked-rules.md` (BR-SKILL-001).
 
 ## Inputs
 
@@ -45,7 +47,7 @@ Run on request. Sends a one-card ping to the maintainer with the PR URL, title, 
 ## References
 
 - `scripts/post-teams.ps1`
-- `.github/governance/blocked-rules.md` (EX-003)
+- `.ai/governance/blocked-rules.md` (EX-003)
 - Microsoft Learn: "Post to a channel when a webhook request is received" (Power Automate)
 
 ## Workflow: Send From Chat
@@ -56,7 +58,7 @@ Tiny helper prompt. Delegates to the `teams-notify` skill.
 
 ### Input
 
-- **Required:** `pr_url` — the GitHub PR URL when `status=success`. When `status=failed|blocked`, may be any opaque label such as `local://.github/plans/<ts>-<slug>/00-overview.md` (max 512 chars).
+- **Required:** `pr_url` — the GitHub PR URL when `status=success`. When `status=failed|blocked`, may be any opaque label such as `local://.ai/plans/<ts>-<slug>/00-overview.md` (max 512 chars).
 - **Required:** `title` — short PR title (already sanitized by the conventional-commit step).
 - **Optional:** `status` — `success` (default) | `failed` | `blocked`. Drives card title + color and relaxes `pr_url` validation when not `success`.
 - **Optional:** `risk_class` — `low` | `medium` | `high` | `regulated`. Default `low`. For non-success status, `low` is escalated to `high` for the card color only.
@@ -86,4 +88,4 @@ Tiny helper prompt. Delegates to the `teams-notify` skill.
 
 ### References
 
-- `.github/governance/blocked-rules.md`
+- `.ai/governance/blocked-rules.md`

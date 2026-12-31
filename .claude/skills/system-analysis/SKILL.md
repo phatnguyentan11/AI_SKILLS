@@ -6,7 +6,7 @@ version: 1.0.0
 last_reviewed: 2026-12-31
 ---
 
-<!-- Generated from .github/skills/system-analysis/SKILL.md by .github/scripts/sync-claude.ps1. Do not edit: change the source and run the script. -->
+<!-- Generated from .ai/skills/system-analysis/SKILL.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
 
 # System Analysis
 
@@ -14,7 +14,7 @@ last_reviewed: 2026-12-31
 
 Use before changing or explaining non-trivial code.
 
-For deeper reference material, use `.github/skills/system-analysis/references/analysis-debug-review-patterns.md`.
+For deeper reference material, use `.claude/skills/system-analysis/references/analysis-debug-review-patterns.md`.
 
 ## Process
 
@@ -51,7 +51,7 @@ Analyze:
 
 Do not implement. Produce plan inputs and unresolved questions.
 
-Follow `.github/copilot-instructions.md` and `.github/skills/system-analysis/references/codebase-analysis-playbook.md`.
+Follow `.ai/core-instructions.md` and `.claude/skills/system-analysis/references/codebase-analysis-playbook.md`.
 
 ## Workflow: Explain Code
 
@@ -71,7 +71,7 @@ Output:
 
 Do not rewrite code unless explicitly asked.
 
-Follow `.github/copilot-instructions.md`.
+Follow `.ai/core-instructions.md`.
 
 ## Workflow: Scout
 
@@ -89,7 +89,7 @@ Return:
 
 Do not modify files.
 
-Follow `.github/copilot-instructions.md`.
+Follow `.ai/core-instructions.md`.
 
 ## Workflow: Answer A Question
 
@@ -104,4 +104,4 @@ Answer the user's question with:
 - uncertainty called out explicitly
 - next steps only when useful
 
-Follow `.github/copilot-instructions.md` and `.github/skills/planning-governance/references/workflow-playbook.md`.
+Follow `.ai/core-instructions.md` and `.claude/skills/planning-governance/references/workflow-playbook.md`.

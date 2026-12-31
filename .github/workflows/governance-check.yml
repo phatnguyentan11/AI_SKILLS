@@ -20,15 +20,15 @@ jobs:
         shell: pwsh
         env:
           AI_GOVERNANCE_STRICT: "1"
-        run: pwsh -File .github/scripts/pre-push-governance-check.ps1 -Mode Strict
+        run: pwsh -File .ai/scripts/pre-push-governance-check.ps1 -Mode Strict
 
       - name: Lint skills/agents
         shell: pwsh
-        run: pwsh -File .github/scripts/lint-skills.ps1
+        run: pwsh -File .ai/scripts/lint-skills.ps1
 
-      - name: Claude Code copy matches the source
+      - name: Copilot and Claude Code copies match the source
         shell: pwsh
-        run: pwsh -File .github/scripts/sync-claude.ps1 -Check
+        run: pwsh -File .ai/scripts/sync-ai.ps1 -Check -Target All
 
       - name: Plan gate check (BR-GATE-001)
         shell: pwsh
@@ -41,27 +41,27 @@ jobs:
           $base = "HEAD^1"
           [string[]]$changedFiles = @(git -c core.quotepath=false diff --name-only "$base" HEAD)
           if ($changedFiles.Count -gt 0) {
-            pwsh -File .github/scripts/plan-gate-check.ps1 -Mode $mode -BaseRef $base -StagedFiles ($changedFiles -join ",")
+            pwsh -File .ai/scripts/plan-gate-check.ps1 -Mode $mode -BaseRef $base -StagedFiles ($changedFiles -join ",")
           } else {
             Write-Host "[plan-gate] No changed files detected in CI context. Skipping."
           }
 
       - name: Agent hook self-test
         shell: pwsh
-        run: pwsh -File .github/scripts/tests/governance-selftest.ps1
+        run: pwsh -File .ai/scripts/tests/governance-selftest.ps1
 
       - name: Approval hook tests
         shell: pwsh
-        run: pwsh -File .github/scripts/tests/approved-rule.Tests.ps1
+        run: pwsh -File .ai/scripts/tests/approved-rule.Tests.ps1
 
       - name: Lint tests
         shell: pwsh
-        run: pwsh -File .github/scripts/tests/lint-skills.Tests.ps1
+        run: pwsh -File .ai/scripts/tests/lint-skills.Tests.ps1
 
-      - name: Claude sync tests
+      - name: Sync tests
         shell: pwsh
-        run: pwsh -File .github/scripts/tests/sync-claude.Tests.ps1
+        run: pwsh -File .ai/scripts/tests/sync-ai.Tests.ps1
 
       - name: Plan gate behavioral tests
         shell: pwsh
-        run: pwsh -File .github/scripts/tests/plan-gate.Tests.ps1
+        run: pwsh -File .ai/scripts/tests/plan-gate.Tests.ps1

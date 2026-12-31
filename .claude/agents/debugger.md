@@ -8,7 +8,7 @@ skills:
 maxTurns: 30
 ---
 
-<!-- Generated from .github/agents/debugger.agent.md by .github/scripts/sync-claude.ps1. Do not edit: change the source and run the script. -->
+<!-- Generated from .ai/agents/debugger.agent.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
 
 # Debugger Agent
 
@@ -33,7 +33,7 @@ Output:
 - verification path
 - unresolved questions
 
-Follow `.github/copilot-instructions.md`, `.github/skills/planning-governance/references/workflow-playbook.md`, and `.github/skills/system-analysis/references/codebase-analysis-playbook.md`.
+Follow `.ai/core-instructions.md`, `.claude/skills/planning-governance/references/workflow-playbook.md`, and `.claude/skills/system-analysis/references/codebase-analysis-playbook.md`.
 
 ## Operating limits
 
@@ -43,4 +43,4 @@ Tools and skills are declared in the YAML header and enforced by the client.
 - Use a separate git worktree for edits that touch PII paths, migrations, or more than 10 files.
 - Subagents, permission bypass, and edits without `APPROVED` are blocked.
 
-See `.github/governance/agent-runtime-policy.md`.
+See `.ai/governance/agent-runtime-policy.md`.

@@ -6,7 +6,7 @@ version: 1.0.0
 last_reviewed: 2026-12-31
 ---
 
-<!-- Generated from .github/skills/testing-verification/SKILL.md by .github/scripts/sync-claude.ps1. Do not edit: change the source and run the script. -->
+<!-- Generated from .ai/skills/testing-verification/SKILL.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
 
 # Testing Verification
 
@@ -46,4 +46,4 @@ Output:
 
 Prefer real tests. Do not suggest bypassing failures.
 
-Follow `.github/copilot-instructions.md` and `.github/skills/planning-governance/references/workflow-playbook.md`.
+Follow `.ai/core-instructions.md` and `.claude/skills/planning-governance/references/workflow-playbook.md`.

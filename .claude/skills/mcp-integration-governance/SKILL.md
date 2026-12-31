@@ -6,7 +6,7 @@ version: 1.0.0
 last_reviewed: 2026-12-31
 ---
 
-<!-- Generated from .github/skills/mcp-integration-governance/SKILL.md by .github/scripts/sync-claude.ps1. Do not edit: change the source and run the script. -->
+<!-- Generated from .ai/skills/mcp-integration-governance/SKILL.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
 
 # MCP Integration Governance
 
@@ -60,4 +60,4 @@ For database context, use `/db-schema-context` and schema metadata only.
 
 For internal documentation or old project knowledge, use a registered internal search server if one is enabled; otherwise ask the user to paste a sanitized excerpt.
 
-Follow `.github/copilot-instructions.md`, `.github/governance/manual-tooling-guide.md`, `.github/governance/azure-devops-mcp-playbook.md`, and `.github/skills/mcp-integration-governance/SKILL.md`.
+Follow `.ai/core-instructions.md`, `.ai/governance/manual-tooling-guide.md`, `.ai/governance/azure-devops-mcp-playbook.md`, and `.claude/skills/mcp-integration-governance/SKILL.md`.

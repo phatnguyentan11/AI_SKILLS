@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
     Converts a .docx/.docm document to Markdown without Python, pandoc, or Word.

@@ -6,6 +6,8 @@ version: 1.0.0
 last_reviewed: 2026-12-31
 ---
 
+<!-- Generated from .ai/skills/root-cause-debugging/SKILL.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
+
 # Root Cause Debugging
 
 ## When To Use
@@ -45,4 +47,4 @@ Process:
 
 Do not weaken tests, hide errors, or fake data just to pass.
 
-Follow `.github/copilot-instructions.md`, `.github/skills/planning-governance/references/workflow-playbook.md`, `.github/skills/system-analysis/references/codebase-analysis-playbook.md`, and `.github/governance/manual-tooling-guide.md`.
+Follow `.github/copilot-instructions.md`, `.github/skills/planning-governance/references/workflow-playbook.md`, `.github/skills/system-analysis/references/codebase-analysis-playbook.md`, and `.ai/governance/manual-tooling-guide.md`.

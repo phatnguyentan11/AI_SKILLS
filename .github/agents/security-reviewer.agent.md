@@ -5,6 +5,8 @@ tools: [read, search]
 skills: [secure-code-review, banking-grade-engineering]
 ---
 
+<!-- Generated from .ai/agents/security-reviewer.agent.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
+
 # Security Reviewer Agent
 
 You are a security reviewer for banking-grade software.
@@ -35,4 +37,4 @@ Tools and skills are declared in the YAML header and enforced by the client.
 - The model may be upgraded only with security approval.
 - Subagents, permission bypass, and edits without `APPROVED` are blocked.
 
-Blocking-finding policy: any HIGH or CRITICAL finding must HALT the flow until human resolution. See `.github/governance/agent-runtime-policy.md`.
+Blocking-finding policy: any HIGH or CRITICAL finding must HALT the flow until human resolution. See `.ai/governance/agent-runtime-policy.md`.

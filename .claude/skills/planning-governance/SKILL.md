@@ -6,7 +6,7 @@ version: 1.0.0
 last_reviewed: 2026-12-31
 ---
 
-<!-- Generated from .github/skills/planning-governance/SKILL.md by .github/scripts/sync-claude.ps1. Do not edit: change the source and run the script. -->
+<!-- Generated from .ai/skills/planning-governance/SKILL.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
 
 # Planning Governance
 
@@ -55,7 +55,7 @@ Do not implement during planning. Implementation starts only after the user repl
 
 ### Update existing plan
 
-If a plan folder already exists for this task under `.github/plans/`:
+If a plan folder already exists for this task under `.ai/plans/`:
 
 - **Do not create a new folder.** Edit files inside the existing folder.
 - Update `00-overview.md` for scope, risk, rollback, approvals, or unresolved question changes.
@@ -63,7 +63,7 @@ If a plan folder already exists for this task under `.github/plans/`:
 - Append a `## Plan Update <N> (<UTC-timestamp>)` section to `00-overview.md` listing what changed.
 - Never discard existing content.
 
-Follow `.github/copilot-instructions.md`, `.github/skills/planning-governance/references/workflow-playbook.md`, and `.github/skills/system-analysis/references/codebase-analysis-playbook.md`.
+Follow `.ai/core-instructions.md`, `.claude/skills/planning-governance/references/workflow-playbook.md`, and `.claude/skills/system-analysis/references/codebase-analysis-playbook.md`.
 
 ## Workflow: Banking Grade Plan
 
@@ -83,9 +83,9 @@ Create a plan with:
 - implementation phases
 - test and verification commands
 - line-by-line review checklist
-- docs base updates required in `.github/docs/`
+- docs base updates required in `.ai/docs/`
 - unresolved questions and approvals needed
 
 Do not implement while planning.
 
-Follow `.github/copilot-instructions.md` and `.github/instructions/banking-grade-engineering.instructions.md`.
+Follow `.ai/core-instructions.md` and `.claude/rules/banking-grade-engineering.md`.

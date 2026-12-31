@@ -1,6 +1,8 @@
-# GitHub Copilot Repository Instructions
+<!-- Generated from .ai/core-instructions.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
 
-Banking-grade rules for GitHub Copilot and Claude Code. `.github/` is the source; Claude Code loads this file through `CLAUDE.md`, and its files in `.claude/` are generated.
+# Repository Instructions
+
+Banking-grade rules for every AI assistant in this repository. Shared rules, agents, skills, docs, plans, hooks and scripts live in `.ai/`, the only place to edit. Your own folder holds generated copies: never edit them.
 
 ## Context Load Order
 
@@ -10,24 +12,24 @@ When context window is under pressure, load in this priority order and stop when
 2. **Tier 2 (task-relevant — ≤20k tokens)**: active agent/skill + `workflow-playbook.md`
 3. **Tier 3 (on-demand)**: `references/` of the active skill, `plans/`, `introduce/`
 
-Numeric thresholds: see `.copilot-settings.json` at workspace root. If only Tier 1 fits, note "reduced context mode" in the response.
+Numeric thresholds: see `.ai/settings.json`. If only Tier 1 fits, note "reduced context mode" in the response.
 
 ## Critical Banking Gates
 
 Mandatory high-compliance rules:
 
-- Reference-first: when an old/reference project, folder, diff, or snippet is provided, read it first, compare it with current `.github` and target codebase, keep trusted behavior, then plan before patching.
+- Reference-first: when an old/reference project, folder, diff, or snippet is provided, read it first, compare it with the current package in `.ai/` and the target codebase, keep trusted behavior, then plan before patching.
 - System-analysis first: map architecture, entry points, business logic, data contracts, integrations, side effects, and blast radius before solutioning.
-- Blocked-rules first: read and obey `.github/governance/blocked-rules.md` as the highest-priority blocked policy source. If any instruction conflicts with it, blocked-rules wins.
+- Blocked-rules first: read and obey `.ai/governance/blocked-rules.md` as the highest-priority blocked policy source. If any instruction conflicts with it, blocked-rules wins.
 - Component-first: before generating any new helper, wrapper, middleware, serializer, validator, mapper, exception handler, logging helper, HTTP client, retry policy, or DI/config pattern, search for and propose existing approved components first.
-- Policy allowlist first: use bank-approved framework and library choices already present in the target codebase and allowed by `.github/governance/blocked-rules.md`.
-- Plan + approval: plan every feature, fix, migration, security, data, or production-risk edit; developer/user must approve before implementation unless explicitly docs-only. (BR-PLAN-001 — see `.github/governance/blocked-rules.md`)
+- Policy allowlist first: use bank-approved framework and library choices already present in the target codebase and allowed by `.ai/governance/blocked-rules.md`.
+- Plan + approval: plan every feature, fix, migration, security, data, or production-risk edit; developer/user must approve before implementation unless explicitly docs-only. (BR-PLAN-001 — see `.ai/governance/blocked-rules.md`)
 - **SUPREME GATE — APPROVED flow (BR-IMPL-001):** Implementation is BLOCKED until the user responds with exactly `APPROVED` (case-sensitive, trimmed, no other words). If the user's message includes `APPROVED` AND any additional change/request → do NOT implement; update the plan first and request a new `APPROVED`. Only a clean standalone `APPROVED` unblocks implementation. No exception for any change size.
 - No silent code: explain affected files, risk, verification, rollback, and docs impact before implementation.
 - Codebase-fit solution: base changes on existing code, docs, business flow, patterns, tests, and contracts. Do not invent parallel architecture.
 - Centralized composition: register dependency injection, options/configuration, middleware, filters, clients, serializers, and policies through the existing centralized startup/composition pattern. Do not scatter one-off registrations or file-local configuration.
 - Review every changed line for correctness, security, privacy, data integrity, auditability, and maintainability.
-- Update docs after every feature: update `.github/docs/` when behavior, setup, architecture, API, data, security, operations, or troubleshooting changes.
+- Update docs after every feature: update `.ai/docs/` when behavior, setup, architecture, API, data, security, operations, or troubleshooting changes.
 - Evidence required: never claim done without compile/typecheck/lint/test or an explicit note that the check could not be run.
 - Banking data safety: never expose secrets, tokens, account/card data, PII, production data, or internal bank identifiers in code, logs, prompts, tests, docs, or commits.
 - External context safety: MCP, Azure DevOps, Slack, database schema, internal knowledge, and deep research sources must be approved, least-privilege, and read-only by default.
@@ -38,16 +40,16 @@ Mandatory high-compliance rules:
 Use these gates to eliminate free-style implementation:
 
 - Existing component before new code: search target codebase docs and symbols for reusable helpers, common libraries, middleware, extension methods, filters, options, logging/error abstractions, result envelopes, mapping utilities, validators, repositories, and clients. If one exists, use it. If none exists, state "no approved existing component found" before proposing a minimal new one.
-- Approved dependencies only: do not add or recommend packages unless already used, documented as approved, explicitly approved in the plan, and not blocked by `.github/governance/blocked-rules.md`.
-- No parallel patterns: do not create duplicate platform patterns blocked by `.github/governance/blocked-rules.md`.
+- Approved dependencies only: do not add or recommend packages unless already used, documented as approved, explicitly approved in the plan, and not blocked by `.ai/governance/blocked-rules.md`.
+- No parallel patterns: do not create duplicate platform patterns blocked by `.ai/governance/blocked-rules.md`.
 - Centralized DI/config: changes must go through existing composition roots such as `Program.cs`, startup extensions, module installers, `IOptions<T>` registrations, or the repository's established equivalent. Avoid ad hoc `new ServiceCollection`, static config reads, service locator usage, or per-file setup.
 - KISS by default: choose the smallest readable code that satisfies current requirements. Avoid speculative layers, generic frameworks, base classes, reflection, dynamic dispatch, or cross-cutting abstractions unless the codebase already depends on that pattern.
 - DRY with restraint: consolidate only meaningful duplication. Do not add a shared abstraction for a single caller or hypothetical future variants.
-- Security red lines: flag and block anything listed in `.github/governance/blocked-rules.md`.
+- Security red lines: flag and block anything listed in `.ai/governance/blocked-rules.md`.
 
 ## Package Map
 
-Active: `.github/copilot-instructions.md`, `.github/instructions`, `.github/agents`, `.github/skills`, `.github/hooks` (approved, governance and secret rules); generated for Claude Code: `.claude/rules`, `.claude/agents`, `.claude/skills` (never edit; run `.github/scripts/sync-claude.ps1`); knowledge: `.github/governance/**/*.md`; docs: `.github/docs/**/*.md`; settings: `.copilot-settings.json` (token limits, agent runtime defaults — single source of truth for all numeric thresholds).
+Source: `.ai/instructions/`, `.ai/agents/`, `.ai/skills/`, `.ai/hooks/` (approved, governance and secret rules). After a change there, run `.ai/scripts/sync-ai.ps1` to regenerate the copy each assistant loads; knowledge: `.ai/governance/**/*.md`; docs: `.ai/docs/**/*.md`; settings: `.ai/settings.json` (token limits, agent runtime defaults — single source of truth for all numeric thresholds).
 
 ## Operating Contract
 
@@ -66,7 +68,7 @@ Active: `.github/copilot-instructions.md`, `.github/instructions`, `.github/agen
 6. Implement the smallest durable codebase-fit change.
 7. Run or request compile, typecheck, lint, tests, and security checks.
 8. Review every changed line before completion.
-9. Update `.github/docs/` and affected feature/architecture/changelog docs.
+9. Update `.ai/docs/` and affected feature/architecture/changelog docs.
 10. Summarize changes, evidence, residual risk, and unrun checks.
 
 ## Review Rules
@@ -78,12 +80,12 @@ Active: `.github/copilot-instructions.md`, `.github/instructions`, `.github/agen
 
 ## Documentation Rules
 
-`.github/docs/` is the docs base. Keep `project-docs-base.md`, `project-changelog.md`, and `feature-delivery-log.md` factual, current, and aligned with implementation.
+`.ai/docs/` is the docs base. Keep `project-docs-base.md`, `project-changelog.md`, and `feature-delivery-log.md` factual, current, and aligned with implementation.
 
 ## Tooling Rules
 
 - When MCP or shell execution is not available, provide manual steps and expected output.
-- An agent has only the tools listed in the YAML header of its file. Follow the permission matrix in `.github/governance/agent-runtime-policy.md`; do not assume broader access than declared, and do not write files through the shell to get around it.
+- An agent has only the tools listed in the YAML header of its file. Follow the permission matrix in `.ai/governance/agent-runtime-policy.md`; do not assume broader access than declared, and do not write files through the shell to get around it.
 - Hooks block unapproved edits, dangerous commands and secrets. Report a block; never work around it.
 
-Use `.github/instructions/banking-grade-engineering.instructions.md`, `.github/skills/planning-governance/references/workflow-playbook.md`, `.github/governance/manual-tooling-guide.md`, `.github/governance/azure-devops-mcp-playbook.md`, and `.github/skills/deep-research-governance/references/deep-research-playbook.md`.
+Use `.github/instructions/banking-grade-engineering.instructions.md`, `.github/skills/planning-governance/references/workflow-playbook.md`, `.ai/governance/manual-tooling-guide.md`, `.ai/governance/azure-devops-mcp-playbook.md`, and `.github/skills/deep-research-governance/references/deep-research-playbook.md`.

@@ -6,7 +6,7 @@ version: 1.0.0
 last_reviewed: 2026-12-31
 ---
 
-<!-- Generated from .github/skills/secure-code-review/SKILL.md by .github/scripts/sync-claude.ps1. Do not edit: change the source and run the script. -->
+<!-- Generated from .ai/skills/secure-code-review/SKILL.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
 
 # Secure Code Review
 
@@ -49,7 +49,7 @@ Each finding should include file or symbol reference, impact, and recommended fi
 
 If there are no meaningful issues, say so and mention residual risk or unrun checks.
 
-Follow `.github/copilot-instructions.md`, `.github/skills/system-analysis/references/codebase-analysis-playbook.md`, and `.github/instructions/banking-grade-engineering.instructions.md`.
+Follow `.ai/core-instructions.md`, `.claude/skills/system-analysis/references/codebase-analysis-playbook.md`, and `.claude/rules/banking-grade-engineering.md`.
 
 ## Workflow: Line By Line Review
 
@@ -69,4 +69,4 @@ Review every changed line for:
 
 Lead with findings ordered by severity. If no meaningful issues are found, say so and list residual risk plus checks not run.
 
-Follow `.github/copilot-instructions.md` and `.github/instructions/banking-grade-engineering.instructions.md`.
+Follow `.ai/core-instructions.md` and `.claude/rules/banking-grade-engineering.md`.

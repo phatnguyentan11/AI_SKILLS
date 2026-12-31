@@ -9,7 +9,7 @@ skills:
 maxTurns: 20
 ---
 
-<!-- Generated from .github/agents/planner.agent.md by .github/scripts/sync-claude.ps1. Do not edit: change the source and run the script. -->
+<!-- Generated from .ai/agents/planner.agent.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
 
 # Planner Agent
 
@@ -34,7 +34,7 @@ Always decompose the plan into **phases** (minimum 2, no maximum). Write output 
 ### Folder naming
 
 ```
-.github/plans/<UTC-yyyymmdd-HHMMSS>-<branch-slug>/
+.ai/plans/<UTC-yyyymmdd-HHMMSS>-<branch-slug>/
 ```
 
 - Timestamp: UTC at the moment of plan creation.
@@ -83,15 +83,15 @@ Always decompose the plan into **phases** (minimum 2, no maximum). Write output 
 ## Verification commands
 
 ```powershell
-pwsh -File .github/scripts/lint-skills.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .github/scripts/pre-push-governance-check.ps1 -Mode Warn
+powershell -NoProfile -ExecutionPolicy Bypass -File .ai/scripts/lint-skills.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .ai/scripts/pre-push-governance-check.ps1 -Mode Warn
 ```
 ````
 
 ## Docs updates
 
-- `.github/docs/project-changelog.md`
-- `.github/docs/feature-delivery-log.md`
+- `.ai/docs/project-changelog.md`
+- `.ai/docs/feature-delivery-log.md`
 
 ## Approvals needed
 
@@ -167,7 +167,7 @@ Or describe any changes needed — the plan will be updated in-place.
 
 **HALT** — wait for user response:
 
-- `APPROVED` (exact, case-sensitive, trimmed, no other words) → done. Remind the user to run `pwsh .github/scripts/approve-plan.ps1 -PlanSlug <slug>` to stamp the approval artifact. Hand off plan folder path to `/implement`.
+- `APPROVED` (exact, case-sensitive, trimmed, no other words) → done. Remind the user to run `powershell -NoProfile -ExecutionPolicy Bypass -File .ai/scripts/approve-plan.ps1 -PlanSlug <slug>` (`pwsh` on macOS/Linux) to stamp the approval artifact. Hand off plan folder path to `/implement`.
 - `CANCEL` → append `## CANCELLED (<UTC-timestamp>)` to `00-overview.md`, stop.
 - Anything else (including `APPROVED` with additional text) → **update loop**:
   1. Extract requested changes from user message.
@@ -193,14 +193,14 @@ Keep `approved` until the merge: the CI gate accepts only an approved, stamped p
 This closes the plan lifecycle and allows plan-gate-check.ps1 to correctly identify that
 this plan is no longer an active approval — preventing it from satisfying future gate checks.
 
-Follow `.github/copilot-instructions.md`, `.github/skills/planning-governance/references/workflow-playbook.md`, `.github/skills/system-analysis/references/codebase-analysis-playbook.md`, and `.github/instructions/banking-grade-engineering.instructions.md`.
+Follow `.ai/core-instructions.md`, `.claude/skills/planning-governance/references/workflow-playbook.md`, `.claude/skills/system-analysis/references/codebase-analysis-playbook.md`, and `.claude/rules/banking-grade-engineering.md`.
 
 ## Operating limits
 
 Tools and skills are declared in the YAML header and enforced by the client.
 
 - maxTurns: 20
-- Edit only plan files under `.github/plans/`.
+- Edit only plan files under `.ai/plans/`.
 - Subagents, permission bypass, and edits without `APPROVED` are blocked.
 
-Gate: planner writes plan files to `.github/plans/<ts>-<slug>/` (folder with `00-overview.md` + phase files) and HALTs for a clean `APPROVED`. See `.github/governance/agent-runtime-policy.md`.
+Gate: planner writes plan files to `.ai/plans/<ts>-<slug>/` (folder with `00-overview.md` + phase files) and HALTs for a clean `APPROVED`. See `.ai/governance/agent-runtime-policy.md`.

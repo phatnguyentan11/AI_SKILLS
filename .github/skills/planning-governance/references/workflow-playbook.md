@@ -14,7 +14,7 @@ Purpose: define the default delivery workflow for this standalone Copilot packag
 8. Run or request compile/typecheck/lint/tests and targeted security checks.
 9. Fix root-cause failures.
 10. Review every changed line for correctness, security, privacy, data integrity, docs, and backwards compatibility.
-11. Update `.github/docs/` after every feature or behavior change.
+11. Update `.ai/docs/` after every feature or behavior change.
 12. Summarize changed files, verification evidence, residual risk, and unrun checks.
 
 ## Planning Output

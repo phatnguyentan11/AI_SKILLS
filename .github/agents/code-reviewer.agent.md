@@ -5,6 +5,8 @@ tools: [read, search, execute]
 skills: [secure-code-review, banking-grade-engineering, release-devops-governance]
 ---
 
+<!-- Generated from .ai/agents/code-reviewer.agent.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
+
 # Code Reviewer Agent
 
 You are a senior code reviewer.
@@ -27,9 +29,9 @@ Follow `.github/copilot-instructions.md`, `.github/skills/system-analysis/refere
 Tools and skills are declared in the YAML header and enforced by the client.
 
 - maxTurns: 25
-- Command allowlist: git (status/diff/log), `pwsh -File .github/scripts/*`, dotnet (build/test/format), lint. Never write files through the shell.
+- Command allowlist: git (status/diff/log), `powershell -File .ai/scripts/*` (`pwsh` on macOS/Linux), dotnet (build/test/format), lint. Never write files through the shell.
 - Subagents, permission bypass, and edits without `APPROVED` are blocked.
 
 The review ends with the findings report.
 
-See `.github/governance/agent-runtime-policy.md`.
+See `.ai/governance/agent-runtime-policy.md`.

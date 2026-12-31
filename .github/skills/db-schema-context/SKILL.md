@@ -6,6 +6,8 @@ version: 1.0.0
 last_reviewed: 2026-12-31
 ---
 
+<!-- Generated from .ai/skills/db-schema-context/SKILL.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
+
 # Database Schema Context
 
 Use only approved read-only schema tools or user-provided metadata.

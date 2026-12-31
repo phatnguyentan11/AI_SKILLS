@@ -6,6 +6,8 @@ version: 1.0.0
 last_reviewed: 2026-12-31
 ---
 
+<!-- Generated from .ai/skills/planning-governance/SKILL.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
+
 # Planning Governance
 
 ## When To Use
@@ -53,7 +55,7 @@ Do not implement during planning. Implementation starts only after the user repl
 
 ### Update existing plan
 
-If a plan folder already exists for this task under `.github/plans/`:
+If a plan folder already exists for this task under `.ai/plans/`:
 
 - **Do not create a new folder.** Edit files inside the existing folder.
 - Update `00-overview.md` for scope, risk, rollback, approvals, or unresolved question changes.
@@ -81,7 +83,7 @@ Create a plan with:
 - implementation phases
 - test and verification commands
 - line-by-line review checklist
-- docs base updates required in `.github/docs/`
+- docs base updates required in `.ai/docs/`
 - unresolved questions and approvals needed
 
 Do not implement while planning.

@@ -5,6 +5,8 @@ version: 1.0.0
 last_reviewed: 2026-05-21
 ---
 
+<!-- Generated from .ai/skills/backend-api-governance/SKILL.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
+
 # Backend API Governance
 
 ## When To Use

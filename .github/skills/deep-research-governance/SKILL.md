@@ -6,6 +6,8 @@ version: 1.0.0
 last_reviewed: 2026-12-31
 ---
 
+<!-- Generated from .ai/skills/deep-research-governance/SKILL.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
+
 # Deep Research Governance
 
 ## When To Use

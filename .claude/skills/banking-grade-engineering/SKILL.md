@@ -5,7 +5,7 @@ version: 1.0.0
 last_reviewed: 2026-05-21
 ---
 
-<!-- Generated from .github/skills/banking-grade-engineering/SKILL.md by .github/scripts/sync-claude.ps1. Do not edit: change the source and run the script. -->
+<!-- Generated from .ai/skills/banking-grade-engineering/SKILL.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
 
 # Banking Grade Engineering
 
@@ -15,12 +15,12 @@ Use for all work unless the task is purely conversational and unrelated to code,
 
 ## Rules
 
-- Plan before dev. (BR-PLAN-001 — see `.github/governance/blocked-rules.md`)
+- Plan before dev. (BR-PLAN-001 — see `.ai/governance/blocked-rules.md`)
 - Treat customer, account, transaction, card, identity, credential, token, internal bank, and production data as sensitive.
 - Never place sensitive data in code, tests, prompts, screenshots, logs, docs, or commits.
 - Require rollback notes for production-impacting changes.
 - Review every changed line before completion.
-- Update `.github/docs/` after feature, fix, migration, security, data, or operational changes.
+- Update `.ai/docs/` after feature, fix, migration, security, data, or operational changes.
 - Report verification evidence and checks not run.
 
 ## Output Checklist

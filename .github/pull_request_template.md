@@ -22,8 +22,8 @@
 
 - [ ] `dotnet test` (or stack-equivalent) — paste result
 - [ ] `dotnet format --verify-no-changes`
-- [ ] `powershell -File .github/scripts/pre-push-governance-check.ps1`
-- [ ] `powershell -File .github/scripts/lint-skills.ps1`
+- [ ] `powershell -File .ai/scripts/pre-push-governance-check.ps1`
+- [ ] `powershell -File .ai/scripts/lint-skills.ps1`
 
 ## Security / privacy / data impact
 
@@ -38,8 +38,8 @@
 
 ## Docs updated
 
-- [ ] `.github/docs/project-changelog.md`
-- [ ] `.github/docs/feature-delivery-log.md`
+- [ ] `.ai/docs/project-changelog.md`
+- [ ] `.ai/docs/feature-delivery-log.md`
 - [ ] Other:
 
 ## Approvals required

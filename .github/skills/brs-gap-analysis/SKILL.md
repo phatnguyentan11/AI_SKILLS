@@ -3,6 +3,8 @@ name: brs-gap-analysis
 description: "Compare a BRS/CR document with the .NET source code and report what is Done, Partial, Missing or Unclear, with BRS cell citations and file:line evidence. Use when asked whether a BRS/CR/change has been fully implemented, what is still missing, or to build a requirement-to-code traceability matrix. Analysis only - never edits code."
 ---
 
+<!-- Generated from .ai/skills/brs-gap-analysis/SKILL.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
+
 # brs-gap-analysis
 
 ## When to use

@@ -23,7 +23,7 @@
     Output folder. Default: .artifacts/docx/<file name without extension> under the current directory.
 
 .EXAMPLE
-    powershell -File .github/skills/brs-document-reading/scripts/read-docx.ps1 -Path "docs/tasks/<task>/BRS/requirements.docx"
+    powershell -File .claude/skills/brs-document-reading/scripts/read-docx.ps1 -Path "docs/tasks/<task>/BRS/requirements.docx"
 #>
 [CmdletBinding()]
 param(

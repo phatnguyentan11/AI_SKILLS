@@ -4,7 +4,7 @@ description: Post a sanitized embed to a Discord channel via an incoming webhook
 argument-hint: "[pr_url, title, status, risk_class, summary]"
 ---
 
-<!-- Generated from .github/skills/discord-notify/SKILL.md by .github/scripts/sync-claude.ps1. Do not edit: change the source and run the script. -->
+<!-- Generated from .ai/skills/discord-notify/SKILL.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
 
 # discord-notify
 
@@ -16,7 +16,7 @@ Run on request, in parallel with (or as an alternative to) `teams-notify`. Sends
 
 1. Reads webhook URL from env `DISCORD_WEBHOOK_URL`. If absent, exits with `status=skipped` and no log output (silent skip).
 2. Builds a minimal Discord embed payload (single embed): `title`, `url` (PR link), `description` (sanitized summary), `color` (severity-derived), `fields` (Risk, Time UTC), `footer`, `timestamp`.
-3. Redacts before send: ANSI escape sequences, common secret patterns (PAN-like 13–19 digit runs, CVV 3–4 digit isolated tokens, bearer tokens, `xox[bap]-` Slack tokens, GitHub `gh[pousr]_` tokens, AWS `AKIA[0-9A-Z]{16}`, JWT triplets), email addresses (replaced with `<redacted-email>`), and anything matching the patterns in `.github/governance/blocked-rules.md` `BR-LOG-002/003`.
+3. Redacts before send: ANSI escape sequences, common secret patterns (PAN-like 13–19 digit runs, CVV 3–4 digit isolated tokens, bearer tokens, `xox[bap]-` Slack tokens, GitHub `gh[pousr]_` tokens, AWS `AKIA[0-9A-Z]{16}`, JWT triplets), email addresses (replaced with `<redacted-email>`), and anything matching the patterns in `.ai/governance/blocked-rules.md` `BR-LOG-002/003`.
 4. Truncates the payload to 4 KB (Discord embed `description` ≤ 280 chars in our policy; embed total ≤ 6000 by platform, but we cap at 4 KB JSON for parity with Teams).
 5. POSTs via `Invoke-RestMethod` to a Discord webhook host (allowlist: `discord.com`, `discordapp.com`, `ptb.discord.com`, `canary.discord.com`).
 6. Returns HTTP status code. Non-2xx (including Discord 429 rate-limit) is a warning, not a failure of the parent loop.
@@ -27,7 +27,7 @@ Run on request, in parallel with (or as an alternative to) `teams-notify`. Sends
 - Never send PR body content beyond the sanitized one-line summary.
 - Never include reviewer names, customer IDs, internal bank IDs, or secret-shaped strings.
 - Network egress is limited to the Discord webhook host derived from the env var; verified by URL regex before POST.
-- The accompanying script `scripts/post-discord.ps1` is the only place HTTP is performed. Covered by approved exception **EX-003** in `.github/governance/blocked-rules.md` (BR-SKILL-001).
+- The accompanying script `scripts/post-discord.ps1` is the only place HTTP is performed. Covered by approved exception **EX-003** in `.ai/governance/blocked-rules.md` (BR-SKILL-001).
 - Silent skip when env unset: no console output, no warning, no exit-code change. This is intentional.
 
 ## Inputs
@@ -47,8 +47,8 @@ Run on request, in parallel with (or as an alternative to) `teams-notify`. Sends
 ## References
 
 - `scripts/post-discord.ps1`
-- `.github/skills/teams-notify/SKILL.md` (parallel sibling)
-- `.github/governance/blocked-rules.md` (EX-003, BR-LOG-005)
+- `.claude/skills/teams-notify/SKILL.md` (parallel sibling)
+- `.ai/governance/blocked-rules.md` (EX-003, BR-LOG-005)
 - Discord Developer Docs: "Execute Webhook" endpoint.
 
 ## Workflow: Send From Chat
@@ -59,7 +59,7 @@ Tiny helper prompt. Delegates to the `discord-notify` skill.
 
 ### Input
 
-- **Required:** `pr_url` — the GitHub PR URL when `status=success`. When `status=failed|blocked`, may be any opaque label such as `local://.github/plans/<ts>-<slug>/00-overview.md` (max 512 chars).
+- **Required:** `pr_url` — the GitHub PR URL when `status=success`. When `status=failed|blocked`, may be any opaque label such as `local://.ai/plans/<ts>-<slug>/00-overview.md` (max 512 chars).
 - **Required:** `title` — short PR title (already sanitized by the conventional-commit step).
 - **Optional:** `status` — `success` (default) | `failed` | `blocked`. Drives embed title + color and relaxes `pr_url` validation when not `success`.
 - **Optional:** `risk_class` — `low` | `medium` | `high` | `regulated`. Default `low`.
@@ -80,7 +80,7 @@ Tiny helper prompt. Delegates to the `discord-notify` skill.
    - When `status=success` → must match `^https://github\.com/[^/]+/[^/]+/pull/\d+$`.
    - When `status=failed|blocked` → must be non-empty and ≤512 chars (opaque label allowed).
 2. Validate `risk_class` and `status` are in the allowlist; default `risk_class=low`, `status=success`.
-3. Invoke `pwsh -File .github/skills/discord-notify/scripts/post-discord.ps1 -PrUrl <pr_url> -Title <title> -RiskClass <risk_class> -Status <status> -Summary <summary> [-DryRun]`.
+3. Invoke `pwsh -File .claude/skills/discord-notify/scripts/post-discord.ps1 -PrUrl <pr_url> -Title <title> -RiskClass <risk_class> -Status <status> -Summary <summary> [-DryRun]`.
 4. Surface the script's exit code and HTTP status to the caller.
 
 ### Output
@@ -90,5 +90,5 @@ Tiny helper prompt. Delegates to the `discord-notify` skill.
 
 ### References
 
-- `.github/skills/teams-notify/SKILL.md` (parallel sibling)
-- `.github/governance/blocked-rules.md` (EX-003, BR-LOG-005)
+- `.claude/skills/teams-notify/SKILL.md` (parallel sibling)
+- `.ai/governance/blocked-rules.md` (EX-003, BR-LOG-005)

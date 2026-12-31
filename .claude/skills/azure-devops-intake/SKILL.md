@@ -6,7 +6,7 @@ version: 1.0.0
 last_reviewed: 2026-12-31
 ---
 
-<!-- Generated from .github/skills/azure-devops-intake/SKILL.md by .github/scripts/sync-claude.ps1. Do not edit: change the source and run the script. -->
+<!-- Generated from .ai/skills/azure-devops-intake/SKILL.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
 
 # Azure DevOps Intake
 
@@ -32,4 +32,4 @@ Then inspect `#codebase` and produce:
 
 Do not write to Azure DevOps, create branches, create PRs, update work item state, or queue pipelines without explicit approval.
 
-Follow `.github/governance/azure-devops-mcp-playbook.md`, `.github/skills/mcp-integration-governance/references/mcp-tool-registry.template.md`, and `.github/copilot-instructions.md`.
+Follow `.ai/governance/azure-devops-mcp-playbook.md`, `.claude/skills/mcp-integration-governance/references/mcp-tool-registry.template.md`, and `.ai/core-instructions.md`.

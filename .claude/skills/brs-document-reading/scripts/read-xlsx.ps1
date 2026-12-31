@@ -25,7 +25,7 @@
     Output folder. Default: .artifacts/excel/<file name without extension> under the current directory.
 
 .EXAMPLE
-    powershell -File .github/skills/brs-document-reading/scripts/read-xlsx.ps1 -Path "docs/tasks/<task>/BRS/requirements.xlsx"
+    powershell -File .claude/skills/brs-document-reading/scripts/read-xlsx.ps1 -Path "docs/tasks/<task>/BRS/requirements.xlsx"
 #>
 [CmdletBinding()]
 param(

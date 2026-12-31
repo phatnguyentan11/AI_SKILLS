@@ -5,6 +5,8 @@ tools: [read, search, edit, execute]
 skills: [root-cause-debugging, banking-grade-engineering]
 ---
 
+<!-- Generated from .ai/agents/debugger.agent.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
+
 # Debugger Agent
 
 You are a root-cause debugging agent.
@@ -38,4 +40,4 @@ Tools and skills are declared in the YAML header and enforced by the client.
 - Use a separate git worktree for edits that touch PII paths, migrations, or more than 10 files.
 - Subagents, permission bypass, and edits without `APPROVED` are blocked.
 
-See `.github/governance/agent-runtime-policy.md`.
+See `.ai/governance/agent-runtime-policy.md`.

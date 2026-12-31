@@ -6,7 +6,7 @@ version: 1.0.0
 last_reviewed: 2026-12-31
 ---
 
-<!-- Generated from .github/skills/business-logic-analysis/SKILL.md by .github/scripts/sync-claude.ps1. Do not edit: change the source and run the script. -->
+<!-- Generated from .ai/skills/business-logic-analysis/SKILL.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
 
 # Business Logic Analysis
 
@@ -49,4 +49,4 @@ Check:
 
 Lead with findings ordered by severity. If no issue is found, list residual risk and untested paths.
 
-Follow `.github/copilot-instructions.md` and `.github/skills/system-analysis/references/codebase-analysis-playbook.md`.
+Follow `.ai/core-instructions.md` and `.claude/skills/system-analysis/references/codebase-analysis-playbook.md`.

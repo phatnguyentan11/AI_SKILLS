@@ -6,7 +6,7 @@ version: 1.0.0
 last_reviewed: 2026-12-31
 ---
 
-<!-- Generated from .github/skills/db-schema-context/SKILL.md by .github/scripts/sync-claude.ps1. Do not edit: change the source and run the script. -->
+<!-- Generated from .ai/skills/db-schema-context/SKILL.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
 
 # Database Schema Context
 
@@ -37,4 +37,4 @@ Produce:
 - tests and verification suggestions
 - unknowns
 
-Follow `.github/skills/database-data-integrity/SKILL.md` and `.github/skills/mcp-integration-governance/SKILL.md`.
+Follow `.claude/skills/database-data-integrity/SKILL.md` and `.claude/skills/mcp-integration-governance/SKILL.md`.

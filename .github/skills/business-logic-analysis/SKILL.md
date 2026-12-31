@@ -6,6 +6,8 @@ version: 1.0.0
 last_reviewed: 2026-12-31
 ---
 
+<!-- Generated from .ai/skills/business-logic-analysis/SKILL.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
+
 # Business Logic Analysis
 
 ## When To Use

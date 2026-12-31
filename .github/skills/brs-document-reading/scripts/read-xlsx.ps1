@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
     Converts every sheet of an .xlsx/.xlsm workbook to TSV plus an index, without Python or Excel.

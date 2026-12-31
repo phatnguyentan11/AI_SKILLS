@@ -8,7 +8,7 @@ skills:
 maxTurns: 25
 ---
 
-<!-- Generated from .github/agents/tester.agent.md by .github/scripts/sync-claude.ps1. Do not edit: change the source and run the script. -->
+<!-- Generated from .ai/agents/tester.agent.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
 
 # Tester Agent
 
@@ -30,7 +30,7 @@ Output:
 - recommended fixes
 - residual risk
 
-Follow `.github/copilot-instructions.md`, `.github/skills/planning-governance/references/workflow-playbook.md`, and `.github/governance/manual-tooling-guide.md`.
+Follow `.ai/core-instructions.md`, `.claude/skills/planning-governance/references/workflow-playbook.md`, and `.ai/governance/manual-tooling-guide.md`.
 
 ## Operating limits
 
@@ -41,4 +41,4 @@ Tools and skills are declared in the YAML header and enforced by the client.
 - Use a separate git worktree when tests change many files.
 - Subagents, permission bypass, and edits without `APPROVED` are blocked.
 
-Network allowlist: localhost only. See `.github/governance/agent-runtime-policy.md`.
+Network allowlist: localhost only. See `.ai/governance/agent-runtime-policy.md`.

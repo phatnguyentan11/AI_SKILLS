@@ -3,7 +3,7 @@ name: brs-document-reading
 description: "Read BRS/requirement documents in .xlsx/.xlsm/.docx/.docm without Python: converts every Excel sheet to TSV + index and Word documents to Markdown using bundled PowerShell scripts (built-in .NET only). Use whenever a task references an Excel or Word file (BRS, SRS, API spec sheet, change history, Q&A). Never use Python, openpyxl, pandas or markitdown."
 ---
 
-<!-- Generated from .github/skills/brs-document-reading/SKILL.md by .github/scripts/sync-claude.ps1. Do not edit: change the source and run the script. -->
+<!-- Generated from .ai/skills/brs-document-reading/SKILL.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
 
 # brs-document-reading
 
@@ -24,8 +24,8 @@ Any time the user points at a `.xlsx`, `.xlsm`, `.docx` or `.docm` file to read,
 1. Convert (run from the repo root; quote paths with spaces):
 
    ```powershell
-   powershell -NoProfile -File .github/skills/brs-document-reading/scripts/read-xlsx.ps1 -Path "<file>.xlsx"
-   powershell -NoProfile -File .github/skills/brs-document-reading/scripts/read-docx.ps1 -Path "<file>.docx"
+   powershell -NoProfile -File .claude/skills/brs-document-reading/scripts/read-xlsx.ps1 -Path "<file>.xlsx"
+   powershell -NoProfile -File .claude/skills/brs-document-reading/scripts/read-docx.ps1 -Path "<file>.docx"
    ```
 
    Default output: `.artifacts/excel/<name>/` (`_index.md` + `NN_<sheet>.tsv`) or `.artifacts/docx/<name>/<name>.md`.
@@ -58,5 +58,5 @@ Any time the user points at a `.xlsx`, `.xlsm`, `.docx` or `.docm` file to read,
 
 ## References
 
-- `.github/governance/blocked-rules.md` (no outbound HTTP in skill scripts; PII rules)
-- `.github/skills/brs-gap-analysis/SKILL.md`
+- `.ai/governance/blocked-rules.md` (no outbound HTTP in skill scripts; PII rules)
+- `.claude/skills/brs-gap-analysis/SKILL.md`

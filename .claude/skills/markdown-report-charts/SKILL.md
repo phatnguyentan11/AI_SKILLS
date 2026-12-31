@@ -3,7 +3,7 @@ name: markdown-report-charts
 description: "Write analysis/review/gap reports as Markdown with Mermaid charts and diagrams (pie, bar/line xychart, flowchart, sequence, gantt) that render on GitHub and in VS Code - no Python, no image generation. Use when the user asks for a report, summary document, review write-up, or a chart/diagram inside Markdown."
 ---
 
-<!-- Generated from .github/skills/markdown-report-charts/SKILL.md by .github/scripts/sync-claude.ps1. Do not edit: change the source and run the script. -->
+<!-- Generated from .ai/skills/markdown-report-charts/SKILL.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
 
 # markdown-report-charts
 

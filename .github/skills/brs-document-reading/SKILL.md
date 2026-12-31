@@ -3,6 +3,8 @@ name: brs-document-reading
 description: "Read BRS/requirement documents in .xlsx/.xlsm/.docx/.docm without Python: converts every Excel sheet to TSV + index and Word documents to Markdown using bundled PowerShell scripts (built-in .NET only). Use whenever a task references an Excel or Word file (BRS, SRS, API spec sheet, change history, Q&A). Never use Python, openpyxl, pandas or markitdown."
 ---
 
+<!-- Generated from .ai/skills/brs-document-reading/SKILL.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
+
 # brs-document-reading
 
 ## When to use
@@ -56,5 +58,5 @@ Any time the user points at a `.xlsx`, `.xlsm`, `.docx` or `.docm` file to read,
 
 ## References
 
-- `.github/governance/blocked-rules.md` (no outbound HTTP in skill scripts; PII rules)
+- `.ai/governance/blocked-rules.md` (no outbound HTTP in skill scripts; PII rules)
 - `.github/skills/brs-gap-analysis/SKILL.md`
