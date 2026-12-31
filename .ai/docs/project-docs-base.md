@@ -64,7 +64,7 @@ This package prioritizes system analysis before solutioning:
 
 ## Curated Skills
 
-The package includes 34 curated skills (full list: [skills-index.md](../governance/skills-index.md)), among them:
+The package includes 35 curated skills (full list: [skills-index.md](../governance/skills-index.md)), among them:
 
 - banking-grade engineering
 - system analysis
@@ -149,20 +149,21 @@ Agent hooks (`.ai/hooks/`): `approved-rule`, `governance-rule`, `secret-rule`. T
 
 ## Remaining Risks
 
-- No target application stack is known yet.
-- ASP.NET/.NET guidance is included but should be treated as conditional path guidance, not universal architecture.
+- The .NET and SQL skills assume .NET 8 and Dapper. A project on another stack must adjust their "Local overrides" block.
+- No audit log is written, and nothing measures whether an assistant follows the skills.
+- CI does not scan for card numbers and does not compare the MCP configuration with the registry.
 - Governance checks run in CI (`governance-check.yml`) or manually via `.ai/scripts/pre-push-governance-check.ps1`; there are no local git hooks. Agent hooks do not cover files written through shell commands.
 - The package ships without CODEOWNERS and cannot enforce branch protection; no second reviewer is mandatory.
-- Secret scanning and dependency checks are provided as local warning checks; target repositories still need CI enforcement if they require server-side gates.
+- CI fails on likely secrets in Strict mode, but it blocks a merge only when the target repository makes the check required in branch protection.
 - Human accountable review remains mandatory for regulated banking code.
 - External connectors such as Azure DevOps, Slack, database schema readers, private knowledge sources, and Deep Research require enterprise approval before use.
 
 ## Required Target-Repo Hardening
 
 - Add CODEOWNERS when the target project has more than one maintainer.
-- Enable branch protection and server-side CI later if the target repository needs enforced gates beyond local warnings.
+- Enable branch protection and make `governance-check` a required check.
 - Add protected branch rules and mandatory human review.
-- Add stack-specific path instructions once the real codebase is known.
+- Adjust the .NET and SQL skills, or add path instructions, when the stack is not .NET 8 with Dapper.
 - Add project-specific business glossary, role matrix, API contracts, and system architecture docs in the target repository.
 - Add data-classification and logging standards specific to the bank.
 - Add project-specific MCP connector registry and knowledge source register after enterprise owners approve the tools.
@@ -175,7 +176,7 @@ Agent hooks (`.ai/hooks/`): `approved-rule`, `governance-rule`, `secret-rule`. T
 |---|---|---|
 | lint-skills.ps1 clean | 100% | Zero errors after any SKILL.md / agent / prompt edit. |
 | pre-push-governance-check.ps1 (Warn mode) | < 30 s | Governance scan on standard repo size. |
-| Agent hook response time | < 2 s per tool call | Three PowerShell hooks, no network calls. |
+| Agent hook response time | < 2 s per tool call | Three PowerShell hooks, no network calls. Target, not measured continuously. |
 | Secret false-positive rate | < 1% | Luhn validation reduces card-number FP. Tracked via IR-1 incidents. |
 
 ### SLO breach handling

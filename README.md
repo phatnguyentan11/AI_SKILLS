@@ -41,8 +41,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .ai\scripts\sync-ai.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .ai\scripts\pre-push-governance-check.ps1 -Mode Strict
 ```
 
-3. Đóng dấu plan bằng `approve-plan.ps1`, commit cả bản gốc và bản sinh ra và cập nhật [changelog](.ai/docs/project-changelog.md).
+3. Cập nhật [changelog](.ai/docs/project-changelog.md), đóng dấu plan bằng `approve-plan.ps1`, rồi commit cả bản gốc và bản sinh ra.
 
 ## Giới hạn
 
-Hook và CI không thay người review. Chúng không chặn được file ghi qua lệnh shell và không biết luật nghiệp vụ đúng hay sai.
+Hook và CI không thay người review. Chúng không chặn được file ghi qua lệnh shell và không biết luật nghiệp vụ đúng hay sai. Package không ghi audit log, CI không quét số thẻ.
+
+Skill .NET và SQL giả định project dùng .NET 8 và Dapper. Project khác stack: sửa phần "Local overrides" ở đầu các skill đó.

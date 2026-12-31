@@ -1,6 +1,6 @@
 # Project Changelog
 
-Semver changelog for this standalone `.github/` Copilot governance package. Update on every release-worthy change (feature, fix, security, breaking config).
+Semver changelog for this standalone governance package for GitHub Copilot and Claude Code (source in `.ai/`). Update on every release-worthy change (feature, fix, security, breaking config).
 
 ## Template
 
@@ -17,6 +17,24 @@ Semver changelog for this standalone `.github/` Copilot governance package. Upda
 
 ### Residual risk
 ```
+
+## [Unreleased] 2026-12-31 - Documentation matches the package
+
+### Changed
+
+- Controls that do not exist are no longer described as active: audit log, card-number scan in CI, MCP registry check in CI, automatic revocation of MCP entries, thresholds read from `.ai/settings.json`.
+- Usage guides include the plan stamp before a pull request, the project's own tests, and the right PowerShell version.
+- Docs-only edits: no formal plan, but `APPROVED` is still needed because the hook blocks every edit.
+- The .NET and SQL skills state their assumption: .NET 8 with Dapper.
+- Slides, counts (35 skills) and headings updated for both assistants.
+
+### Removed
+
+- Self-assessment score of 2026-05-19 in `system-overview.md`.
+
+### Residual risk
+
+- The gaps above are now documented, not closed.
 
 ## [Unreleased] 2026-12-31 - Approval, secret reads and test evidence
 

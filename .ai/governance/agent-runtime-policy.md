@@ -1,6 +1,6 @@
 # Agent Runtime Policy
 
-> **Numeric source of truth**: `.ai/settings.json`. Values in tables below are defaults; the settings file is the canonical reference.
+> **Numeric reference**: `.ai/settings.json`. The assistant reads it as guidance; no script or client reads it. Only `maxTurns` in an agent file takes effect, and only in Claude Code.
 
 Applies to every subagent declared in `.ai/agents/*.agent.md` and every Copilot/Claude/Cursor task that consumes them.
 
@@ -70,11 +70,7 @@ The client enforces the columns. The limits in brackets are policy: an agent tha
 
 ## Audit
 
-Every subagent invocation writes one JSONL record to `.artifacts/agent-audit.jsonl`:
-
-```
-{ "ts": "...", "agent": "...", "model": "...", "mcp": [...], "tools_used": [...], "turns": N, "exit": "..." }
-```
+Not implemented. No hook or script records agent activity, so this package gives no audit log. Evidence comes from the plan stamp, the delivery log, git history and the pull request. A project that needs an audit trail must collect it outside the package.
 
 ## Review
 

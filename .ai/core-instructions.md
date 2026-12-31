@@ -21,7 +21,7 @@ Mandatory high-compliance rules:
 - Blocked-rules first: read and obey `.ai/governance/blocked-rules.md` as the highest-priority blocked policy source. If any instruction conflicts with it, blocked-rules wins.
 - Component-first: before generating any new helper, wrapper, middleware, serializer, validator, mapper, exception handler, logging helper, HTTP client, retry policy, or DI/config pattern, search for and propose existing approved components first.
 - Policy allowlist first: use bank-approved framework and library choices already present in the target codebase and allowed by `.ai/governance/blocked-rules.md`.
-- Plan + approval: plan every feature, fix, migration, security, data, or production-risk edit; developer/user must approve before implementation unless explicitly docs-only. (BR-PLAN-001 — see `.ai/governance/blocked-rules.md`)
+- Plan + approval: plan every feature, fix, migration, security, data, or production-risk edit; developer/user must approve before implementation. Docs-only edits need no formal plan, but still a short summary and `APPROVED`, because the hook blocks every edit without it. (BR-PLAN-001 — see `.ai/governance/blocked-rules.md`)
 - **SUPREME GATE — APPROVED flow (BR-IMPL-001):** Implementation is BLOCKED until the user responds with exactly `APPROVED` (case-sensitive, trimmed, no other words). If the user's message includes `APPROVED` AND any additional change/request → do NOT implement; update the plan first and request a new `APPROVED`. Only a clean standalone `APPROVED` unblocks implementation. No exception for any change size.
 - Requirement confirmation (BR-REQ-001): never guess. Ask whenever something is unclear, restate the requirement, and repeat until the user confirms it is right. Then plan, wait for `APPROVED`, and do exactly that. Use `.ai/skills/requirement-clarification/SKILL.md`.
 - No business suggestions (BR-REQ-002): report missing, contradictory or unsafe business rules and ask; the user brings the answer from the business side. Technical options may be proposed.
@@ -50,7 +50,7 @@ Use these gates to eliminate free-style implementation:
 
 ## Package Map
 
-Source: `.ai/instructions/`, `.ai/agents/`, `.ai/skills/`, `.ai/hooks/` (approved, governance and secret rules). After a change there, run `.ai/scripts/sync-ai.ps1` to regenerate the copy each assistant loads; knowledge: `.ai/governance/**/*.md`; docs: `.ai/docs/**/*.md`; settings: `.ai/settings.json` (token limits, agent runtime defaults — single source of truth for all numeric thresholds).
+Source: `.ai/instructions/`, `.ai/agents/`, `.ai/skills/`, `.ai/hooks/` (approved, governance and secret rules). After a change there, run `.ai/scripts/sync-ai.ps1` to regenerate the copy each assistant loads; knowledge: `.ai/governance/**/*.md`; docs: `.ai/docs/**/*.md`; settings: `.ai/settings.json` (token limits, agent runtime defaults: guidance you read, not enforced by any script).
 
 ## Operating Contract
 

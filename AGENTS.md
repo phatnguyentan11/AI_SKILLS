@@ -11,7 +11,7 @@ Open standard ([agents.md](https://agents.md/)) read by GitHub Copilot, Claude C
 - Install or upgrade: `INSTALL.md` (the user asks an AI agent to do it).
 - Blocked rules (highest priority): `.ai/governance/blocked-rules.md`.
 - Plans (must approve before implement): `.ai/plans/` (format: `.ai/agents/planner.agent.md`).
-- Numeric settings (token limits, max turns, effort caps): `.ai/settings.json`.
+- Numeric guidance (token limits, max turns, effort caps): `.ai/settings.json`. No script enforces it.
 
 ## Default behavior
 

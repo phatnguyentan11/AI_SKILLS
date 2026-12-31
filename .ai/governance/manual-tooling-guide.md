@@ -41,7 +41,7 @@ Run manually (CI `governance-check.yml` runs it in Strict mode):
 
 It checks package structure, `SKILL.md` inventory, YAML frontmatter, likely secrets, and conditional .NET restore/build/format/test/dependency audit when a target repository contains `.sln` or `.csproj` files.
 
-## Claude Code Copy
+## Copilot And Claude Code Copies
 
 After changing instructions, agents or skills:
 

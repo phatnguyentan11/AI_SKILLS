@@ -27,7 +27,7 @@ Edit only test plans and evidence under `.artifacts/e2e/`. Use a separate git wo
 2. Sanity-checks file types (`*.png`, `*.zip` traces, `*.json` accessibility trees).
 3. Runs PII heuristic scan (regex for card-number, account-number, CMND/CCCD patterns) — abort if hit.
 4. Reports the sanitized artifact list with git SHA + branch + agent metadata.
-5. Writes audit JSONL to `.artifacts/agent-audit.jsonl`.
+5. Records the run (command, result, artifact paths) in `.ai/docs/feature-delivery-log.md`. No audit log is written automatically.
 
 ## Hard rules
 

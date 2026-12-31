@@ -12,7 +12,12 @@ Create a plan for: <yêu cầu> risk_class=<low|medium|high|regulated>
 /implement plan_file=.ai/plans/<timestamp>-<slug>/
 ```
 
-Flow: analyze → plan → **APPROVED** → implement → review → test → docs → báo cáo.
+```powershell
+# Bước 3: đóng dấu plan, rồi commit và mở PR (thiếu thì CI chặn)
+powershell -NoProfile -ExecutionPolicy Bypass -File .ai\scripts\approve-plan.ps1 -PlanSlug <timestamp>-<slug>
+```
+
+Flow: analyze → plan → **APPROVED** → implement → review → test → docs → báo cáo → đóng dấu plan → PR.
 
 ## Setup commands
 

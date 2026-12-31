@@ -1,6 +1,6 @@
 # Feature Delivery Log
 
-Use this log after every feature, fix, migration, architecture change, security change, operational change, or setup change to this standalone `.github/` package.
+Use this log after every feature, fix, migration, architecture change, security change, operational change, or setup change to this package.
 
 ## Template
 
@@ -9,7 +9,7 @@ Use this log after every feature, fix, migration, architecture change, security 
 
 ### Plan delta
 
-<link to the plan folder under .github/plans/<ts>-<slug>/ + one-paragraph summary>
+<link to the plan folder under .ai/plans/<ts>-<slug>/ + one-paragraph summary>
 
 ### Added
 
@@ -35,6 +35,32 @@ Use this log after every feature, fix, migration, architecture change, security 
 
 - <links>
 ```
+
+## 2026-12-31 - Documentation matches the package
+
+### Plan delta
+
+Documentation only, plan presented and approved in chat. Every document was compared with the hooks, scripts and CI.
+
+### Changed
+
+- 5 controls that do not exist are no longer described as active; usage guides include the plan stamp; docs-only wording matches the hook; counts, slides and headings updated
+
+### Removed
+
+- Self-assessment score of 2026-05-19 in `system-overview.md`
+
+### Security / privacy
+
+- No control changed. Known gaps are now stated: no audit log, no card-number scan and no MCP registry check in CI
+
+### Verification
+
+Windows PowerShell 5.1: hook self-test 67/67, approved-rule 87/87, secret-read 104/104, lint tests 46/46, sync tests 36/36, plan-gate 22/22; lint, sync `-Check` and Strict governance check passed. NOT RUN: Linux (CI runs the scripts there)
+
+### Rollback
+
+Revert the commit.
 
 ## 2026-12-31 - Approval, secret reads and test evidence
 

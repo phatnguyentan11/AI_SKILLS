@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Banking-grade AI Engineering · GitHub Copilot</title>
+    <title>Banking-grade AI Engineering · GitHub Copilot · Claude Code</title>
     <style>
       /* ═══════════════════════════════════════════════
    DESIGN SYSTEM — Dark Fintech Theme
@@ -756,21 +756,21 @@
           <h1 class="hero-title">
             <span class="gtxt">Banking-grade</span><br />AI Engineering<br />
             <span style="font-size: 0.62em; font-weight: 700; color: #7a9dbf"
-              >with GitHub Copilot</span
+              >with Copilot &amp; Claude Code</span
             >
           </h1>
           <p class="hero-sub">
             Chuẩn hóa cách dev dùng AI trong môi trường ngân hàng — từ Copilot
             autocomplete thành
             <strong style="color: #ddeeff">AI governance package</strong> có quy
-            trình, bảo mật và audit trail.
+            trình, bảo mật và bằng chứng.
           </p>
           <div class="hero-pills">
             <div class="hpill">
               <strong>Instructions</strong><span>Rule nền bắt buộc</span>
             </div>
             <div class="hpill">
-              <strong>Prompts + Agents</strong><span>Workflow chuẩn hóa</span>
+              <strong>Agents + Hooks</strong><span>Workflow chuẩn hóa</span>
             </div>
             <div class="hpill">
               <strong>Skills + Docs</strong><span>Năng lực + Context</span>
@@ -864,7 +864,7 @@
               </li>
               <li>
                 Nắm cấu trúc project:
-                <strong>instructions, prompts, agents, skills, docs</strong>
+                <strong>instructions, agents, skills, hooks, docs</strong>
               </li>
               <li>
                 Xem demo flow thực tế:
@@ -1531,7 +1531,7 @@
             <p class="slead">
               AI_SKILLS xây một lớp
               <strong style="color: #ddeeff">governance</strong> nằm ngay trong
-              repo, ép Copilot làm việc theo tiêu chuẩn banking.
+              repo, hướng Copilot và Claude Code theo chuẩn banking.
             </p>
             <div class="lstack">
               <div class="lrow l5">
@@ -2106,7 +2106,7 @@
           <div class="break-num">03</div>
           <div class="break-title">Project Architecture</div>
           <div class="break-sub">
-            Instructions · Prompts · Agents · Skills · Docs
+            Instructions · Agents · Skills · Hooks · Docs
           </div>
         </div>
         <div class="sfoot"><span>AI Agent Skill Prompt Project</span></div>
@@ -2231,7 +2231,7 @@
                 font-family="Segoe UI,sans-serif"
                 font-weight="700"
               >
-                agents/ ×9
+                agents/ ×7
               </text>
               <text
                 x="268"
@@ -2259,7 +2259,7 @@
                 font-family="Segoe UI,sans-serif"
                 font-weight="700"
               >
-                prompts/ ×21
+                hooks/ ×3
               </text>
               <text
                 x="268"
@@ -2268,7 +2268,7 @@
                 fill="#7a9dbf"
                 font-family="Segoe UI,sans-serif"
               >
-                workflow
+                chặn thật
               </text>
               <rect
                 x="36"
@@ -2287,7 +2287,7 @@
                 font-family="Segoe UI,sans-serif"
                 font-weight="700"
               >
-                skills/ ×15
+                skills/ ×35
               </text>
               <text
                 x="268"
@@ -2402,7 +2402,7 @@
             <div class="kicker">Lớp rule nền quan trọng nhất</div>
             <h2 class="stitle">
               <code style="font-size: 0.8em; color: #0ecfad"
-                >copilot-instructions.md</code
+                >core-instructions.md</code
               ><br />— luật nền toàn repo
             </h2>
             <ul class="blist sm">
@@ -2456,7 +2456,7 @@
                 font-family="Segoe UI,sans-serif"
                 font-weight="800"
               >
-                copilot-instructions.md
+                core-instructions.md
               </text>
               <rect
                 x="22"
@@ -2589,7 +2589,7 @@
                 fill="#7a9dbf"
                 font-family="Segoe UI,sans-serif"
               >
-                Rule này ép Copilot hoạt động như
+                Rule này hướng AI làm việc như
               </text>
               <text
                 x="180"
@@ -2977,7 +2977,7 @@
         </div>
         <div class="sbody full">
           <div>
-            <div class="kicker">Prompts · Skills · Docs</div>
+            <div class="kicker">Slash commands · Skills · Docs</div>
             <h2 class="stitle">
               Reusable workflows, deep capabilities và
               <span class="gtxt">AI context</span>
@@ -3052,7 +3052,7 @@
               </div>
             </div>
             <div class="callout">
-              Docs = nguồn context để Copilot hiểu team đang làm việc thế nào.
+              Docs = nguồn context để AI hiểu team đang làm việc thế nào.
               <strong>Docs tốt → AI output tốt hơn.</strong>
             </div>
           </div>
@@ -3650,7 +3650,7 @@
                   <li class="good">
                     Implement đúng convention, validation, audit log
                   </li>
-                  <li class="good">Review tự động trước khi tạo PR</li>
+                  <li class="good">Review bằng skill trước khi dev tạo PR</li>
                   <li class="good">Test coverage banking-specific risks</li>
                   <li class="good">Docs &amp; evidence đi kèm mỗi thay đổi</li>
                 </ul>
@@ -3768,7 +3768,7 @@
                 <div class="cc-title">GitHub Copilot</div>
                 <div class="cc-text" style="margin-bottom: 8px">
                   Tích hợp GitHub/VS Code · coding agent ·
-                  instructions/prompts/skills · phù hợp nhất nếu đã có license
+                  instructions/agents/skills · phù hợp nhất nếu đã có license
                 </div>
                 <span class="tag g">Khuyến nghị pilot</span>
               </div>
@@ -3861,7 +3861,7 @@
               <div class="ccard a">
                 <div class="cc-title">🚀 Onboarding speed</div>
                 <div class="cc-text">
-                  Dev mới hiểu flow nhanh hơn qua explain/analyze prompts
+                  Dev mới hiểu flow nhanh hơn qua skill system-analysis
                 </div>
               </div>
               <div class="ccard r">
@@ -3938,12 +3938,12 @@
                 <strong>ai có guardrails tốt hơn</strong>
               </li>
               <li>
-                AI_SKILLS = governance layer: Instructions + Prompts + Agents +
-                Skills + Docs
+                AI_SKILLS = governance layer: Instructions + Agents + Skills + Hooks +
+                Docs
               </li>
               <li>
                 Nhanh hơn nhưng vẫn có
-                <strong>rule · review · test · docs · audit trail</strong>
+                <strong>rule · review · test · docs · evidence</strong>
               </li>
               <li>Tận dụng Copilot license sẵn có — không cần đổi tool</li>
               <li>
