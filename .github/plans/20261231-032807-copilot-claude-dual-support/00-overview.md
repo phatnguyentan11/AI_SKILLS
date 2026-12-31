@@ -3,7 +3,7 @@
 | Field        | Value                                   |
 | ------------ | --------------------------------------- |
 | Run ID       | 20261231-032807-copilot-claude-dual-support |
-| Status       | draft                                   |
+| Status       | approved                                |
 | Risk class   | medium                                  |
 | Requested by | local                                   |
 | Max attempts | 3                                       |
@@ -70,3 +70,11 @@ powershell -File .github/scripts/pre-push-governance-check.ps1 -Mode Strict
 ## Unresolved questions
 
 - Azure DevOps, Playwright, Teams/Discord and the database engines in use were not confirmed, so all related content is kept.
+
+## Approved
+
+| Field       | Value                                                            |
+| ----------- | ---------------------------------------------------------------- |
+| Approved by | NORTH\phat.nguyentan11 |
+| Timestamp   | 2026-12-31 03:45:35 UTC |
+| Plan hash   | c893e0df4741893e00636f99f83fa91e840b1d6e751f776face72c5306ce6a7f |
