@@ -29,7 +29,7 @@
       T22 — Blocks an old approved plan that was moved from .github/plans/.
 
 .OUTPUTS
-    Writes PASS/FAIL lines to stdout. Exits 0 if all pass, 1 if any fail.
+    Writes FAIL lines and the total to stdout; -Verbose also lists the passing cases. Exits 0 if all pass, 1 if any fail.
 
 .EXAMPLE
     pwsh .ai/scripts/tests/plan-gate.Tests.ps1
@@ -137,7 +137,7 @@ function New-ApprovedRepo {
 function Assert-Exit {
     param([int]$Expected, [int]$Actual, [string]$Label)
     if ($Actual -eq $Expected) {
-        Write-Host "[PASS] $Label (exit $Actual)" -ForegroundColor Green
+        Write-Verbose "[PASS] $Label (exit $Actual)"
         $script:passed++
     } else {
         Write-Host "[FAIL] $Label - expected exit $Expected but got exit $Actual" -ForegroundColor Red
@@ -148,53 +148,53 @@ function Assert-Exit {
 # ── tests ─────────────────────────────────────────────────────────────────────
 
 # T01: No staged files → skip (exit 0)
-Write-Host "`n-- T01: No staged files"
+Write-Verbose "-- T01: No staged files"
 $exit = Invoke-Gate
 Assert-Exit 0 $exit "T01: No staged files -> skip"
 
 # T02: Docs-only staged files → skip (exit 0)
-Write-Host "`n-- T02: Docs-only staged files"
+Write-Verbose "-- T02: Docs-only staged files"
 $exit = Invoke-Gate -StagedFile "README.md" -Mode "Strict"
 Assert-Exit 0 $exit "T02: Docs-only staged files -> skip even in Strict mode"
 
 # T03: No plans directory → skip (exit 0)
-Write-Host "`n-- T03: No plans directory"
+Write-Verbose "-- T03: No plans directory"
 $nonExistentPath = Join-Path ([System.IO.Path]::GetTempPath()) "no-such-plans-$(New-Guid)"
 $exit = Invoke-Gate -StagedFile "src/foo.cs" -Mode "Strict" -PlansRoot $nonExistentPath
 Assert-Exit 0 $exit "T03: Non-existent plans dir -> skip"
 
 # T04: Approved plan exists + code staged → allow (exit 0)
-Write-Host "`n-- T04: Approved plan exists"
+Write-Verbose "-- T04: Approved plan exists"
 $approved = New-ApprovedRepo
 $exit = Invoke-Gate -StagedFile @("src/foo.cs", $approved.Changed) -Mode "Strict" -PlansRoot $approved.Dir
 Assert-Exit 0 $exit "T04: Approved plan -> allow"
 
 # T05: No approved plan, Warn mode → warn but allow (exit 0)
-Write-Host "`n-- T05: No approved plan, Warn mode"
+Write-Verbose "-- T05: No approved plan, Warn mode"
 $plan = New-TempPlan -Status "draft"
 $exit = Invoke-Gate -StagedFile "src/foo.cs" -Mode "Warn" -PlansRoot $plan.Dir
 Assert-Exit 0 $exit "T05: Draft plan, Warn mode -> exit 0"
 
 # T06: No approved plan, Strict mode → block (exit 2)
-Write-Host "`n-- T06: No approved plan, Strict mode"
+Write-Verbose "-- T06: No approved plan, Strict mode"
 $plan = New-TempPlan -Status "draft"
 $exit = Invoke-Gate -StagedFile "src/foo.cs" -Mode "Strict" -PlansRoot $plan.Dir
 Assert-Exit 2 $exit "T06: Draft plan, Strict mode -> exit 2"
 
 # T07: Draft plan → does not satisfy gate (exit 2 in Strict)
-Write-Host "`n-- T07: Draft plan only"
+Write-Verbose "-- T07: Draft plan only"
 $plan = New-TempPlan -Status "draft"
 $exit = Invoke-Gate -StagedFile "app.py" -Mode "Strict" -PlansRoot $plan.Dir
 Assert-Exit 2 $exit "T07: Draft plan does not satisfy gate"
 
 # T08: Implemented plan → does not satisfy gate (exit 2 in Strict)
-Write-Host "`n-- T08: Implemented plan only"
+Write-Verbose "-- T08: Implemented plan only"
 $plan = New-TempPlan -Status "implemented"
 $exit = Invoke-Gate -StagedFile "service.go" -Mode "Strict" -PlansRoot $plan.Dir
 Assert-Exit 2 $exit "T08: Implemented plan does not satisfy gate"
 
 # T09: approve-plan.ps1 updates Status from draft to approved
-Write-Host "`n-- T09: approve-plan.ps1 updates draft -> approved"
+Write-Verbose "-- T09: approve-plan.ps1 updates draft -> approved"
 # Need a fake git repo root with .ai/plans/<slug> structure
 $fakeRepo = New-TempDir
 $null = New-Item (Join-Path $fakeRepo ".ai/plans") -ItemType Directory -Force
@@ -207,7 +207,7 @@ $exitCode = Invoke-Approve -RepoRoot $fakeRepo -PlanSlug $slug
 $overviewContent = Get-Content (Join-Path $plan.PlanDir "00-overview.md") -Raw
 $hasApproved = $overviewContent -match '\|\s*Status\s*\|\s*approved\s*\|'
 if ($exitCode -eq 0 -and $hasApproved) {
-    Write-Host "[PASS] T09: approve-plan updates status to approved" -ForegroundColor Green
+    Write-Verbose "[PASS] T09: approve-plan updates status to approved"
     $passed++
 } else {
     Write-Host "[FAIL] T09: approve-plan failed (exit=$exitCode, hasApproved=$hasApproved)" -ForegroundColor Red
@@ -215,12 +215,12 @@ if ($exitCode -eq 0 -and $hasApproved) {
 }
 
 # T10: approve-plan.ps1 is idempotent (re-running on approved plan → exit 0)
-Write-Host "`n-- T10: approve-plan.ps1 idempotent"
+Write-Verbose "-- T10: approve-plan.ps1 idempotent"
 $exitCode2 = Invoke-Approve -RepoRoot $fakeRepo -PlanSlug $slug
 Assert-Exit 0 $exitCode2 "T10: Re-running approve-plan on already-approved plan"
 
 # T11: approve-plan.ps1 refuses implemented plan (exit 1)
-Write-Host "`n-- T11: approve-plan.ps1 refuses implemented plan"
+Write-Verbose "-- T11: approve-plan.ps1 refuses implemented plan"
 $fakeRepo2 = New-TempDir
 $null = New-Item (Join-Path $fakeRepo2 ".ai/plans") -ItemType Directory -Force
 $null = git -C $fakeRepo2 init --quiet 2>$null
@@ -231,36 +231,36 @@ $exitCode3 = Invoke-Approve -RepoRoot $fakeRepo2 -PlanSlug $plan2.Slug
 Assert-Exit 1 $exitCode3 "T11: approve-plan refuses already-implemented plan"
 
 # T12: approved plan exists but is not part of the change
-Write-Host "`n-- T12: Approved plan outside the change"
+Write-Verbose "-- T12: Approved plan outside the change"
 $exit = Invoke-Gate -StagedFile "src/foo.cs" -Mode "Strict" -PlansRoot $approved.Dir
 Assert-Exit 2 $exit "T12: Plan from another change does not satisfy gate"
 
 # T13: plan edited after approval
-Write-Host "`n-- T13: Plan edited after approval"
+Write-Verbose "-- T13: Plan edited after approval"
 $edited = New-ApprovedRepo
 Add-Content -Path $edited.Overview -Value "`n## Plan Update 1`n`nWider scope." -Encoding UTF8
 $exit = Invoke-Gate -StagedFile @("src/foo.cs", $edited.Changed) -Mode "Strict" -PlansRoot $edited.Dir
 Assert-Exit 2 $exit "T13: Edited plan does not satisfy gate"
 
 # T14: status changed by hand, no stamp
-Write-Host "`n-- T14: Approved status without a stamp"
+Write-Verbose "-- T14: Approved status without a stamp"
 $plan = New-TempPlan -Status "approved"
 $exit = Invoke-Gate -StagedFile @("src/foo.cs", ".ai/plans/$($plan.Slug)/00-overview.md") -Mode "Strict" -PlansRoot $plan.Dir
 Assert-Exit 2 $exit "T14: Unstamped plan does not satisfy gate"
 
 # T15: re-approval of the edited plan
-Write-Host "`n-- T15: Edited plan approved again"
+Write-Verbose "-- T15: Edited plan approved again"
 $null = Invoke-Approve -RepoRoot $edited.Repo -PlanSlug $edited.Slug
 $exit = Invoke-Gate -StagedFile @("src/foo.cs", $edited.Changed) -Mode "Strict" -PlansRoot $edited.Dir
 Assert-Exit 0 $exit "T15: Re-stamped plan satisfies gate"
 
 # T16: the code file is not the first entry of the list
-Write-Host "`n-- T16: Several changed files"
+Write-Verbose "-- T16: Several changed files"
 $exit = Invoke-Gate -StagedFile @("README.md", "src/foo.cs") -Mode "Strict" -PlansRoot $approved.Dir
 Assert-Exit 2 $exit "T16: Every file of the list is checked"
 
 # T17: an old approved plan copied to a new slug
-Write-Host "`n-- T17: Copied plan"
+Write-Verbose "-- T17: Copied plan"
 $old = New-ApprovedRepo
 $copy = Join-Path $old.Dir "20260202-000000-copy"
 Copy-Item (Split-Path $old.Overview) $copy -Recurse
@@ -268,19 +268,19 @@ $exit = Invoke-Gate -StagedFile @("src/foo.cs", ".ai/plans/20260202-000000-copy/
 Assert-Exit 2 $exit "T17: Copied plan does not satisfy gate"
 
 # T18: look-alike path
-Write-Host "`n-- T18: Look-alike path"
+Write-Verbose "-- T18: Look-alike path"
 $exit = Invoke-Gate -StagedFile @("src/foo.cs", "docs/plans/$($old.Slug)/00-overview.md") -Mode "Strict" -PlansRoot $old.Dir
 Assert-Exit 2 $exit "T18: Path outside the plans folder does not satisfy gate"
 
 # T19 + T20 run the gate inside a repo with a committed plan
-Write-Host "`n-- T19: Approval from an earlier change"
+Write-Verbose "-- T19: Approval from an earlier change"
 $null = git -C $old.Repo add . 2>$null
 $null = git -C $old.Repo commit -q -m "base" 2>$null
 Add-Content -Path $old.Overview -Value "" -Encoding UTF8
 $exit = Invoke-Gate -StagedFile @("src/foo.cs", $old.Changed) -Mode "Strict" -PlansRoot $old.Dir
 Assert-Exit 2 $exit "T19: Approval of an earlier change does not satisfy gate"
 
-Write-Host "`n-- T20: Non-ASCII file name"
+Write-Verbose "-- T20: Non-ASCII file name"
 $null = git -C $old.Repo checkout -q -- . 2>$null
 $null = New-Item (Join-Path $old.Repo ("src" + [char]0x0110 + ".cs")) -ItemType File -Force
 $null = git -C $old.Repo add ("src" + [char]0x0110 + ".cs") 2>$null
@@ -289,12 +289,12 @@ $exit = Invoke-Gate -Mode "Strict"
 Pop-Location
 Assert-Exit 2 $exit "T20: Non-ASCII code file needs a plan"
 
-Write-Host "`n-- T21: Hook configuration"
+Write-Verbose "-- T21: Hook configuration"
 $exit = Invoke-Gate -StagedFile ".claude/settings.json" -Mode "Strict" -PlansRoot $old.Dir
 Assert-Exit 2 $exit "T21: Hook configuration needs a plan"
 
 # T22: the plans folder moved, the approval did not become new
-Write-Host "`n-- T22: Moved plan"
+Write-Verbose "-- T22: Moved plan"
 $moved = New-ApprovedRepo
 $null = New-Item (Join-Path $moved.Repo ".github") -ItemType Directory -Force
 Move-Item (Join-Path $moved.Repo ".ai/plans") (Join-Path $moved.Repo ".github/plans")
@@ -313,9 +313,6 @@ foreach ($d in $tempDirs) {
 
 # ── summary ───────────────────────────────────────────────────────────────────
 
-Write-Host ""
-Write-Host "─────────────────────────────────────" -ForegroundColor Cyan
-Write-Host " Results: $passed passed, $failed failed" -ForegroundColor $(if ($failed -gt 0) { "Red" } else { "Green" })
-Write-Host "─────────────────────────────────────" -ForegroundColor Cyan
+Write-Host "$passed/$($passed + $failed) passed." -ForegroundColor $(if ($failed -gt 0) { "Red" } else { "Green" })
 
 if ($failed -gt 0) { exit 1 } else { exit 0 }

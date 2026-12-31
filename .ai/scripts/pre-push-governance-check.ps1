@@ -15,7 +15,6 @@ function Write-Info {
 function Add-Failure {
   param([string]$Message)
   $failures.Add($Message) | Out-Null
-  Write-Warning "[governance] $Message"
 }
 
 function Invoke-Step {
@@ -24,10 +23,10 @@ function Invoke-Step {
     [scriptblock]$Action
   )
 
-  Write-Info "Running: $Name"
+  Write-Verbose "Running: $Name"
   try {
     & $Action
-    Write-Info "OK: $Name"
+    Write-Verbose "OK: $Name"
   } catch {
     Add-Failure "$Name failed: $($_.Exception.Message)"
   }
@@ -40,12 +39,12 @@ function Invoke-External {
     [string[]]$Arguments
   )
 
-  Write-Info "Running: $Name"
+  Write-Verbose "Running: $Name"
   & $Command @Arguments
   if ($LASTEXITCODE -ne 0) {
     Add-Failure "$Name exited with code $LASTEXITCODE"
   } else {
-    Write-Info "OK: $Name"
+    Write-Verbose "OK: $Name"
   }
 }
 
@@ -66,7 +65,7 @@ if (-not $repoRoot) {
   Set-Location $repoRoot
 }
 
-Write-Info "Local pre-push governance check started in $Mode mode."
+Write-Verbose "Local pre-push governance check started in $Mode mode."
 
 $hasDotnet = [bool](
   Get-ChildItem -Recurse -File -Include *.sln,*.csproj -ErrorAction SilentlyContinue |
@@ -266,7 +265,6 @@ if ($hasDotnet) {
   Write-Info "No .NET application code detected. .NET build/test/lint/audit checks are not applicable."
 }
 
-Write-Host ""
 if ($failures.Count -eq 0) {
   Write-Host "[governance] Pre-push governance check passed."
   exit 0

@@ -1,4 +1,6 @@
 # Shared helpers for the plain PowerShell tests in this folder. Dot-source it.
+# Passing cases are listed only with -Verbose.
+if ([Environment]::GetCommandLineArgs() -contains "-Verbose") { $VerbosePreference = "Continue" }
 $script:passed = 0
 $script:failed = 0
 $script:tempDirs = New-Object System.Collections.Generic.List[string]
@@ -57,7 +59,7 @@ function Invoke-HookBatch {
 
 function Assert-That {
   param([bool]$Condition, [string]$Label, [string]$Detail = "")
-  if ($Condition) { $script:passed++; Write-Host "[PASS] $Label"; return }
+  if ($Condition) { $script:passed++; Write-Verbose "[PASS] $Label"; return }
   $script:failed++
   Write-Host "[FAIL] $Label $Detail"
 }
@@ -65,7 +67,7 @@ function Assert-That {
 function Complete-Tests {
   # Only folders created by New-TestDir are removed.
   foreach ($dir in $script:tempDirs) { Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue }
-  Write-Host "`n$($script:passed)/$($script:passed + $script:failed) passed."
+  Write-Host "$($script:passed)/$($script:passed + $script:failed) passed."
   if ($script:failed -gt 0) { exit 1 }
   exit 0
 }

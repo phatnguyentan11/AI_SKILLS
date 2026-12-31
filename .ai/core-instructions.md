@@ -79,6 +79,14 @@ Source: `.ai/instructions/`, `.ai/agents/`, `.ai/skills/`, `.ai/hooks/` (approve
 - Check business logic against flows, invariants, roles, data contracts, downstream integrations.
 - If no meaningful issues are found, say so and list residual risk or checks not run.
 
+## Chat Output Rules
+
+- After each step, summarize in 1-3 lines: what was done, what was found, what it means for the task.
+- Do not paste raw command output, file dumps or long logs. Quote only the lines that prove a result or an error.
+- Make commands print only what is needed: counts, failures, relevant lines. Read only the needed part of a file.
+- Do not repeat what was already said. Use a table only when it is shorter than text.
+- Compact is not incomplete: always show plans, approval requests, errors, risks, test evidence and `NOT RUN` items in full.
+
 ## Documentation Rules
 
 `.ai/docs/` is the docs base. Keep `project-docs-base.md`, `project-changelog.md`, and `feature-delivery-log.md` factual, current, and aligned with implementation.

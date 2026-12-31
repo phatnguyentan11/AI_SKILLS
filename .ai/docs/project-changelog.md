@@ -18,6 +18,20 @@ Semver changelog for this standalone governance package for GitHub Copilot and C
 ### Residual risk
 ```
 
+## [Unreleased] 2026-12-31 - Compact chat messages and check output
+
+### Added
+
+- `Chat Output Rules` in `.ai/core-instructions.md`: 1-3 informative lines per step, no raw output; errors, risks, approvals and test evidence stay complete.
+
+### Changed
+
+- The governance scan and the plain PowerShell tests print failures and the total only. `-Verbose` lists every step and passing case. Checks and exit codes are unchanged.
+
+### Fixed
+
+- The summary of `plan-gate.Tests.ps1` is readable in Windows PowerShell 5.1.
+
 ## [Unreleased] 2026-12-31 - Hook tests run on Linux
 
 ### Fixed

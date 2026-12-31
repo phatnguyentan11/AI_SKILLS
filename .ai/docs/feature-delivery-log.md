@@ -36,6 +36,30 @@ Use this log after every feature, fix, migration, architecture change, security 
 - <links>
 ```
 
+## 2026-12-31 - Compact chat messages and check output
+
+### Plan delta
+
+[20261231-072145-compact-output](../plans/20261231-072145-compact-output/00-overview.md): fewer session tokens for output with no value.
+
+### Changed
+
+- `.ai/core-instructions.md` and its generated copy `.github/copilot-instructions.md`
+- `.ai/scripts/pre-push-governance-check.ps1`
+- `.ai/scripts/tests/`: `test-helpers.ps1`, `governance-selftest.ps1`, `plan-gate.Tests.ps1`
+
+### Security / privacy
+
+- No control changed. CI logs list failing cases and totals, no longer every passing case.
+
+### Verification
+
+Windows PowerShell 5.1: hook self-test 67/67, approved-rule 87/87, secret-read 104/104, lint tests 46/46, sync tests 36/36, plan-gate 22/22; strict scan, lint and sync `-Check` passed. Forced failures in a temporary copy are printed and exit 1 for each changed script. NOT RUN: Linux, confirmed by CI only
+
+### Rollback
+
+Revert the commit.
+
 ## 2026-12-31 - Hook tests run on Linux
 
 ### Plan delta

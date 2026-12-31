@@ -125,11 +125,12 @@ for ($n = 0; $n -lt $cases.Count; $n += $BatchSize) {
         $actual = $procs[$k].ExitCode
         $isPass = $actual -eq $batch[$k].Expected
         if (-not $isPass) { $failed++ }
-        Write-Host ("[{0}] {1}: {2} (expected {3}, got {4})" -f $(if ($isPass) { "PASS" } else { "FAIL" }), $batch[$k].Hook, $batch[$k].Label, $batch[$k].Expected, $actual)
+        $line = "[{0}] {1}: {2} (expected {3}, got {4})" -f $(if ($isPass) { "PASS" } else { "FAIL" }), $batch[$k].Hook, $batch[$k].Label, $batch[$k].Expected, $actual
+        if ($isPass) { Write-Verbose $line } else { Write-Host $line }
     }
 }
 Get-ChildItem (Join-Path ([IO.Path]::GetTempPath()) "ai-governance-approved") -Filter "selftest-$run-*" -ErrorAction SilentlyContinue | Remove-Item
 
-Write-Host "`n$($cases.Count - $failed)/$($cases.Count) passed."
+Write-Host "$($cases.Count - $failed)/$($cases.Count) passed."
 if ($failed -gt 0) { exit 1 }
 exit 0
