@@ -2,22 +2,35 @@
 
 Cheat sheet cho developer dùng Project AI hằng ngày, với GitHub Copilot hoặc Claude Code.
 
-## One-liner (Planner → /implement)
+## One-liner
 
 ```text
-# Bước 1: Planner agent
-Create a plan for: <yêu cầu> risk_class=<low|medium|high|regulated>
+# Bước 1: chat bình thường, hoặc /delivery-flow <yêu cầu>
+<yêu cầu hoặc đường dẫn BRS>
 
-# Bước 2: Sau khi duyệt
-/implement plan_file=.ai/plans/<timestamp>-<slug>/
+# Bước 2: trả lời câu hỏi, đọc kết quả điều tra và hướng xử lý, rồi gõ đúng một từ
+APPROVED
+
+# Bước 3: đọc plan, gõ lần nữa (phải là tin nhắn cuối)
+APPROVED
 ```
 
-```powershell
-# Bước 3: đóng dấu plan, rồi commit và mở PR (thiếu thì CI chặn)
-powershell -NoProfile -ExecutionPolicy Bypass -File .ai\scripts\approve-plan.ps1 -PlanSlug <timestamp>-<slug>
-```
+Flow: điều tra → hỏi tới khi rõ → **APPROVED 1** (hướng xử lý) → plan → **APPROVED 2** → lưu `task/<tóm tắt>/` → code → test → review → docs → báo cáo.
 
-Flow: analyze → plan → **APPROVED** → implement → review → test → docs → báo cáo → đóng dấu plan → PR.
+Làm tiếp ở phiên mới: "làm tiếp `task/<tóm tắt>`", rồi `APPROVED`.
+
+| Bạn nói | AI gọi |
+| --- | --- |
+| "Làm CR này theo BRS ..." | Trọn flow |
+| "BRS này còn thiếu gì so với code" | `system-analyst` |
+| "Giải thích luồng ..." | `system-analyst` |
+| "Lập plan ..., chưa code" | Flow tới bước plan |
+| "Test này fail, tìm nguyên nhân" | `debugger`; sửa thì vào trọn flow |
+| "Viết unit test cho ...", "Sửa bug ..." | Trọn flow |
+| "Review thay đổi" | `code-reviewer`, `security-reviewer` |
+| "So sánh hai thư viện ..." | `research-architect` |
+
+Bảng gốc: [delivery-flow](../skills/delivery-flow/SKILL.md).
 
 ## Setup commands
 
@@ -27,7 +40,6 @@ Flow: analyze → plan → **APPROVED** → implement → review → test → do
 | Chạy governance check                 | `powershell -NoProfile -ExecutionPolicy Bypass -File .ai\scripts\pre-push-governance-check.ps1 -Mode Warn` |
 | Lint skill và agent | `powershell -NoProfile -ExecutionPolicy Bypass -File .ai\scripts\lint-skills.ps1` |
 | Sinh lại bản Copilot và Claude Code | `powershell -NoProfile -ExecutionPolicy Bypass -File .ai\scripts\sync-ai.ps1` |
-| Đóng dấu plan đã duyệt | `powershell -NoProfile -ExecutionPolicy Bypass -File .ai\scripts\approve-plan.ps1 -PlanSlug <slug>` |
 | Test 3 agent hook | `powershell -NoProfile -ExecutionPolicy Bypass -File .ai\scripts\tests\governance-selftest.ps1` |
 
 ## Env vars (webhook notify — optional)
@@ -45,7 +57,7 @@ Cả hai webhook env cùng bỏ trống → notify silent-skip (không lỗi).
 mindmap
   root((Lệnh))
     Delivery
-      Planner agent
+      /delivery-flow
     Understand
       /system-analysis
     Plan
@@ -81,9 +93,9 @@ mindmap
 | Review code quality                           | `code-reviewer`        |
 | Review security/privacy/audit                 | `security-reviewer`    |
 | Nghiên cứu kiến trúc có nguồn                 | `research-architect`   |
-| Điều phối toàn luồng                          | Planner → `/implement` |
+| Điều phối toàn luồng                          | Phiên chat chính, theo `/delivery-flow` |
 
-## Skill map (35 skills, Anthropic 3-level)
+## Skill map (36 skills, Anthropic 3-level)
 
 | Domain              | Skills                                                                                            |
 | ------------------- | ------------------------------------------------------------------------------------------------- |
@@ -92,7 +104,7 @@ mindmap
 | Data                | `database-data-integrity`                                                                         |
 | Test & verification | `dotnet-testing`, `testing-verification`, `root-cause-debugging`                                  |
 | Release & ops       | `release-devops-governance`                                                                       |
-| Delivery | `implement` |
+| Delivery | `delivery-flow`, `implement` |
 | Integration | `mcp-integration-governance`, `deep-research-governance`, `azure-devops-intake`, `db-schema-context` |
 | E2E + notify        | `e2e-evidence`, `teams-notify`, `discord-notify`                                                  |
 | .NET | `csharp-refactoring`, `csharp-async`, `dotnet-best-practices`, `dotnet-design-pattern-review` |
@@ -111,10 +123,10 @@ flowchart TD
     A --> F{"Cần docs?"}
     A --> G{"Cần ping?"}
 
-    B -- "Có" --> B1["Planner → /implement"]
+    B -- "Có" --> B1["Chat bình thường<br/>hoặc /delivery-flow"]
     C --> C1["/system-analysis + system-analyst"]
-    D --> D1["/planning-governance trước"]
-    D1 --> D2["/implement sau khi duyệt"]
+    D --> D1["/system-analysis, bạn duyệt hướng xử lý"]
+    D1 --> D2["/planning-governance, bạn duyệt plan, AI implement"]
     E --> E1["/testing-verification"]
     E1 --> E2["/secure-code-review"]
     F --> F1["/docs-base-maintenance"]
@@ -126,12 +138,13 @@ flowchart TD
 End-to-end delivery:
 
 ```text
-# Planner agent
-Create a plan for: Thêm rate-limit 60 req/min cho POST /v1/transfers, fail-closed, ghi audit log không leak PII.
-risk_class=high
+Thêm rate-limit 60 req/min cho POST /v1/transfers, fail-closed, ghi audit log không leak PII.
 
-# Sau khi duyệt
-/implement plan_file=.ai/plans/<timestamp>-transfers-rate-limit/
+# Trả lời câu hỏi, đọc kết quả điều tra và hướng xử lý, rồi:
+APPROVED
+
+# Đọc plan, rồi:
+APPROVED
 ```
 
 Analyze:
@@ -173,7 +186,7 @@ Notify thủ công:
 - **Never** tạo helper / serializer / DI-config pattern / logging wrapper / HTTP client mới trước khi search component đã được duyệt (`agent-catalog`, `skills-index`, `prompt-catalog`).
 - **Never** bật MCP server ngoài `mcp-server-registry.md`; không `--allow-unrestricted-file-access`.
 - Webhook URL chỉ đọc từ env; redactor `teams-notify` / `discord-notify` tự cắt PAN/CVV/token/email, cap 4 KB.
-- STOP khi gặp BR-\* hit, secret hit, HIGH/CRITICAL finding — báo lên, không tự fix.
+- STOP khi gặp BR-\* hit hoặc secret hit: báo lên, không tự fix. Lỗi HIGH/CRITICAL từ `security-reviewer`: STOP, chờ bạn quyết định. Từ `code-reviewer`: báo ngay, chỉ sửa trong phạm vi plan đã duyệt.
 
 ## Must-read files
 

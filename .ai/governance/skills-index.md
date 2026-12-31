@@ -39,6 +39,7 @@ A skill is promoted only when it is:
 | BRS Document Reading       | `.ai/skills/brs-document-reading/SKILL.md`       | Read `.xlsx`/`.docx` BRS without Python: bundled read-only PowerShell scripts (built-in .NET zip + XML, no network) |
 | BRS Gap Analysis           | `.ai/skills/brs-gap-analysis/SKILL.md`           | BRS/CR vs source code traceability: Done / Partial / Missing / Unclear with cell + `file:line` evidence             |
 | Markdown Report Charts     | `.ai/skills/markdown-report-charts/SKILL.md`     | Markdown report skeleton + Mermaid charts/diagrams (pie, xychart, sequence, flowchart, gantt)                       |
+| Delivery Flow | `.ai/skills/delivery-flow/SKILL.md` | Agent map for normal chat requests and the complete flow from requirement to report |
 | Implement | `.ai/skills/implement/SKILL.md` | Scoped implementation after `APPROVED`, with verification, line review and docs |
 | Azure DevOps Intake | `.ai/skills/azure-devops-intake/SKILL.md` | Turn an approved work item into plan inputs, read-only |
 | Database Schema Context | `.ai/skills/db-schema-context/SKILL.md` | Read-only schema metadata, never production rows |

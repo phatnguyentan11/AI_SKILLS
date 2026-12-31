@@ -11,7 +11,7 @@ description: "Compare a BRS/CR document with the .NET source code and report wha
 
 ## Hard rules
 
-- Analysis only. Do not edit `src/`. A fix for a gap is a separate task → `planning-governance`.
+- Analysis only. Do not edit `src/`. A fix for a gap is a separate task → `delivery-flow`.
 - **Done needs evidence**: a `file:line` that implements the rule. No evidence → not Done.
 - Never guess. If the BRS is ambiguous or contradicts itself → `Unclear` + a question for BA.
 - No business suggestions (BR-REQ-002): do not propose a rule, an option or a default. Report BRS holes in logic, permissions, security, privacy and data with `requirement-clarification`, then wait for an updated BRS.

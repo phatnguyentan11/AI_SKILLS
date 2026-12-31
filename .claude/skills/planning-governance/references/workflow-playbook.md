@@ -9,7 +9,7 @@ Purpose: define the default delivery workflow for this standalone Copilot packag
 3. Search repository context with workspace search or `#codebase`.
 4. If external context is needed, use approved read-only MCP/internal knowledge/deep research sources with least privilege.
 5. Identify affected files, tests, configs, docs, business logic, and existing patterns.
-6. Create or update a plan before editing and wait for review/approval. **Update = edit existing plan folder files in-place (`00-overview.md` + phase files). Never create a new folder for the same task — append a `## Plan Update <N>` section to `00-overview.md` to record what changed.**
+6. Present the investigation and direction, wait for the first approval, then show the plan and wait for the second. Save both in `task/<summary>/` (`delivery-flow`). **One folder per task: revise `plan.md` there and append a `## Plan Update <N>` section.**
 7. Implement the smallest durable change in existing files when practical.
 8. Run or request compile/typecheck/lint/tests and targeted security checks.
 9. Fix root-cause failures.

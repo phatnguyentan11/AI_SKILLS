@@ -49,6 +49,6 @@ Không còn script cài. Nhờ AI cài, nâng cấp hoặc gỡ theo [INSTALL.md
 # Xem trước
 powershell -File .ai\scripts\remove-memory.ps1 -WhatIf
 
-# Xóa plan draft/implemented, giữ approved
+# Xóa plan cũ draft/implemented trong .ai/plans/, giữ approved. Không đụng task/
 powershell -File .ai\scripts\remove-memory.ps1 -Force
 ```

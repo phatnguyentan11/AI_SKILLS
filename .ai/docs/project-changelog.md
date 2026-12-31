@@ -18,6 +18,67 @@ Semver changelog for this standalone governance package for GitHub Copilot and C
 ### Residual risk
 ```
 
+## [Unreleased] 2026-12-31 - Old plans retired
+
+### Removed
+
+- References to `.ai/plans/`. Task records live in the local `task/<summary>/`. The user deleted the 9 old plan folders by hand, because the hook blocks recursive deletion; seven of them stay in git history, the two of 2026-12-31 for the agent map and the guardrail were never committed
+
+## [Unreleased] 2026-12-31 - Less command output
+
+### Changed
+
+- `Chat Output Rules`: search before reading, no file dumps through the shell, logs of tests and builds go to a temporary file, limits of 20 lines for failures and 30 for searches
+
+### Notes
+
+- `bashOutputMaxChars` was tried in `.claude/settings.json` and removed: it also cut failed commands after the first 4,000 characters, so the error at the end was lost
+
+## [Unreleased] 2026-12-31 - Two approvals, local task folder, no plan stamp
+
+### Added
+
+- Guardrail in `delivery-flow` for every change of code: understand, investigate, ask, never invent business. `APPROVED` once for the investigation and direction, once for the plan.
+- After the second approval, `task/<summary>/` keeps the user's documents, requirement, investigation, plan, step log and report. The folder is local, ignored by git and never deleted by the package.
+
+### Changed
+
+- `planner` is read-only and returns the plan as text; the main session saves it after the approval.
+- `BR-PLAN-001` and `BR-IMPL-002` point to `task/<summary>/plan.md`. New plans no longer go to `.ai/plans/`.
+- `INSTALL.md` adds `/task/` and `.artifacts/` to the `.gitignore` of the target project.
+
+### Removed
+
+- Plan stamp and gate: rule `BR-GATE-001`, `approve-plan.ps1`, `plan-gate-check.ps1`, `plan-stamp.ps1`, their tests and two CI steps.
+
+### Residual risk
+
+- CI no longer proves that a plan was approved, and the repository holds no approval evidence.
+- The hook unlocks editing after the first approval; waiting for the second is an instruction.
+
+## [Unreleased] 2026-12-31 - Agent map and complete delivery flow
+
+Approvals, report location and stamp were changed by the entry above.
+
+### Added
+
+- Skill `delivery-flow`: chooses the agent from a normal chat message and runs one flow from requirement to report, with two stops: confirmed requirement and `APPROVED`. The report is also saved to `report.md` in the plan folder by default.
+- `Request Routing` in `.ai/core-instructions.md`.
+
+### Changed
+
+- HIGH or CRITICAL from `security-reviewer` still stops the flow. From `code-reviewer` it is reported at once, fixed within the approved scope and tested again; the guides said to always stop.
+- `/devloop` maps to `/delivery-flow`.
+
+### Fixed
+
+- The guides told the user to send `/implement` after `APPROVED`, which locks editing again. `APPROVED` must be the last message.
+
+### Residual risk
+
+- Routing is an instruction, not enforced by a hook.
+- `remove-memory.ps1` deletes `draft` and `implemented` plan folders, including the saved report.
+
 ## [Unreleased] 2026-12-31 - Compact chat messages and check output
 
 ### Added

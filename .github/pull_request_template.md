@@ -55,7 +55,7 @@
 
 | Field               | Value                                                                                                             |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Orchestrator        | planner → /implement                                                                                              |
+| Orchestrator        | /delivery-flow                                                                                                     |
 | Skills used         | banking-grade-engineering, system-analysis, planning-governance, secure-code-review, dotnet-testing, teams-notify |
 | Models              | inherit                                                                                                           |
 | MCP servers used    | none by default                                                                                                  |

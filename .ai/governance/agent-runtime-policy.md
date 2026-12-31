@@ -47,7 +47,7 @@ Limits: the prompt hook gets no field that says who sent a prompt, so an `APPROV
 | Agent role | Read | Edit/Write | Commands | MCP | Network |
 | --- | --- | --- | --- | --- | --- |
 | system-analyst | ✓ | — | — | — | — |
-| planner | ✓ | ✓ (`.ai/plans/` only) | — | — | — |
+| planner | ✓ | — | — | — | — |
 | research-architect | ✓ | — | — | — | Allowlisted domains |
 | code-reviewer | ✓ | — | ✓ (`git status/diff/log`, `powershell -File .ai/scripts/*`, `dotnet build/test/format`, lint) | — | — |
 | security-reviewer | ✓ | — | — | — | — |
@@ -66,11 +66,11 @@ The client enforces the columns. The limits in brackets are policy: an agent tha
 - `git push --force`, `git push --no-verify`, `--no-verify` of any kind.
 - Branch creation matching `main`, `master`, `release/*`, `prod*`.
 - **BR-IMPL-001** — Any implementation path starting edits when the user's last confirmation response contains updates or change requests — BLOCKED. Update plan and re-confirm first.
-- **BR-IMPL-002** — Plan-driven implementation running without a verified existing plan folder under `.ai/plans/` — BLOCKED.
+- **BR-IMPL-002** — Code edits before the approved plan is saved as `task/<summary>/plan.md` — BLOCKED.
 
 ## Audit
 
-Not implemented. No hook or script records agent activity, so this package gives no audit log. Evidence comes from the plan stamp, the delivery log, git history and the pull request. A project that needs an audit trail must collect it outside the package.
+Not implemented. No hook or script records agent activity, so this package gives no audit log. Evidence comes from the local task folder, the delivery log, git history and the pull request. Nothing in the repository proves that a plan was approved. A project that needs an audit trail must collect it outside the package.
 
 ## Review
 

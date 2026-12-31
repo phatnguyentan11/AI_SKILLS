@@ -10,7 +10,7 @@ Open standard ([agents.md](https://agents.md/)) read by GitHub Copilot, Claude C
 - Source-of-truth instruction file: `.ai/core-instructions.md`.
 - Install or upgrade: `INSTALL.md` (the user asks an AI agent to do it).
 - Blocked rules (highest priority): `.ai/governance/blocked-rules.md`.
-- Plans (must approve before implement): `.ai/plans/` (format: `.ai/agents/planner.agent.md`).
+- Task records: `task/<summary>/`, local and never committed (format: `.ai/skills/delivery-flow/SKILL.md`).
 - Numeric guidance (token limits, max turns, effort caps): `.ai/settings.json`. No script enforces it.
 
 ## Default behavior
@@ -46,7 +46,7 @@ Open standard ([agents.md](https://agents.md/)) read by GitHub Copilot, Claude C
 ## Command defaults
 
 - Skills are the slash commands. Former prompt names: `.ai/governance/prompt-catalog.md`.
-- For end-to-end delivery, use **Planner agent** (create plan) then `/implement`.
+- Any work that changes code: chat normally or use `/delivery-flow`. It has two approvals: investigation with direction, then plan.
 
 ## Verification commands (Windows / PowerShell)
 

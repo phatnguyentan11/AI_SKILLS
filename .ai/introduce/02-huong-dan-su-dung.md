@@ -1,8 +1,8 @@
 # Hướng dẫn sử dụng
 
-Tài liệu này dành cho developer dùng Project AI hằng ngày. Đọc xong bạn phải biết ba việc: chạy delivery flow bằng **Planner agent + `/implement`**, hỏi AI đúng cách, và biết lúc nào cần plan / verify / docs / notify.
+Tài liệu này dành cho developer dùng Project AI hằng ngày. Đọc xong bạn phải biết ba việc: chạy trọn delivery flow bằng chat bình thường, hỏi AI đúng cách, và biết lúc nào cần plan / verify / docs / notify.
 
-> Workflow mặc định: **Planner agent** → `/implement`.
+> Workflow mặc định: mô tả việc cần làm trong chat, AI tự chọn agent theo [delivery-flow](../skills/delivery-flow/SKILL.md). Muốn chắc chắn đúng flow thì gõ `/delivery-flow <yêu cầu>`.
 
 > Dùng được với **GitHub Copilot** và **Claude Code**: cùng tên agent, cùng tên lệnh, cùng bộ luật. Lệnh cũ như `/plan`, `/review` đã đổi tên, xem [prompt-catalog.md](../governance/prompt-catalog.md).
 
@@ -17,23 +17,30 @@ $env:TEAMS_WEBHOOK_URL   = "<Power Automate Workflow webhook>"
 $env:DISCORD_WEBHOOK_URL = "<discord channel webhook>"
 ```
 
-Sau đó dùng AI theo nhịp **Planner → /implement** (có plan file lưu lại):
+Sau đó chat bình thường:
 
 ```text
-# Bước 1: Planner agent
-"Create a plan for: <requirement>" risk_class=<low|medium|high|regulated>
+# 1. Nêu việc cần làm
+Làm CR này theo BRS docs/tasks/abc/BRS/abc.xlsx
 
-# Sau khi duyệt plan:
-/implement plan_file=.ai/plans/<timestamp>-<slug>/
+# 2. Trả lời câu hỏi cho tới khi không còn chỗ chưa rõ
+# 3. Đọc kết quả điều tra và hướng xử lý, đồng ý thì gõ đúng một từ
+APPROVED
+
+# 4. Đọc plan, đồng ý thì gõ lần nữa. Từ đây AI mới tạo thư mục task và bắt đầu làm
+APPROVED
 ```
+
+> `APPROVED` phải là tin nhắn cuối. Mọi tin nhắn sau đó đều khoá sửa file lại. Tiếp tục một task ở phiên mới: nhắn "làm tiếp `task/<tóm tắt>`", xem AI báo đã làm tới đâu, rồi gõ `APPROVED`.
 
 Hoặc theo nhịp **manual** (khi muốn kiểm soát từng bước):
 
 ```mermaid
 flowchart LR
-  A["/system-analysis<br/>tìm context, hiểu flow"] --> C["/planning-governance<br/>lập plan"]
-  C --> D["duyệt plan"]
-  D --> E["/implement<br/>sửa theo scope"]
+  A["/system-analysis<br/>điều tra hiện trạng"] --> B["bạn duyệt<br/>hướng xử lý"]
+  B --> C["/planning-governance<br/>lập plan"]
+  C --> D["bạn duyệt plan"]
+  D --> E["implement<br/>sửa theo scope"]
   E --> F["/testing-verification<br/>verify"]
   F --> G["/secure-code-review<br/>review"]
   G --> H["/docs-base-maintenance<br/>cập nhật docs"]
@@ -64,34 +71,48 @@ Bước này **không** quét số thẻ hay CVV trong file. Số thẻ chỉ b�
 
 Kết quả "OK" mong đợi (cho phép warning **EX-003** đã approved: post-teams/post-discord).
 
-## Bước 2 — Chạy delivery flow (Planner → /implement)
+## Bước 2 — Chạy delivery flow
 
 Đây là entry chính:
 
 ```mermaid
 flowchart TB
-    Req["1. Intake + sanitize<br/>strip prompt-injection"] --> Ana["2. Analyze<br/>system + business-logic"]
-    Ana --> Plan["3. Plan<br/>.ai/plans/&lt;ts&gt;-&lt;slug&gt;/"]
-    Plan --> Gate["4. Chờ APPROVED"]
-    Gate --> Impl["5. Implement"]
-    Impl --> Rev["6. Review<br/>secure-code-review + banking lens"]
-    Rev --> Test["7. Test<br/>dotnet + lint + governance"]
-    Test --> Docs["8. Docs update"]
-    Docs --> Report["9. Báo cáo: changes + evidence + residual risk"]
-    Report --> Stamp["10. Đóng dấu plan<br/>approve-plan.ps1, rồi commit và mở PR"]
+    Req["Đọc yêu cầu, BRS"] --> Ana["Điều tra hiện trạng<br/>system-analyst hoặc debugger"]
+    Ana --> Ask{"Còn chỗ chưa rõ?"}
+    Ask -- "có: hỏi bạn" --> Ana
+    Ask -- "không" --> Inv["Trình kết quả điều tra<br/>và hướng xử lý"]
+    Inv --> G1["DỪNG: APPROVED lần 1"]
+    G1 --> Plan["Trình plan trong chat<br/>planner"]
+    Plan --> G2["DỪNG: APPROVED lần 2"]
+    G2 --> Save["Tạo task/tóm-tắt/<br/>lưu tài liệu, yêu cầu, plan"]
+    Save --> Impl["Code từng phase"]
+    Impl --> Test["Unit, integration, E2E<br/>tester"]
+    Test -- "fail" --> Fix["Tìm nguyên nhân, sửa<br/>debugger"]
+    Fix --> Test
+    Test -- "đạt" --> Rev["Review<br/>code-reviewer + security-reviewer"]
+    Rev -- "lỗi code: sửa" --> Test
+    Rev -- "lỗi bảo mật HIGH/CRITICAL" --> Halt["DỪNG: bạn quyết định"]
+    Rev -- "ổn" --> Report["Docs, báo cáo, report.md<br/>kết thúc"]
 ```
 
-Ba bước:
+- **Trước lần duyệt 2** chưa có file nào được ghi. Phiên bị ngắt lúc này thì chỉ còn lịch sử chat.
+- **Áp dụng cho mọi việc có sửa code**, gồm sửa bug và viết test. Hỏi đáp, phân tích, review chỉ trả lời trong chat, không cần duyệt.
+- **Lần duyệt 1 đã mở khoá sửa file ở hook.** Việc chưa sửa gì tới lần 2 là luật cho AI; thấy AI sửa sớm thì dừng nó lại.
 
-- **Bước 1 (Planner)**: Tạo plan file → user review → gõ `APPROVED` (đúng một từ; gửi tin nhắn khác sau đó sẽ khoá sửa file lại)
-- **Bước 2 (`/implement`)**: Implement → review → test → docs → báo cáo
-- **Bước 3 (đóng dấu, trước khi mở PR)**: đọc lại plan, chạy lệnh dưới rồi commit file plan cùng code. Gõ `APPROVED` trong chat chưa đóng dấu; thiếu bước này CI chặn PR (`BR-GATE-001`). Sửa `00-overview.md` sau đó thì phải đóng dấu lại.
+### Thư mục task
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .ai\scripts\approve-plan.ps1 -PlanSlug <timestamp>-<slug>
-```
+| File trong `task/<tóm tắt>/` | Nội dung |
+| --- | --- |
+| `input/` | Bản sao tài liệu bạn gửi |
+| `requirement.md` | Yêu cầu đã chốt, câu hỏi và trả lời |
+| `investigation.md` | Hiện trạng, bằng chứng, hướng xử lý |
+| `plan.md` | Plan đã duyệt |
+| `progress.md` | Nhật ký từng bước: ai làm, kết quả, bằng chứng |
+| `report.md` | Kết quả cuối |
 
-> **Chỉ sửa tài liệu:** không cần plan đầy đủ hay đóng dấu, nhưng hook vẫn chờ `APPROVED` trước khi AI sửa file.
+Thư mục nằm trong `.gitignore`: chỉ có trên máy bạn, không backup, không có ở worktree khác. Package không xoá nó. `input/` có thể chứa dữ liệu khách hàng, đừng gửi đi nơi khác.
+
+> **Chỉ sửa tài liệu:** không cần plan đầy đủ, nhưng hook vẫn chờ `APPROVED` trước khi AI sửa file.
 
 ## Bước 3 — Chọn lệnh theo tình huống (manual mode)
 
@@ -113,7 +134,7 @@ flowchart TD
   D --> D1["/secure-code-review"]
   D --> D2["/business-logic-analysis"]
   E --> E1["/docs-base-maintenance"]
-  F --> F1["Planner → /implement"]
+  F --> F1["Chat bình thường<br/>hoặc /delivery-flow"]
   G --> G1["/teams-notify"]
   G --> G2["/discord-notify"]
 ```
@@ -129,19 +150,20 @@ flowchart TD
 | Review chất lượng code       | `code-reviewer`          |
 | Review security/privacy      | `security-reviewer`      |
 | Nghiên cứu kiến trúc         | `research-architect`     |
-| Điều phối toàn luồng         | Planner → `/implement`   |
+| Điều phối toàn luồng         | Phiên chat chính, theo `/delivery-flow` |
 
 ## Prompt mẫu dùng ngay
 
 ### Chạy delivery flow
 
 ```text
-# Bước 1: Planner agent
-Create a plan for: Thêm validation server-side cho endpoint Foo: kiểm tra amount > 0, currency ISO-4217, idempotency key bắt buộc.
-risk_class=medium
+Thêm validation server-side cho endpoint Foo: kiểm tra amount > 0, currency ISO-4217, idempotency key bắt buộc.
 
-# Bước 2: Sau khi duyệt
-/implement plan_file=.ai/plans/<timestamp>-foo-validation/
+# Trả lời câu hỏi, đọc kết quả điều tra và hướng xử lý, rồi:
+APPROVED
+
+# Đọc plan, rồi:
+APPROVED
 ```
 
 ### Phân tích flow
@@ -223,7 +245,6 @@ Ngoài ra:
 | Governance báo thiếu file           | Kiểm tra required files trong `pre-push-governance-check.ps1`                             |
 | `lint-skills.ps1` fail | Skill thiếu frontmatter, sai tên thư mục, body quá 5k token, hoặc agent thiếu `tools` → đọc dòng báo lỗi |
 | `sync-ai.ps1 -Check` fail | `.github/` hoặc `.claude/` lệch bản gốc `.ai/`. Chạy `powershell -File .ai\scripts\sync-ai.ps1` rồi commit tất cả |
-| CI báo `BR-GATE-001` | Plan chưa được đóng dấu, không nằm trong PR, hoặc đã sửa sau khi duyệt. Chạy `approve-plan.ps1` rồi commit |
 | Lệnh hoặc agent hiện hai lần trong Copilot | Copilot có thể đọc cả `.claude/`. Hai bản giống nhau, chọn bản nào cũng được |
 | .NET check không chạy               | Repo không có `.sln`/`.csproj` — bỏ qua là đúng                                           |
 | Notify không gửi                    | Env `TEAMS_WEBHOOK_URL` / `DISCORD_WEBHOOK_URL` chưa set — silent-skip, không phải lỗi    |

@@ -13,7 +13,7 @@ Copilot no longer loads `*.prompt.md` files, and Claude Code never did. Both run
 | `/plan` | `/planning-governance` | Create or update an implementation plan |
 | `/banking-plan` | `/planning-governance` | Regulated plan with risk, rollback, approvals, verification, docs gates |
 | `/implement` | `/implement` | Implement an approved plan |
-| `/devloop` | Planner agent, then `/implement` | Analyze, plan, approval, implement, test, review, docs |
+| `/devloop` | `/delivery-flow` | Analyze, plan, approval, implement, test, review, docs |
 | `/fix` | `/root-cause-debugging` | Diagnose and fix issues |
 | `/logic-check` | `/business-logic-analysis` | Business logic, edge cases, integration behavior |
 | `/test` | `/testing-verification` | Find, run, and analyze tests |

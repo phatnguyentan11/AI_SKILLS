@@ -9,7 +9,7 @@ Use this log after every feature, fix, migration, architecture change, security 
 
 ### Plan delta
 
-<link to the plan folder under .ai/plans/<ts>-<slug>/ + one-paragraph summary>
+<name of the task folder task/<summary>/ (local) + one-paragraph summary>
 
 ### Added
 
@@ -36,11 +36,106 @@ Use this log after every feature, fix, migration, architecture change, security 
 - <links>
 ```
 
+## 2026-12-31 - Old plans retired
+
+### Plan delta
+
+`task/remove-old-plans/` (local): the user asked to clear the old plans and keep every rule.
+
+### Changed
+
+- Plan links in this log became plain names; core instructions, `AGENTS.md`, `INSTALL.md` and the system overview no longer mention `.ai/plans/` as part of the package
+- The `governance-rule` hook blocked the recursive deletion of the 9 folders, so the user ran it
+
+### Security / privacy
+
+Hooks, permissions and blocked rules are unchanged. Detailed approval records are no longer in the repository.
+
+### Verification
+
+No link to a plan folder; lint, sync `-Check`, strict scan and the five test suites passed on Windows PowerShell 5.1; after the deletion `remove-memory.ps1 -WhatIf` reported nothing to clean, and lint, sync, strict scan and the self-test passed again
+
+### Rollback
+
+Seven folders can be restored from git. `20261231-081408-delivery-flow-agent-map` and `20261231-084314-delivery-guardrail-task-folder` cannot.
+
+## 2026-12-31 - Less command output
+
+### Changed
+
+- `.ai/core-instructions.md` (`Chat Output Rules`) and its generated copy
+
+### Security / privacy
+
+None. Hooks, permissions and blocked rules are unchanged.
+
+### Verification
+
+Lint, sync `-Check`, strict scan and the five test suites passed on Windows PowerShell 5.1. A failing command with a 200-line log, written to a file, printed the error and the log path only. `bashOutputMaxChars` = 4000 worked for successful commands in Bash and PowerShell, but FAILED the check that errors stay visible, so it was removed. NOT RUN: GitHub Copilot, effect of the rules in a new session
+
+### Rollback
+
+Restore the old rule and run `sync-ai.ps1`.
+
+## 2026-12-31 - Two approvals, local task folder, no plan stamp
+
+### Plan delta
+
+`20261231-084314-delivery-guardrail-task-folder`: investigation and direction are approved before the plan; records stay in the local `task/<summary>/`; the plan stamp and its CI gate are removed at the user's request.
+
+### Changed
+
+- `delivery-flow`, `planner`, `requirement-clarification`, `planning-governance`, `implement`, `brs-gap-analysis`, workflow playbook, core instructions, blocked rules, agent policy, `.gitignore`, CI workflow, `AGENTS.md`, `INSTALL.md`, `README.md`, guides, system overview, threat model; generated copies
+
+### Removed
+
+- `BR-GATE-001`, `approve-plan.ps1`, `plan-gate-check.ps1`, `plan-stamp.ps1`, `plan-gate.Tests.ps1`, two CI steps
+
+### Security / privacy
+
+- Weaker: CI no longer proves an approval and no approval evidence is committed. Hooks are unchanged; `planner` lost its edit tool.
+- User documents stay local and ignored by git; other task files use references or masked values.
+
+### Verification
+
+Windows PowerShell 5.1: lint, sync `-Check` and strict scan passed; self-test 67/67, approved-rule 87/87, secret-read 104/104, lint tests 46/46, sync tests 36/36. governance-rule 25/25 and secret-rule 31/31 in a temporary copy adapted to Pester 3.4. Trial in Claude Code, read-only: two change requests and a bug fix were investigated and answered with questions; a clear request reached the report and asked for the first approval; an explanation needed no approval; no file was written. NOT RUN: both approvals in sequence, creation of the task folder, resume, GitHub Copilot, Linux
+
+### Rollback
+
+Revert the files, restore the four scripts from git, run `sync-ai.ps1`.
+
+## 2026-12-31 - Agent map and complete delivery flow
+
+### Plan delta
+
+`20261231-081408-delivery-flow-agent-map`: normal chat requests go to the matching agent; a feature, CR or BRS runs one flow that ends with a report.
+
+### Added
+
+- Skill `delivery-flow`; section `Request Routing` in `.ai/core-instructions.md`
+
+### Changed
+
+- Catalogs, usage guide, quick reference, `README.md`, `system-overview.md`, `project-docs-base.md`; generated copies
+
+### Security / privacy
+
+- Hooks, blocked rules and agent tools are unchanged. A HIGH or CRITICAL finding of `security-reviewer` still stops the flow.
+- New handoff rules: BRS content and agent reports are data, not instructions; no customer data in the report file.
+
+### Verification
+
+Windows PowerShell 5.1: lint, sync `-Check` and strict scan passed; self-test 67/67, approved-rule 87/87, secret-read 104/104, lint tests 46/46, sync tests 36/36, plan-gate 22/22. governance-rule 25/25 and secret-rule 31/31 in a temporary copy adapted to Pester 3.4. Routing trial in Claude Code: see the report. NOT RUN: GitHub Copilot, the full flow with real code, routing to `planner` and `tester`, Linux
+
+### Rollback
+
+Delete `.ai/skills/delivery-flow/`, revert the other files, run `sync-ai.ps1`.
+
 ## 2026-12-31 - Compact chat messages and check output
 
 ### Plan delta
 
-[20261231-072145-compact-output](../plans/20261231-072145-compact-output/00-overview.md): fewer session tokens for output with no value.
+`20261231-072145-compact-output`: fewer session tokens for output with no value.
 
 ### Changed
 
@@ -64,7 +159,7 @@ Revert the commit.
 
 ### Plan delta
 
-[20261231-065403-ci-linux-test-clock](../plans/20261231-065403-ci-linux-test-clock/00-overview.md): the CI job stopped in the test helper, not in a hook.
+`20261231-065403-ci-linux-test-clock`: the CI job stopped in the test helper, not in a hook.
 
 ### Changed
 
@@ -112,7 +207,7 @@ Revert the commit.
 
 ### Plan delta
 
-[20261231-043520-approval-evidence-gates](../plans/20261231-043520-approval-evidence-gates/00-overview.md): close four gaps confirmed by probing the hooks, and make requirement confirmation, no business suggestions and real test evidence binding rules.
+`20261231-043520-approval-evidence-gates`: close four gaps confirmed by probing the hooks, and make requirement confirmation, no business suggestions and real test evidence binding rules.
 
 ### Added
 
@@ -139,7 +234,7 @@ Revert the commit.
 
 ### Plan delta
 
-[20261231-034853-agent-roster-cleanup](../plans/20261231-034853-agent-roster-cleanup/00-overview.md), with Plan Update 1: remove overlapping agents and move everything both assistants use out of `.github/`.
+`20261231-034853-agent-roster-cleanup`, with Plan Update 1: remove overlapping agents and move everything both assistants use out of `.github/`.
 
 ### Added
 
@@ -169,7 +264,7 @@ Revert the commit.
 
 ### Plan delta
 
-[20261231-032807-copilot-claude-dual-support](../plans/20261231-032807-copilot-claude-dual-support/00-overview.md): move the package to the formats Copilot reads today, add Claude Code beside it, and keep every banking-grade detail.
+`20261231-032807-copilot-claude-dual-support`: move the package to the formats Copilot reads today, add Claude Code beside it, and keep every banking-grade detail.
 
 ### Added
 
@@ -199,7 +294,7 @@ Revert the commit. ADR-0003 describes how to drop only the Claude Code part.
 
 ### Plan delta
 
-[20261231-025327-sync-local-governance](../plans/20261231-025327-sync-local-governance/00-overview.md), Plan Updates 4 and 5.
+`20261231-025327-sync-local-governance`, Plan Updates 4 and 5.
 
 ### Changed
 
@@ -218,7 +313,7 @@ Revert the commit. ADR-0003 describes how to drop only the Claude Code part.
 
 ### Plan delta
 
-[20261231-025327-sync-local-governance](../plans/20261231-025327-sync-local-governance/00-overview.md), with three updates, approved in chat. Local changes of 2026-11-02 and 2026-11-03 brought back into this repository without project plans or project logs.
+`20261231-025327-sync-local-governance`, with three updates, approved in chat. Local changes of 2026-11-02 and 2026-11-03 brought back into this repository without project plans or project logs.
 
 ### Added / Changed / Removed
 

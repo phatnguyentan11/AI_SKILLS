@@ -1,7 +1,7 @@
 ---
 name: implement
 description: Implement a scoped feature, fix, or existing plan after the user approved it. Use when the user asks to implement or continue an approved plan.
-argument-hint: "[task or plan path]"
+argument-hint: "[task folder or plan path]"
 version: 1.1.0
 last_reviewed: 2026-12-31
 ---
@@ -10,7 +10,7 @@ last_reviewed: 2026-12-31
 
 # Implement
 
-Use `#codebase` and an approved plan to identify the smallest durable change. If no plan exists or the developer/user has not reviewed it, stop and create the plan first.
+Use `#codebase` and an approved plan to identify the smallest durable change. If no plan exists or the developer/user has not reviewed it, stop and start `delivery-flow` first. The plan is `task/<summary>/plan.md`; to resume, also read `progress.md` there, and add a line to it after every step.
 
 Before the first edit:
 

@@ -41,6 +41,7 @@
 .claude/skills/db-schema-context/SKILL.md
 .claude/skills/deep-research-governance/SKILL.md
 .claude/skills/deep-research-governance/references/deep-research-playbook.md
+.claude/skills/delivery-flow/SKILL.md
 .claude/skills/discord-notify/SKILL.md
 .claude/skills/discord-notify/scripts/post-discord.ps1
 .claude/skills/docs-base-maintenance/SKILL.md

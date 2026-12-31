@@ -64,8 +64,9 @@ This package prioritizes system analysis before solutioning:
 
 ## Curated Skills
 
-The package includes 35 curated skills (full list: [skills-index.md](../governance/skills-index.md)), among them:
+The package includes 36 curated skills (full list: [skills-index.md](../governance/skills-index.md)), among them:
 
+- delivery flow: agent map and the complete flow from requirement to report
 - banking-grade engineering
 - system analysis
 - business logic analysis
@@ -107,7 +108,7 @@ All external sources are read-only by default, least-privilege, approval-gated f
 - `.ai/governance/blocked-rules.md` is the single source of truth for non-negotiable blocked rules and wins over conflicting guidance.
 - Reference/old project comparison is mandatory when such input is provided.
 - Plan before dev.
-- Developer/user reviews and approves the plan before implementation.
+- Two approvals before implementation: investigation with direction, then plan. Records stay in the local `task/<summary>/` folder.
 - Solution must fit the existing codebase first.
 - Existing approved components must be searched and suggested before generating new helpers, middleware, libraries, DI/config patterns, serializers, validators, logging wrappers, or exception handling.
 - Blocked dependency, serializer, DI/config, logging, exception, and architecture rules are maintained only in `.ai/governance/blocked-rules.md`.
