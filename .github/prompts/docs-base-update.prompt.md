@@ -18,4 +18,4 @@ Update `.github/docs/` after the change:
 
 Keep docs factual and aligned with actual code. Include verification commands and unrun checks.
 
-Follow `.github/copilot-instructions.md` and `.github/copilot/banking-grade-engineering.md`.
+Follow `.github/copilot-instructions.md` and `.github/governance/banking-grade-engineering.md`.

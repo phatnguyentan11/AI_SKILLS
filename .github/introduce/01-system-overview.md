@@ -35,7 +35,7 @@ Một câu để nhớ:
 ```mermaid
 flowchart LR
     Root[".github/"] --> I["instructions/<br/>3 files"]
-    Root --> C["copilot/<br/>knowledge base + MCP registry"]
+    Root --> C["governance/<br/>knowledge base + MCP registry"]
     Root --> P["prompts/<br/>22 workflows"]
     Root --> A["agents/<br/>10 personas + _template"]
     Root --> S["skills/<br/>31 domain modules"]
@@ -53,7 +53,7 @@ flowchart LR
 ```mermaid
 flowchart TB
     L1["Layer 1<br/>Always-on instructions<br/>copilot-instructions.md + AGENTS.md"] --> L2["Layer 2<br/>Conditional instructions<br/>aspnet / banking / package-kb"]
-    L2 --> L3["Layer 3<br/>Knowledge base<br/>copilot/*.md + MCP registry"]
+    L2 --> L3["Layer 3<br/>Knowledge base<br/>governance/*.md + MCP registry"]
     L3 --> L4["Layer 4<br/>Agents (10)<br/>planner, system-analyst, reviewer..."]
     L4 --> L5["Layer 5<br/>Skills (18)<br/>banking-grade, secure-review, testing..."]
     L5 --> L6["Layer 6<br/>Prompts (23)<br/>/plan, /review, /devloop..."]
@@ -125,9 +125,9 @@ flowchart TD
     Dev --> D1["02-huong-dan-su-dung.md"]
     Dev --> D3["Planner agent + /implement"]
     Lead --> L1["01-system-overview.md"]
-    Lead --> L2["copilot/copilot-architecture.md"]
+    Lead --> L2["governance/copilot-architecture.md"]
     Lead --> L3["docs/project-docs-base.md"]
-    Reviewer --> R1["copilot/blocked-rules.md"]
+    Reviewer --> R1["governance/blocked-rules.md"]
     Reviewer --> R2["docs/threat-model.md"]
     Reviewer --> R3["docs/feature-delivery-log.md"]
 ```
@@ -137,8 +137,8 @@ flowchart TD
 | Thành phần                                      | Vai trò                                                              |
 | ----------------------------------------------- | -------------------------------------------------------------------- |
 | `.github/copilot-instructions.md` + `AGENTS.md` | Luật nền always-on cho Copilot, Claude Code, Cursor, Codex CLI       |
-| `.github/copilot/blocked-rules.md`              | Rule cấm trung tâm (BR-\*) — ưu tiên cao nhất                        |
-| `.github/copilot/*.md`                          | Playbook, MCP registry, agent/prompt/skill catalog, assessment       |
+| `.github/governance/blocked-rules.md`              | Rule cấm trung tâm (BR-\*) — ưu tiên cao nhất                        |
+| `.github/governance/*.md`                          | Playbook, MCP registry, agent/prompt/skill catalog, assessment       |
 | `.github/instructions/*.instructions.md`        | Rule có `applyTo` theo path (ASP.NET, banking, package-kb)           |
 | `.github/prompts/*.prompt.md` (23)              | Slash-command workflows; dùng `/devloop` cho full flow               |
 | `.github/agents/*.agent.md` (10)                | Persona chuyên biệt (planner, system-analyst, reviewer, tester, …)   |

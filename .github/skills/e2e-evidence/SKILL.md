@@ -24,4 +24,4 @@ After the `e2e-tester` agent (or any Playwright MCP session) produces artifacts 
 
 ## References
 
-- `.github/copilot/mcp-server-registry.md` (register and enable Playwright MCP first; it is not configured by default)
+- `.github/governance/mcp-server-registry.md` (register and enable Playwright MCP first; it is not configured by default)

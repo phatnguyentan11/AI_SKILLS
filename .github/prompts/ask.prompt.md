@@ -16,4 +16,4 @@ Answer the user's question with:
 - uncertainty called out explicitly
 - next steps only when useful
 
-Follow `.github/copilot-instructions.md` and `.github/copilot/workflow-playbook.md`.
+Follow `.github/copilot-instructions.md` and `.github/governance/workflow-playbook.md`.

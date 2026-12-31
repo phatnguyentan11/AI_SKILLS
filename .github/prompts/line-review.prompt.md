@@ -21,4 +21,4 @@ Review every changed line for:
 
 Lead with findings ordered by severity. If no meaningful issues are found, say so and list residual risk plus checks not run.
 
-Follow `.github/copilot-instructions.md` and `.github/copilot/banking-grade-engineering.md`.
+Follow `.github/copilot-instructions.md` and `.github/governance/banking-grade-engineering.md`.

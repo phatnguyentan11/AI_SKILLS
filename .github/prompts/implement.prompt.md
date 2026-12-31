@@ -27,4 +27,4 @@ After changes:
 3. Update docs base.
 4. Report evidence, residual risk, and unrun checks.
 
-Follow `.github/copilot-instructions.md`, `.github/copilot/workflow-playbook.md`, `.github/copilot/codebase-analysis-playbook.md`, and `.github/copilot/banking-grade-engineering.md`.
+Follow `.github/copilot-instructions.md`, `.github/governance/workflow-playbook.md`, `.github/governance/codebase-analysis-playbook.md`, and `.github/governance/banking-grade-engineering.md`.

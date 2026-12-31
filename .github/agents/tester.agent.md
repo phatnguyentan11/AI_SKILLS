@@ -23,7 +23,7 @@ Output:
 - recommended fixes
 - residual risk
 
-Follow `.github/copilot-instructions.md`, `.github/copilot/workflow-playbook.md`, and `.github/copilot/manual-tooling-guide.md`.
+Follow `.github/copilot-instructions.md`, `.github/governance/workflow-playbook.md`, and `.github/governance/manual-tooling-guide.md`.
 
 ## Runtime metadata
 
@@ -36,4 +36,4 @@ Follow `.github/copilot-instructions.md`, `.github/copilot/workflow-playbook.md`
 - maxTurns: 25
 - skills: `[testing-verification, dotnet-testing]`
 
-Network allowlist: localhost only. See `.github/copilot/agent-runtime-policy.md`.
+Network allowlist: localhost only. See `.github/governance/agent-runtime-policy.md`.

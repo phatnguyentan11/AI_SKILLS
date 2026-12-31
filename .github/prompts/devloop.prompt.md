@@ -23,4 +23,4 @@ Flow:
 
 Do not skip the approval gate.
 
-Follow `.github/copilot-instructions.md`, `.github/copilot/workflow-playbook.md`, and `.github/copilot/codebase-analysis-playbook.md`.
+Follow `.github/copilot-instructions.md`, `.github/governance/workflow-playbook.md`, and `.github/governance/codebase-analysis-playbook.md`.

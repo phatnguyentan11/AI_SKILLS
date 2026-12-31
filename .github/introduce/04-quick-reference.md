@@ -183,12 +183,12 @@ Notify thủ công:
 | File                                                                             | Vai trò                                  |
 | -------------------------------------------------------------------------------- | ---------------------------------------- |
 | `.github/copilot-instructions.md` + `AGENTS.md`                                  | Luật nền always-on                       |
-| `.github/copilot/blocked-rules.md`                                               | Rule cấm trung tâm (BR-\*)               |
-| `.github/copilot/copilot-architecture.md`                                        | Kiến trúc package                        |
-| `.github/copilot/workflow-playbook.md`                                           | Delivery flow                            |
-| `.github/copilot/agent-runtime-policy.md`                                        | Runtime policy cho subagent              |
-| `.github/copilot/mcp-server-registry.md`                                         | MCP server được duyệt                    |
-| `.github/copilot/agent-catalog.md` · `prompt-catalog.md` · `skills-index.md`     | Catalog 3 loại component                 |
+| `.github/governance/blocked-rules.md`                                               | Rule cấm trung tâm (BR-\*)               |
+| `.github/governance/copilot-architecture.md`                                        | Kiến trúc package                        |
+| `.github/governance/workflow-playbook.md`                                           | Delivery flow                            |
+| `.github/governance/agent-runtime-policy.md`                                        | Runtime policy cho subagent              |
+| `.github/governance/mcp-server-registry.md`                                         | MCP server được duyệt                    |
+| `.github/governance/agent-catalog.md` · `prompt-catalog.md` · `skills-index.md`     | Catalog 3 loại component                 |
 | `.github/agents/planner.agent.md` · `.github/prompts/implement.prompt.md`        | Delivery chính                           |
 | `.github/scripts/pre-push-governance-check.ps1` · `lint-skills.ps1`              | Governance check                         |
 | `.github/docs/project-docs-base.md` · `project-changelog.md` · `threat-model.md` | Technical docs base + changelog          |

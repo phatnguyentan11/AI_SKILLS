@@ -13,7 +13,7 @@ You are a {{role}} agent.
 
 - model: `inherit` <!-- or sonnet, opus (security approval), haiku -->
 - tools: `Read, Grep, Glob` <!-- enumerate explicitly; add Edit, Write, Bash only when justified -->
-- mcpServers: `[]` <!-- reference IDs from .github/copilot/mcp-server-registry.md (empty by default) -->
+- mcpServers: `[]` <!-- reference IDs from .github/governance/mcp-server-registry.md (empty by default) -->
 - permissionMode: `default` <!-- or plan (read-only). bypassPermissions BLOCKED by BR-AGENT-001 -->
 - memory: `project` <!-- or user (security approval required) -->
 - isolation: `none` <!-- worktree required when touching PII paths, migrations, or >10 files -->
@@ -27,7 +27,7 @@ You are a {{role}} agent.
 
 ## Hard prohibitions
 
-- See `.github/copilot/blocked-rules.md` and `.github/copilot/agent-runtime-policy.md`.
+- See `.github/governance/blocked-rules.md` and `.github/governance/agent-runtime-policy.md`.
 
 ## Output
 
@@ -36,5 +36,5 @@ You are a {{role}} agent.
 ## References
 
 - `.github/copilot-instructions.md`
-- `.github/copilot/agent-runtime-policy.md`
-- `.github/copilot/blocked-rules.md`
+- `.github/governance/agent-runtime-policy.md`
+- `.github/governance/blocked-rules.md`

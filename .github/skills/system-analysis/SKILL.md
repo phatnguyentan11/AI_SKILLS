@@ -11,7 +11,7 @@ last_reviewed: 2026-05-21
 
 Use before changing or explaining non-trivial code.
 
-For deeper reference material, use `.github/copilot/references/analysis-debug-review-patterns.md`.
+For deeper reference material, use `.github/governance/references/analysis-debug-review-patterns.md`.
 
 ## Process
 

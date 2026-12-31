@@ -26,4 +26,4 @@ Create a plan with:
 
 Do not implement in this prompt.
 
-Follow `.github/copilot-instructions.md` and `.github/copilot/banking-grade-engineering.md`.
+Follow `.github/copilot-instructions.md` and `.github/governance/banking-grade-engineering.md`.

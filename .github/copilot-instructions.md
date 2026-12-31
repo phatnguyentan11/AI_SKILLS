@@ -18,10 +18,10 @@ Mandatory high-compliance rules:
 
 - Reference-first: when an old/reference project, folder, diff, or snippet is provided, read it first, compare it with current `.github` and target codebase, keep trusted behavior, then plan before patching.
 - System-analysis first: map architecture, entry points, business logic, data contracts, integrations, side effects, and blast radius before solutioning.
-- Blocked-rules first: read and obey `.github/copilot/blocked-rules.md` as the highest-priority blocked policy source. If any instruction conflicts with it, blocked-rules wins.
+- Blocked-rules first: read and obey `.github/governance/blocked-rules.md` as the highest-priority blocked policy source. If any instruction conflicts with it, blocked-rules wins.
 - Component-first: before generating any new helper, wrapper, middleware, serializer, validator, mapper, exception handler, logging helper, HTTP client, retry policy, or DI/config pattern, search for and propose existing approved components first.
-- Policy allowlist first: use bank-approved framework and library choices already present in the target codebase and allowed by `.github/copilot/blocked-rules.md`.
-- Plan + approval: plan every feature, fix, migration, security, data, or production-risk edit; developer/user must approve before implementation unless explicitly docs-only. (BR-PLAN-001 — see `.github/copilot/blocked-rules.md`)
+- Policy allowlist first: use bank-approved framework and library choices already present in the target codebase and allowed by `.github/governance/blocked-rules.md`.
+- Plan + approval: plan every feature, fix, migration, security, data, or production-risk edit; developer/user must approve before implementation unless explicitly docs-only. (BR-PLAN-001 — see `.github/governance/blocked-rules.md`)
 - **SUPREME GATE — APPROVED flow (BR-IMPL-001):** Implementation is BLOCKED until the user responds with exactly `APPROVED` (case-sensitive, trimmed, no other words). If the user's message includes `APPROVED` AND any additional change/request → do NOT implement; update the plan first and request a new `APPROVED`. Only a clean standalone `APPROVED` unblocks implementation. No exception for any change size.
 - No silent code: explain affected files, risk, verification, rollback, and docs impact before implementation.
 - Codebase-fit solution: base changes on existing code, docs, business flow, patterns, tests, and contracts. Do not invent parallel architecture.
@@ -38,16 +38,16 @@ Mandatory high-compliance rules:
 Use these gates to eliminate free-style implementation:
 
 - Existing component before new code: search target codebase docs and symbols for reusable helpers, common libraries, middleware, extension methods, filters, options, logging/error abstractions, result envelopes, mapping utilities, validators, repositories, and clients. If one exists, use it. If none exists, state "no approved existing component found" before proposing a minimal new one.
-- Approved dependencies only: do not add or recommend packages unless already used, documented as approved, explicitly approved in the plan, and not blocked by `.github/copilot/blocked-rules.md`.
-- No parallel patterns: do not create duplicate platform patterns blocked by `.github/copilot/blocked-rules.md`.
+- Approved dependencies only: do not add or recommend packages unless already used, documented as approved, explicitly approved in the plan, and not blocked by `.github/governance/blocked-rules.md`.
+- No parallel patterns: do not create duplicate platform patterns blocked by `.github/governance/blocked-rules.md`.
 - Centralized DI/config: changes must go through existing composition roots such as `Program.cs`, startup extensions, module installers, `IOptions<T>` registrations, or the repository's established equivalent. Avoid ad hoc `new ServiceCollection`, static config reads, service locator usage, or per-file setup.
 - KISS by default: choose the smallest readable code that satisfies current requirements. Avoid speculative layers, generic frameworks, base classes, reflection, dynamic dispatch, or cross-cutting abstractions unless the codebase already depends on that pattern.
 - DRY with restraint: consolidate only meaningful duplication. Do not add a shared abstraction for a single caller or hypothetical future variants.
-- Security red lines: flag and block anything listed in `.github/copilot/blocked-rules.md`.
+- Security red lines: flag and block anything listed in `.github/governance/blocked-rules.md`.
 
 ## Package Map
 
-Active: `.github/copilot-instructions.md`, `.github/instructions`, `.github/prompts`, `.github/agents`, `.github/skills`; knowledge: `.github/copilot/**/*.md`; docs: `.github/docs/**/*.md`; settings: `.copilot-settings.json` (token limits, agent runtime defaults — single source of truth for all numeric thresholds).
+Active: `.github/copilot-instructions.md`, `.github/instructions`, `.github/prompts`, `.github/agents`, `.github/skills`; knowledge: `.github/governance/**/*.md`; docs: `.github/docs/**/*.md`; settings: `.copilot-settings.json` (token limits, agent runtime defaults — single source of truth for all numeric thresholds).
 
 ## Operating Contract
 
@@ -83,6 +83,6 @@ Active: `.github/copilot-instructions.md`, `.github/instructions`, `.github/prom
 ## Tooling Rules
 
 - In Copilot Chat (non-agent mode): MCP calls and shell execution are not available. Provide manual steps and expected output.
-- In Copilot Agent Mode: MCP servers and Bash tools declared in `.github/agents/*.agent.md` are available per `.github/copilot/agent-runtime-policy.md`. Follow the permission matrix; do not assume broader access than declared.
+- In Copilot Agent Mode: MCP servers and Bash tools declared in `.github/agents/*.agent.md` are available per `.github/governance/agent-runtime-policy.md`. Follow the permission matrix; do not assume broader access than declared.
 
-Use `.github/copilot/banking-grade-engineering.md`, `.github/copilot/workflow-playbook.md`, `.github/copilot/manual-tooling-guide.md`, `.github/copilot/azure-devops-mcp-playbook.md`, and `.github/copilot/deep-research-playbook.md`.
+Use `.github/governance/banking-grade-engineering.md`, `.github/governance/workflow-playbook.md`, `.github/governance/manual-tooling-guide.md`, `.github/governance/azure-devops-mcp-playbook.md`, and `.github/governance/deep-research-playbook.md`.

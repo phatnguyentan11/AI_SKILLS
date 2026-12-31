@@ -36,11 +36,29 @@ Use this log after every feature, fix, migration, architecture change, security 
 - <links>
 ```
 
+## 2026-12-31 - Rename `.github/copilot/` to `.github/governance/` (Unreleased)
+
+### Plan delta
+
+[20261231-025327-sync-local-governance](../plans/20261231-025327-sync-local-governance/00-overview.md), Plan Update 4.
+
+### Changed
+
+- Folder renamed with `git mv`; paths updated in about 75 files. EX-003 renewed.
+
+### Verification
+
+- Path and link scan clean; `governance-selftest.ps1`, `plan-gate.Tests.ps1`, `lint-skills.ps1` and `pre-push-governance-check.ps1 -Mode Strict` passed.
+
+### Rollback
+
+- Revert the commit.
+
 ## 2026-12-31 - Three agent hooks, AI-assisted install, empty MCP config (Unreleased)
 
 ### Plan delta
 
-Inline plan with three updates, approved in chat. Local changes of 2026-11-02 and 2026-11-03 brought back into this repository without project plans or project logs.
+[20261231-025327-sync-local-governance](../plans/20261231-025327-sync-local-governance/00-overview.md), with three updates, approved in chat. Local changes of 2026-11-02 and 2026-11-03 brought back into this repository without project plans or project logs.
 
 ### Added / Changed / Removed
 

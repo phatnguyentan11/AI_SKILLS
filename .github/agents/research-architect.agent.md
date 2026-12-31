@@ -28,7 +28,7 @@ You are an architecture research agent for regulated software delivery.
 - migration and rollback notes
 - residual risk
 
-Follow `.github/copilot/deep-research-playbook.md`, `.github/copilot/banking-grade-engineering.md`, and `.github/copilot/codebase-analysis-playbook.md`.
+Follow `.github/governance/deep-research-playbook.md`, `.github/governance/banking-grade-engineering.md`, and `.github/governance/codebase-analysis-playbook.md`.
 
 ## Runtime metadata
 
@@ -41,4 +41,4 @@ Follow `.github/copilot/deep-research-playbook.md`, `.github/copilot/banking-gra
 - maxTurns: 20
 - skills: `[deep-research-governance, banking-grade-engineering]`
 
-WebFetch allowlist: vendor official docs, RFC/IETF, CVE/NVD, OWASP, Microsoft Learn, GitHub Docs, Anthropic Docs. No customer URLs. See `.github/copilot/agent-runtime-policy.md`.
+WebFetch allowlist: vendor official docs, RFC/IETF, CVE/NVD, OWASP, Microsoft Learn, GitHub Docs, Anthropic Docs. No customer URLs. See `.github/governance/agent-runtime-policy.md`.

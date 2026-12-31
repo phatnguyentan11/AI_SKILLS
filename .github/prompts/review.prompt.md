@@ -22,4 +22,4 @@ Each finding should include file or symbol reference, impact, and recommended fi
 
 If there are no meaningful issues, say so and mention residual risk or unrun checks.
 
-Follow `.github/copilot-instructions.md`, `.github/copilot/codebase-analysis-playbook.md`, and `.github/copilot/banking-grade-engineering.md`.
+Follow `.github/copilot-instructions.md`, `.github/governance/codebase-analysis-playbook.md`, and `.github/governance/banking-grade-engineering.md`.

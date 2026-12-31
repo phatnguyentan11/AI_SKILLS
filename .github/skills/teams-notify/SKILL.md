@@ -13,7 +13,7 @@ Run on request. Sends a one-card ping to the maintainer with the PR URL, title, 
 
 1. Reads webhook URL from env `TEAMS_WEBHOOK_URL`. If absent, exits with a warning (non-blocking).
 2. Builds a minimal Adaptive Card (schema 1.5) with: title, PR URL link, risk class badge, optional one-line summary, timestamp.
-3. Redacts before send: ANSI escape sequences, common secret patterns (PAN-like 13–19 digit runs, CVV 3–4 digit isolated tokens, bearer tokens, `xox[bap]-` Slack tokens, GitHub `gh[pousr]_` tokens, AWS `AKIA[0-9A-Z]{16}`), email addresses (replaced with `<redacted-email>`), and anything matching the patterns in `.github/copilot/blocked-rules.md` `BR-LOG-002/003`.
+3. Redacts before send: ANSI escape sequences, common secret patterns (PAN-like 13–19 digit runs, CVV 3–4 digit isolated tokens, bearer tokens, `xox[bap]-` Slack tokens, GitHub `gh[pousr]_` tokens, AWS `AKIA[0-9A-Z]{16}`), email addresses (replaced with `<redacted-email>`), and anything matching the patterns in `.github/governance/blocked-rules.md` `BR-LOG-002/003`.
 4. Truncates the card body to 4 KB.
 5. POSTs via `Invoke-RestMethod` (Power Automate Workflow URL).
 6. Returns HTTP status code. Non-2xx is a warning, not a failure of the parent loop.
@@ -25,7 +25,7 @@ Run on request. Sends a one-card ping to the maintainer with the PR URL, title, 
 - Never include reviewer names, customer IDs, internal bank IDs, or secret-shaped strings.
 - Use Power Automate Workflow webhooks only. Classic Office 365 Connector incoming webhooks are deprecating per Microsoft (Aug 2024 announcement, retirement Oct 2024 onwards).
 - Network egress is limited to the Teams/Power Automate webhook host derived from the env var; verified by URL regex before POST.
-- The accompanying script `scripts/post-teams.ps1` is the only place HTTP is performed. Covered by approved exception **EX-003** in `.github/copilot/blocked-rules.md` (BR-SKILL-001).
+- The accompanying script `scripts/post-teams.ps1` is the only place HTTP is performed. Covered by approved exception **EX-003** in `.github/governance/blocked-rules.md` (BR-SKILL-001).
 
 ## Inputs
 
@@ -45,5 +45,5 @@ Run on request. Sends a one-card ping to the maintainer with the PR URL, title, 
 
 - `scripts/post-teams.ps1`
 - `.github/prompts/notify-teams.prompt.md`
-- `.github/copilot/blocked-rules.md` (EX-003)
+- `.github/governance/blocked-rules.md` (EX-003)
 - Microsoft Learn: "Post to a channel when a webhook request is received" (Power Automate)

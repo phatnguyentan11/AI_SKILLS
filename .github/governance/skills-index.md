@@ -87,7 +87,7 @@ These can be added later only after a bank-approved tool and data-risk review.
 The old package used `skills/<skill>/references/` for detailed docs. This package does not copy those folders one-to-one. Raw references were reviewed and either:
 
 - condensed into focused `SKILL.md` rules
-- moved into `.github/copilot/references/` as sanitized RAG-friendly knowledge
+- moved into `.github/governance/references/` as sanitized RAG-friendly knowledge
 - rejected because they depended on scripts, package installs, hooks, local paths, `.env` files, provider-specific commands, or project-specific identifiers
 
 This keeps skills safe to trigger while preserving enough deep context for Copilot to reason about system analysis, ASP.NET Core patterns, data/integration flows, debugging, and review.

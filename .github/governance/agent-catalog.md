@@ -22,7 +22,7 @@ Custom agents live in `.github/agents/*.agent.md`.
 
 ## Runtime metadata
 
-Each agent file declares the full runtime contract (model, tools, mcpServers, permissionMode, memory, isolation, skills, maxTurns) per `.github/copilot/agent-runtime-policy.md`.
+Each agent file declares the full runtime contract (model, tools, mcpServers, permissionMode, memory, isolation, skills, maxTurns) per `.github/governance/agent-runtime-policy.md`.
 
 ## Agent Design Rules
 

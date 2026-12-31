@@ -28,4 +28,4 @@ For database context, use `/db-schema-context` and schema metadata only.
 
 For internal documentation or old project knowledge, use `/internal-knowledge`.
 
-Follow `.github/copilot-instructions.md`, `.github/copilot/manual-tooling-guide.md`, `.github/copilot/azure-devops-mcp-playbook.md`, and `.github/skills/mcp-integration-governance/SKILL.md`.
+Follow `.github/copilot-instructions.md`, `.github/governance/manual-tooling-guide.md`, `.github/governance/azure-devops-mcp-playbook.md`, and `.github/skills/mcp-integration-governance/SKILL.md`.

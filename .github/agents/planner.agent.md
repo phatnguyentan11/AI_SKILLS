@@ -183,7 +183,7 @@ After implementation confirms all phases are done and verified, update
 This closes the plan lifecycle and allows plan-gate-check.ps1 to correctly identify that
 this plan is no longer an active approval — preventing it from satisfying future gate checks.
 
-Follow `.github/copilot-instructions.md`, `.github/copilot/workflow-playbook.md`, `.github/copilot/codebase-analysis-playbook.md`, and `.github/copilot/banking-grade-engineering.md`.
+Follow `.github/copilot-instructions.md`, `.github/governance/workflow-playbook.md`, `.github/governance/codebase-analysis-playbook.md`, and `.github/governance/banking-grade-engineering.md`.
 
 ## Runtime metadata
 
@@ -196,4 +196,4 @@ Follow `.github/copilot-instructions.md`, `.github/copilot/workflow-playbook.md`
 - maxTurns: 20
 - skills: `[planning-governance, banking-grade-engineering, system-analysis]`
 
-Gate: planner writes plan files to `.github/plans/<ts>-<slug>/` (folder with `00-overview.md` + phase files) and HALTs for a clean `APPROVED`. See `.github/copilot/agent-runtime-policy.md`.
+Gate: planner writes plan files to `.github/plans/<ts>-<slug>/` (folder with `00-overview.md` + phase files) and HALTs for a clean `APPROVED`. See `.github/governance/agent-runtime-policy.md`.

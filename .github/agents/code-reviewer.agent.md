@@ -18,7 +18,7 @@ Responsibilities:
 
 If no meaningful findings exist, say that clearly and mention residual risk, checks not run, and whether docs base was updated.
 
-Follow `.github/copilot-instructions.md`, `.github/copilot/codebase-analysis-playbook.md`, and `.github/copilot/banking-grade-engineering.md`.
+Follow `.github/copilot-instructions.md`, `.github/governance/codebase-analysis-playbook.md`, and `.github/governance/banking-grade-engineering.md`.
 
 ## Runtime metadata
 
@@ -33,4 +33,4 @@ Follow `.github/copilot-instructions.md`, `.github/copilot/codebase-analysis-pla
 
 The review ends with the findings report.
 
-See `.github/copilot/agent-runtime-policy.md`.
+See `.github/governance/agent-runtime-policy.md`.

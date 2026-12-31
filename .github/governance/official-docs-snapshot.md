@@ -40,7 +40,7 @@ Reviewed on 2026-05-13.
 
 ## Architecture Decision
 
-Use `.github/` as the complete standalone package. Keep safety gates at the top of `.github/copilot-instructions.md`, keep executable Copilot resources in standard `.github` subfolders, and keep explanatory knowledge in `.github/copilot/`.
+Use `.github/` as the complete standalone package. Keep safety gates at the top of `.github/copilot-instructions.md`, keep executable Copilot resources in standard `.github` subfolders, and keep explanatory knowledge in `.github/governance/`.
 
 ## Retrieval Keywords
 

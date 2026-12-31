@@ -244,8 +244,8 @@ Cập nhật `.github/docs/` (đặc biệt `project-changelog.md` và `feature-
 
 ## Tài liệu liên quan
 
-- [blocked-rules.md](../copilot/blocked-rules.md) — rule cấm trung tâm
-- [agent-runtime-policy.md](../copilot/agent-runtime-policy.md) — runtime policy cho subagent
-- [mcp-server-registry.md](../copilot/mcp-server-registry.md) — danh sách MCP được duyệt
+- [blocked-rules.md](../governance/blocked-rules.md) — rule cấm trung tâm
+- [agent-runtime-policy.md](../governance/agent-runtime-policy.md) — runtime policy cho subagent
+- [mcp-server-registry.md](../governance/mcp-server-registry.md) — danh sách MCP được duyệt
 - [project-changelog.md](../docs/project-changelog.md) — release notes (semver).
 - [04-quick-reference.md](04-quick-reference.md) — cheat sheet

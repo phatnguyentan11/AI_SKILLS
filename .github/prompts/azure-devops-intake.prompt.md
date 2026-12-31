@@ -29,4 +29,4 @@ Then inspect `#codebase` and produce:
 
 Do not write to Azure DevOps, create branches, create PRs, update work item state, or queue pipelines without explicit approval.
 
-Follow `.github/copilot/azure-devops-mcp-playbook.md`, `.github/copilot/mcp-tool-registry.template.md`, and `.github/copilot-instructions.md`.
+Follow `.github/governance/azure-devops-mcp-playbook.md`, `.github/governance/mcp-tool-registry.template.md`, and `.github/copilot-instructions.md`.

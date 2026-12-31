@@ -19,4 +19,4 @@ Output:
 
 Prefer real tests. Do not suggest bypassing failures.
 
-Follow `.github/copilot-instructions.md` and `.github/copilot/workflow-playbook.md`.
+Follow `.github/copilot-instructions.md` and `.github/governance/workflow-playbook.md`.

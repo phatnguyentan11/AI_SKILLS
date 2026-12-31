@@ -32,4 +32,4 @@ Output:
 - verification and monitoring
 - residual risk
 
-Follow `.github/copilot/deep-research-playbook.md`, `.github/copilot/codebase-analysis-playbook.md`, and `.github/copilot/banking-grade-engineering.md`.
+Follow `.github/governance/deep-research-playbook.md`, `.github/governance/codebase-analysis-playbook.md`, and `.github/governance/banking-grade-engineering.md`.

@@ -11,7 +11,7 @@
   },
 
   "agentRuntime": {
-    "_comment": "Defaults mirror .github/copilot/agent-runtime-policy.md. Override per-agent in .agent.md files.",
+    "_comment": "Defaults mirror .github/governance/agent-runtime-policy.md. Override per-agent in .agent.md files.",
     "maxTurnsDefault": 20,
     "maxTurnsOrchestrator": 60,
     "effortDefault": "medium",
@@ -32,7 +32,7 @@
   },
 
   "mcpRegistry": {
-    "_comment": "Review cadence for .github/copilot/mcp-server-registry.md.",
+    "_comment": "Review cadence for .github/governance/mcp-server-registry.md.",
     "reviewCycleDays": 180
   }
 }

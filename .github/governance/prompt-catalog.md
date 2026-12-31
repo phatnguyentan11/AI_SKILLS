@@ -34,7 +34,7 @@ Prompt files live in `.github/prompts/*.prompt.md` and can be invoked manually i
 ## Prompt Design Rules
 
 - Keep prompt files task-specific.
-- Reference `.github/copilot/workflow-playbook.md` instead of duplicating all workflow rules.
+- Reference `.github/governance/workflow-playbook.md` instead of duplicating all workflow rules.
 - Use `#codebase` for broad repository retrieval.
 - Ask only blocking questions.
 - Report verification evidence.

@@ -23,7 +23,7 @@ Output:
 - reason for each change
 - remaining documentation gaps
 
-Follow `.github/copilot-instructions.md`, `.github/copilot/workflow-playbook.md`, and `.github/copilot/banking-grade-engineering.md`.
+Follow `.github/copilot-instructions.md`, `.github/governance/workflow-playbook.md`, and `.github/governance/banking-grade-engineering.md`.
 
 ## Runtime metadata
 
@@ -36,4 +36,4 @@ Follow `.github/copilot-instructions.md`, `.github/copilot/workflow-playbook.md`
 - maxTurns: 15
 - skills: `[docs-base-maintenance]`
 
-See `.github/copilot/agent-runtime-policy.md`.
+See `.github/governance/agent-runtime-policy.md`.

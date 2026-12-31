@@ -34,4 +34,4 @@ If a plan folder already exists for this task under `.github/plans/`:
 - Append a `## Plan Update <N> (<UTC-timestamp>)` section to `00-overview.md` listing what changed.
 - Never discard existing content.
 
-Follow `.github/copilot-instructions.md`, `.github/copilot/workflow-playbook.md`, and `.github/copilot/codebase-analysis-playbook.md`.
+Follow `.github/copilot-instructions.md`, `.github/governance/workflow-playbook.md`, and `.github/governance/codebase-analysis-playbook.md`.

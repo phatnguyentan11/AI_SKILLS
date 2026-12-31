@@ -23,8 +23,8 @@ Without adopting these, this package can describe governance but cannot enforce 
 
 Adopt all three, with the following hard constraints:
 
-- **Banking-grade gates win**: `.github/copilot/blocked-rules.md` remains the single source of truth and is expanded to cover MCP/Skills/Cloud Agent.
-- **Least privilege**: every MCP server is registered in `.github/copilot/mcp-server-registry.md` with scope, transport, auth, data class, and approval owner.
+- **Banking-grade gates win**: `.github/governance/blocked-rules.md` remains the single source of truth and is expanded to cover MCP/Skills/Cloud Agent.
+- **Least privilege**: every MCP server is registered in `.github/governance/mcp-server-registry.md` with scope, transport, auth, data class, and approval owner.
 - **No long-lived secrets**: tokens via OS keychain (dev) or GitHub Encrypted Secrets + OIDC (CI).
 - **No auto-merge**: human review + CODEOWNERS + branch protection required for every PR.
 - **Portable agent metadata**: agents/skills follow a subset compatible with Copilot Cloud Agent **and** Claude Code subagents.

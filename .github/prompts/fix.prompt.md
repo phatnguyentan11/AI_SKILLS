@@ -20,4 +20,4 @@ Process:
 
 Do not weaken tests, hide errors, or fake data just to pass.
 
-Follow `.github/copilot-instructions.md`, `.github/copilot/workflow-playbook.md`, `.github/copilot/codebase-analysis-playbook.md`, and `.github/copilot/manual-tooling-guide.md`.
+Follow `.github/copilot-instructions.md`, `.github/governance/workflow-playbook.md`, `.github/governance/codebase-analysis-playbook.md`, and `.github/governance/manual-tooling-guide.md`.

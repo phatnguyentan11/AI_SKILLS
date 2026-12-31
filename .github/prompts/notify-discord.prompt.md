@@ -42,4 +42,4 @@ Tiny helper prompt. Delegates to the `discord-notify` skill.
 
 - `.github/skills/discord-notify/SKILL.md`
 - `.github/prompts/notify-teams.prompt.md` (parallel sibling)
-- `.github/copilot/blocked-rules.md` (EX-003, BR-LOG-005)
+- `.github/governance/blocked-rules.md` (EX-003, BR-LOG-005)

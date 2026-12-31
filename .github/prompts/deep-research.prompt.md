@@ -29,4 +29,4 @@ Report:
 
 Do not use unapproved internal data, secrets, production logs, customer data, or uncited claims.
 
-Follow `.github/copilot/deep-research-playbook.md` and `.github/skills/deep-research-governance/SKILL.md`.
+Follow `.github/governance/deep-research-playbook.md` and `.github/skills/deep-research-governance/SKILL.md`.

@@ -26,7 +26,7 @@ Output:
 - verification path
 - unresolved questions
 
-Follow `.github/copilot-instructions.md`, `.github/copilot/workflow-playbook.md`, and `.github/copilot/codebase-analysis-playbook.md`.
+Follow `.github/copilot-instructions.md`, `.github/governance/workflow-playbook.md`, and `.github/governance/codebase-analysis-playbook.md`.
 
 ## Runtime metadata
 
@@ -39,4 +39,4 @@ Follow `.github/copilot-instructions.md`, `.github/copilot/workflow-playbook.md`
 - maxTurns: 30
 - skills: `[root-cause-debugging, banking-grade-engineering]`
 
-See `.github/copilot/agent-runtime-policy.md`.
+See `.github/governance/agent-runtime-policy.md`.

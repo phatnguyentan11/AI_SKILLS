@@ -18,6 +18,17 @@ Semver changelog for this standalone `.github/` Copilot governance package. Upda
 ### Residual risk
 ```
 
+## [Unreleased] 2026-12-31 - Rename `.github/copilot/` to `.github/governance/`
+
+### Changed
+
+- **Breaking path change:** `.github/copilot/` is now `.github/governance/`, in scripts, workflow, agents, skills, prompts and docs. Entries below keep the old path. `.github/copilot-instructions.md` is unchanged.
+- Exception EX-003 (Teams/Discord notify) renewed until 2027-06-30; it had expired on 2026-11-19.
+
+### Residual risk
+
+- Projects installed earlier still use the old folder; upgrade steps are in `INSTALL.md`.
+
 ## [Unreleased] 2026-12-31 - Three agent hooks, AI-assisted install, empty MCP config
 
 ### Added

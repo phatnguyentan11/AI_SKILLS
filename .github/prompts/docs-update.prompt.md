@@ -33,4 +33,4 @@ After every feature, fix, migration, or operational change, record:
 
 Keep docs concise, accurate, dated where useful, and cross-linked.
 
-Follow `.github/copilot-instructions.md`, `.github/copilot/workflow-playbook.md`, and `.github/copilot/banking-grade-engineering.md`.
+Follow `.github/copilot-instructions.md`, `.github/governance/workflow-playbook.md`, and `.github/governance/banking-grade-engineering.md`.

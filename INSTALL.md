@@ -13,6 +13,8 @@ Cần có: Windows PowerShell 5.1, hoặc PowerShell 7 (`pwsh`) trên macOS/Linu
    File đã có ở project mà khác nội dung: sao lưu thành <tên>.bak-<yyyyMMdd>, không gộp hay xoá khi chưa hỏi tôi.
    Không ghi đè CODEOWNERS, workflow và cấu hình MCP riêng của project.
 3. Tạo .github/plans/ và .github/docs/ nếu chưa có. Không đụng plan, changelog, log đang có.
+   Bản cũ có .github/copilot/: đã đổi tên thành .github/governance/. Báo file nào trong đó tôi đã sửa,
+   chép folder mới, sửa các đường dẫn cũ, rồi hỏi tôi trước khi xoá folder cũ.
 4. Nếu dùng Claude Code: gộp mục "Hook cho Claude Code" vào .claude/settings.json, giữ nguyên cấu hình cũ.
 5. Chạy phần "Kiểm tra" và báo kết quả. Không commit, không push.
 ```
@@ -90,7 +92,7 @@ Gộp vào `.claude/settings.json` của project. Trên macOS/Linux, đổi `pow
 
 ## MCP
 
-`.mcp.json` và `.vscode/mcp.json` để trống. AI dùng công cụ có sẵn và các MCP bạn đã tự bật. Muốn thêm server cho project, đăng ký trước ở `.github/copilot/mcp-server-registry.md`.
+`.mcp.json` và `.vscode/mcp.json` để trống. AI dùng công cụ có sẵn và các MCP bạn đã tự bật. Muốn thêm server cho project, đăng ký trước ở `.github/governance/mcp-server-registry.md`.
 
 ## Kiểm tra
 

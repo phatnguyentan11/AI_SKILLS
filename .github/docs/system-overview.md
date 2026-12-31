@@ -22,7 +22,7 @@ Layer 2 — Conditional instructions
          aspnet / banking / package-knowledge-base
              ↓
 Layer 3 — Knowledge base
-         .github/copilot/*.md + MCP registry
+         .github/governance/*.md + MCP registry
              ↓
 Layer 4 — Agents (10 active)
          planner, system-analyst, code-reviewer, security-reviewer, ...
@@ -50,7 +50,7 @@ Layer 8 — Notify channels
 │   ├── aspnet-core.instructions.md
 │   ├── banking-grade-engineering.instructions.md
 │   └── copilot-package-knowledge-base.instructions.md
-├── copilot/                      ← knowledge base (blocked-rules, ADR, policies)
+├── governance/                   ← knowledge base (blocked-rules, ADR, policies)
 │   ├── blocked-rules.md          ← HIGHEST PRIORITY policy
 │   ├── mcp-server-registry.md
 │   ├── agent-catalog.md
@@ -387,9 +387,9 @@ A: Copy `.github/agents/_template.agent.md` → fill fields → add entry vào `
 | Tài liệu                                                                  | Mô tả                           |
 | ------------------------------------------------------------------------- | ------------------------------- |
 | [copilot-instructions.md](../copilot-instructions.md)                     | Always-on system prompt         |
-| [blocked-rules.md](../copilot/blocked-rules.md)                           | Highest-priority policy         |
-| [agent-catalog.md](../copilot/agent-catalog.md)                           | Danh sách agents                |
-| [mcp-server-registry.md](../copilot/mcp-server-registry.md)               | Approved MCP servers            |
+| [blocked-rules.md](../governance/blocked-rules.md)                           | Highest-priority policy         |
+| [agent-catalog.md](../governance/agent-catalog.md)                           | Danh sách agents                |
+| [mcp-server-registry.md](../governance/mcp-server-registry.md)               | Approved MCP servers            |
 | [introduce/01-system-overview.md](../introduce/01-system-overview.md)     | Kiến trúc chi tiết (Vietnamese) |
 | [introduce/02-huong-dan-su-dung.md](../introduce/02-huong-dan-su-dung.md) | Usage guide (Vietnamese)        |
 | [introduce/04-quick-reference.md](../introduce/04-quick-reference.md)     | Daily cheat sheet               |

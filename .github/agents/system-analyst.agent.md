@@ -25,7 +25,7 @@ Output:
 - risks and unknowns
 - recommended plan inputs
 
-Follow `.github/copilot-instructions.md` and `.github/copilot/codebase-analysis-playbook.md`.
+Follow `.github/copilot-instructions.md` and `.github/governance/codebase-analysis-playbook.md`.
 
 ## Runtime metadata
 
@@ -38,4 +38,4 @@ Follow `.github/copilot-instructions.md` and `.github/copilot/codebase-analysis-
 - maxTurns: 20
 - skills: `[system-analysis, business-logic-analysis]`
 
-See `.github/copilot/agent-runtime-policy.md`.
+See `.github/governance/agent-runtime-policy.md`.

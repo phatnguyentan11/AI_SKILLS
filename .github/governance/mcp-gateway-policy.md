@@ -19,7 +19,7 @@ Production runtime requirement for the MCP toolbelt. See `ADR-0002` for vendor d
 
 - `.vscode/mcp.json` / `.mcp.json` URLs change from direct to Gateway (`https://mcp-gw.bank.internal/<server>`).
 - Auth changes from per-user OAuth to OIDC redirect via Gateway.
-- Update `.github/copilot/mcp-server-registry.md` entries: set `transport` to `gateway`.
+- Update `.github/governance/mcp-server-registry.md` entries: set `transport` to `gateway`.
 
 ## Hard prohibitions
 

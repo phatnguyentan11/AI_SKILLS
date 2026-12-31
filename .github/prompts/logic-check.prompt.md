@@ -22,5 +22,5 @@ Check:
 
 Lead with findings ordered by severity. If no issue is found, list residual risk and untested paths.
 
-Follow `.github/copilot-instructions.md` and `.github/copilot/codebase-analysis-playbook.md`.
+Follow `.github/copilot-instructions.md` and `.github/governance/codebase-analysis-playbook.md`.
 

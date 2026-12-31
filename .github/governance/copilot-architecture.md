@@ -18,9 +18,9 @@ Purpose: define the standalone `.github/` package layout for GitHub Copilot cust
 
 | Layer | Location | Purpose |
 | --- | --- | --- |
-| Copilot knowledge base | `.github/copilot/**/*.md` | RAG-friendly guidance for workspace retrieval |
-| Reference knowledge | `.github/copilot/references/**/*.md` | Sanitized deeper guidance migrated from reference packages |
-| External context governance | `.github/copilot/*mcp*.md`, `.github/copilot/*knowledge*.md`, `.github/copilot/deep-research-playbook.md` | MCP, internal knowledge, and research source controls |
+| Copilot knowledge base | `.github/governance/**/*.md` | RAG-friendly guidance for workspace retrieval |
+| Reference knowledge | `.github/governance/references/**/*.md` | Sanitized deeper guidance migrated from reference packages |
+| External context governance | `.github/governance/*mcp*.md`, `.github/governance/*knowledge*.md`, `.github/governance/deep-research-playbook.md` | MCP, internal knowledge, and research source controls |
 | Package docs base | `.github/docs/**/*.md` | Delivery log, changelog, current package docs |
 
 ## Placement Rules
@@ -32,8 +32,8 @@ Purpose: define the standalone `.github/` package layout for GitHub Copilot cust
 - Put reviewed, safe, reusable capabilities in `.github/skills/<skill>/SKILL.md`.
 - Put agent hooks in `.github/hooks/`.
 - Put auditable governance scripts in `.github/scripts/`.
-- Put explanatory docs, catalogs, and assessment in `.github/copilot/`.
-- Put long-form sanitized references in `.github/copilot/references/`, not inside skill folders.
+- Put explanatory docs, catalogs, and assessment in `.github/governance/`.
+- Put long-form sanitized references in `.github/governance/references/`, not inside skill folders.
 - Put package delivery documentation in `.github/docs/`.
 
 ## Independence Rules
@@ -54,7 +54,7 @@ Purpose: define the standalone `.github/` package layout for GitHub Copilot cust
   skills/
   hooks/
   scripts/
-  copilot/
+  governance/
     references/
   docs/
 ```

@@ -18,7 +18,7 @@
     Block condition:
       - Staged files include code/config AND no plan with Status = approved exists.
 
-    Enforcement rule: BR-GATE-001 (see .github/copilot/blocked-rules.md).
+    Enforcement rule: BR-GATE-001 (see .github/governance/blocked-rules.md).
 
 .PARAMETER Mode
     Warn (default): print warning but exit 0 (non-blocking).

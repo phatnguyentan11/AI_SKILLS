@@ -56,5 +56,5 @@ Any time the user points at a `.xlsx`, `.xlsm`, `.docx` or `.docm` file to read,
 
 ## References
 
-- `.github/copilot/blocked-rules.md` (no outbound HTTP in skill scripts; PII rules)
+- `.github/governance/blocked-rules.md` (no outbound HTTP in skill scripts; PII rules)
 - `.github/skills/brs-gap-analysis/SKILL.md`

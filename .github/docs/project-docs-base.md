@@ -12,13 +12,13 @@ This package contains banking-grade GitHub Copilot customization assets:
 
 - `.copilot-settings.json` — root-level numeric settings (token tier limits, agent runtime defaults, secret scan thresholds, notification payload caps, MCP review cadence). Cùng cấp với `.mcp.json`.
 - `.github/copilot-instructions.md`
-- `.github/copilot/blocked-rules.md`
+- `.github/governance/blocked-rules.md`
 - `.github/instructions/*.instructions.md`
 - `.github/prompts/*.prompt.md`
 - `.github/agents/*.agent.md`
 - `.github/skills/*/SKILL.md`
 - `.github/scripts/pre-push-governance-check.ps1`
-- `.github/copilot/**/*.md`
+- `.github/governance/**/*.md`
 - `.github/docs/*.md`
 - `.github/docs/aspnet/*.md`
 - `.github/introduce/*.md`
@@ -46,7 +46,7 @@ The older guide and presentation files under `.github/docs/` were removed becaus
 This package prioritizes system analysis before solutioning:
 
 - when a reference/old project is provided, read it first and compare it with the current package/codebase
-- use `.github/copilot/references/` for sanitized deep reference knowledge when skills are too short
+- use `.github/governance/references/` for sanitized deep reference knowledge when skills are too short
 - read existing code and docs before proposing changes
 - use approved Azure DevOps MCP, internal knowledge, or deep research sources only when they are in scope and read-only by default
 - explain current flow and business logic before editing
@@ -96,13 +96,13 @@ All external sources are read-only by default, least-privilege, approval-gated f
 
 ## Banking Grade Delivery Rules
 
-- `.github/copilot/blocked-rules.md` is the single source of truth for non-negotiable blocked rules and wins over conflicting guidance.
+- `.github/governance/blocked-rules.md` is the single source of truth for non-negotiable blocked rules and wins over conflicting guidance.
 - Reference/old project comparison is mandatory when such input is provided.
 - Plan before dev.
 - Developer/user reviews and approves the plan before implementation.
 - Solution must fit the existing codebase first.
 - Existing approved components must be searched and suggested before generating new helpers, middleware, libraries, DI/config patterns, serializers, validators, logging wrappers, or exception handling.
-- Blocked dependency, serializer, DI/config, logging, exception, and architecture rules are maintained only in `.github/copilot/blocked-rules.md`.
+- Blocked dependency, serializer, DI/config, logging, exception, and architecture rules are maintained only in `.github/governance/blocked-rules.md`.
 - Dependency injection, configuration, middleware, serialization, logging, and exception handling must follow the existing centralized composition pattern.
 - Review every changed line.
 - Protect secrets, credentials, customer data, account data, card data, PII, and internal bank identifiers.

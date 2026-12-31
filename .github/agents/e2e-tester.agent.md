@@ -41,6 +41,6 @@ You drive end-to-end browser tests using the `playwright` MCP server.
 
 ## References
 
-- `.github/copilot/mcp-server-registry.md`
+- `.github/governance/mcp-server-registry.md`
 - `.github/skills/e2e-evidence/SKILL.md`
-- `.github/copilot/agent-runtime-policy.md`
+- `.github/governance/agent-runtime-policy.md`

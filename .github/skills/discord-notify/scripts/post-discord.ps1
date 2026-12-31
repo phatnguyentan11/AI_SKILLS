@@ -5,7 +5,7 @@
 .DESCRIPTION
   Reads webhook URL from env DISCORD_WEBHOOK_URL. Redacts secrets/PII patterns. Non-blocking on failure.
   Silent skip when env is unset (no console output) by design.
-  Covered by approved exception EX-003 in .github/copilot/blocked-rules.md (BR-SKILL-001).
+  Covered by approved exception EX-003 in .github/governance/blocked-rules.md (BR-SKILL-001).
 .PARAMETER PrUrl
   GitHub PR URL when Status=success. When Status=failed|blocked it may be any opaque label such as 'local://.github/plans/<ts>-<slug>/00-overview.md'.
 .PARAMETER Title
@@ -17,7 +17,7 @@
 .PARAMETER Status
   success | failed | blocked. Default: success. failed/blocked enables fail-notify mode (relaxes PrUrl validation, changes embed title + color).
 .PARAMETER RequiredAction
-  Optional one-line instruction for the user (e.g. 'Fix BR-CLOUD-001 in .github/copilot/blocked-rules.md then re-run the flow'). Shown as a bold embed field on failed/blocked cards. Sanitized + truncated to 200 chars.
+  Optional one-line instruction for the user (e.g. 'Fix BR-CLOUD-001 in .github/governance/blocked-rules.md then re-run the flow'). Shown as a bold embed field on failed/blocked cards. Sanitized + truncated to 200 chars.
 .PARAMETER DryRun
   Print payload, do not POST.
 #>

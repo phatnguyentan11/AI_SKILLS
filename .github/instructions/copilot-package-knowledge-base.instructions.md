@@ -1,13 +1,13 @@
 ---
 name: "GitHub Copilot Knowledge Base"
 description: "Rules for maintaining the repository's Copilot customization docs."
-applyTo: ".github/copilot/**/*.md,.github/docs/**/*.md,.github/prompts/**/*.prompt.md,.github/agents/**/*.agent.md,.github/skills/**/SKILL.md,.github/instructions/**/*.instructions.md"
+applyTo: ".github/governance/**/*.md,.github/docs/**/*.md,.github/prompts/**/*.prompt.md,.github/agents/**/*.agent.md,.github/skills/**/SKILL.md,.github/instructions/**/*.instructions.md"
 ---
 
 # GitHub Copilot Knowledge Base Instructions
 
-- Follow the architecture in `.github/copilot/copilot-architecture.md`.
-- Keep `.github/copilot/` and `.github/docs/` explanatory; keep `.github/prompts`, `.github/agents`, `.github/instructions`, and `.github/skills` executable by Copilot.
+- Follow the architecture in `.github/governance/copilot-architecture.md`.
+- Keep `.github/governance/` and `.github/docs/` explanatory; keep `.github/prompts`, `.github/agents`, `.github/instructions`, and `.github/skills` executable by Copilot.
 - Use descriptive, keyword-rich filenames and headings.
 - Keep sections short and self-contained.
 - Prefer tables for mappings, prompt catalogs, and role catalogs.

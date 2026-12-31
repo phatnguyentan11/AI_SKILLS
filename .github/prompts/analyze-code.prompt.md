@@ -21,5 +21,5 @@ Analyze:
 
 Do not implement. Produce plan inputs and unresolved questions.
 
-Follow `.github/copilot-instructions.md` and `.github/copilot/codebase-analysis-playbook.md`.
+Follow `.github/copilot-instructions.md` and `.github/governance/codebase-analysis-playbook.md`.
 

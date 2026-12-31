@@ -23,7 +23,7 @@ Output:
 - recommended next steps
 - unresolved questions
 
-Follow `.github/copilot-instructions.md` and `.github/copilot/copilot-architecture.md`.
+Follow `.github/copilot-instructions.md` and `.github/governance/copilot-architecture.md`.
 
 ## Runtime metadata
 
@@ -36,4 +36,4 @@ Follow `.github/copilot-instructions.md` and `.github/copilot/copilot-architectu
 - maxTurns: 15
 - skills: `[system-analysis, docs-base-maintenance]`
 
-See `.github/copilot/agent-runtime-policy.md` and `.github/copilot/blocked-rules.md`.
+See `.github/governance/agent-runtime-policy.md` and `.github/governance/blocked-rules.md`.

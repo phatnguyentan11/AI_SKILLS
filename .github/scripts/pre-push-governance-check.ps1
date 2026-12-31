@@ -79,12 +79,12 @@ if ($hasCopilotPackage) {
   Invoke-Step "Validate Copilot package required files" {
     $requiredFiles = @(
       ".github/copilot-instructions.md",
-      ".github/copilot/blocked-rules.md",
-      ".github/copilot/workflow-playbook.md",
-      ".github/copilot/banking-grade-engineering.md",
-      ".github/copilot/codebase-analysis-playbook.md",
-      ".github/copilot/azure-devops-mcp-playbook.md",
-      ".github/copilot/deep-research-playbook.md",
+      ".github/governance/blocked-rules.md",
+      ".github/governance/workflow-playbook.md",
+      ".github/governance/banking-grade-engineering.md",
+      ".github/governance/codebase-analysis-playbook.md",
+      ".github/governance/azure-devops-mcp-playbook.md",
+      ".github/governance/deep-research-playbook.md",
       ".github/docs/project-docs-base.md",
       ".github/docs/project-changelog.md",
       ".github/docs/feature-delivery-log.md"
@@ -147,7 +147,7 @@ Invoke-Step "Scan for likely secrets" {
 }
 
 Invoke-Step "Scan for banking .NET policy violations" {
-  $blockedRulesPath = ".github/copilot/blocked-rules.md"
+  $blockedRulesPath = ".github/governance/blocked-rules.md"
   if (-not (Test-Path $blockedRulesPath)) {
     throw "Missing blocked rules source: $blockedRulesPath"
   }

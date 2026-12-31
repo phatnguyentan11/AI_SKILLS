@@ -22,7 +22,7 @@ Output:
 - residual risk
 - checks not run
 
-Follow `.github/copilot-instructions.md` and `.github/copilot/banking-grade-engineering.md`.
+Follow `.github/copilot-instructions.md` and `.github/governance/banking-grade-engineering.md`.
 
 ## Runtime metadata
 
@@ -35,4 +35,4 @@ Follow `.github/copilot-instructions.md` and `.github/copilot/banking-grade-engi
 - maxTurns: 20
 - skills: `[secure-code-review, banking-grade-engineering]`
 
-Blocking-finding policy: any HIGH or CRITICAL finding must HALT the flow until human resolution. See `.github/copilot/agent-runtime-policy.md`.
+Blocking-finding policy: any HIGH or CRITICAL finding must HALT the flow until human resolution. See `.github/governance/agent-runtime-policy.md`.

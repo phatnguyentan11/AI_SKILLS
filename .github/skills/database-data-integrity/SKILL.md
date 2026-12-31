@@ -11,7 +11,7 @@ last_reviewed: 2026-05-21
 
 Use when changing persisted data, queries, migrations, indexes, reporting, or transaction boundaries.
 
-For deeper reference material, use `.github/copilot/references/dotnet-data-integration-patterns.md` after reading the actual codebase.
+For deeper reference material, use `.github/governance/references/dotnet-data-integration-patterns.md` after reading the actual codebase.
 
 ## Rules
 

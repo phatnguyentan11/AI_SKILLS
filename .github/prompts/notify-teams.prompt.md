@@ -40,4 +40,4 @@ Tiny helper prompt. Delegates to the `teams-notify` skill.
 ## References
 
 - `.github/skills/teams-notify/SKILL.md`
-- `.github/copilot/blocked-rules.md`
+- `.github/governance/blocked-rules.md`
