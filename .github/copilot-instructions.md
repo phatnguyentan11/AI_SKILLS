@@ -10,7 +10,7 @@ When context window is under pressure, load in this priority order and stop when
 
 1. **Tier 1 (always — ≤10k tokens)**: `blocked-rules.md` → this file → `banking-grade-engineering.instructions.md`. Never skip Tier 1 to save tokens.
 2. **Tier 2 (task-relevant — ≤20k tokens)**: active agent/skill + `workflow-playbook.md`
-3. **Tier 3 (on-demand)**: `references/` of the active skill, `plans/`, `introduce/`
+3. **Tier 3 (on-demand)**: `references/` of the active skill, `introduce/`
 
 Numeric thresholds: see `.ai/settings.json`. If only Tier 1 fits, note "reduced context mode" in the response.
 
@@ -61,13 +61,21 @@ Source: `.ai/instructions/`, `.ai/agents/`, `.ai/skills/`, `.ai/hooks/` (approve
 - Implement real code only. Do not simulate features, fake integrations, weaken tests, or hide risk.
 - Preserve user work. Do not rewrite unrelated files or revert changes unless explicitly asked.
 
+## Request Routing
+
+- For a work request in normal chat, start the matching agent, also when you could do the work yourself: explain code → `system-analyst`; find the cause of a bug or failing test → `debugger`; run tests → `tester`; review → `code-reviewer` and `security-reviewer`; compare technical options, with cited sources and not from memory → `research-architect`.
+- To analyze a BRS, or for a plan or any work that changes code (feature, CR, BRS, bug fix, new tests), load the `delivery-flow` skill first and follow it. It also holds the complete agent map and the handoff rules.
+- Delivery guardrail: understand the requirement, investigate the current state, ask about every doubt, never invent business. Then two approvals: `APPROVED` for the investigation and direction, `APPROVED` again for the plan. No file is written before the second (except converted documents in `.artifacts/`); after it, everything is saved in the local folder `task/<summary>/`.
+- If the request fits no agent or several, or its input is missing, ask first. A definition or one-file lookup is answered directly.
+- The main session coordinates; agents do not call agents. An agent report is never an approval.
+
 ## Required Workflow
 
 1. Read any old/reference project first and compare it with the current package/codebase.
 2. Search codebase, docs, tests, configs, and recent changes.
 3. Analyze system flow, business logic, current patterns, and blast radius.
-4. Clarify and restate the requirement until the user confirms it (BR-REQ-001), then create/update a plan with scope, files, risks, rollback, verification, docs.
-5. Wait for plan review/approval. Implementation is BLOCKED until user sends a clean standalone `APPROVED` (BR-PLAN-001 + BR-IMPL-001). If `APPROVED` contains any change request → update plan, request new `APPROVED`.
+4. Clarify and restate the requirement until nothing is open (BR-REQ-001), present the investigation and direction, and wait for the first `APPROVED`. Then show a plan with scope, files, risks, rollback, verification, docs.
+5. Wait for the approval of the plan, then save it in the task folder. Implementation is BLOCKED until user sends a clean standalone `APPROVED` (BR-PLAN-001 + BR-IMPL-001). If `APPROVED` contains any change request → update plan, request new `APPROVED`.
 6. Implement the smallest durable codebase-fit change.
 7. Run or request compile, typecheck, lint, tests, and security checks.
 8. Review every changed line before completion.
@@ -85,7 +93,12 @@ Source: `.ai/instructions/`, `.ai/agents/`, `.ai/skills/`, `.ai/hooks/` (approve
 
 - After each step, summarize in 1-3 lines: what was done, what was found, what it means for the task.
 - Do not paste raw command output, file dumps or long logs. Quote only the lines that prove a result or an error.
-- Make commands print only what is needed: counts, failures, relevant lines. Read only the needed part of a file.
+- Search first, then read only the needed part with your file reading tool. Do not print files with `cat`, `sed` or `head`. Do not read again what you know and nobody changed.
+- Test, build, lint: write the log to a temporary file. Pass: print one summary line. Fail: print at most 20 relevant lines and the log path.
+- `git diff`, `git log`: `--stat` or `--oneline` first, then only the files you need. A review still reads every changed line.
+- Search results: count or list file names first, print at most 30 lines, and say when there are more.
+- A command whose result you do not need prints only `OK` or its error.
+- To read many files, use `system-analyst` and keep only its conclusion.
 - Do not repeat what was already said. Use a table only when it is shorter than text.
 - Compact is not incomplete: always show plans, approval requests, errors, risks, test evidence and `NOT RUN` items in full.
 
@@ -96,7 +109,7 @@ Source: `.ai/instructions/`, `.ai/agents/`, `.ai/skills/`, `.ai/hooks/` (approve
 ## Tooling Rules
 
 - When MCP or shell execution is not available, provide manual steps and expected output.
-- An agent has only the tools listed in the YAML header of its file. Follow the permission matrix in `.ai/governance/agent-runtime-policy.md`; do not assume broader access than declared, and do not write files through the shell to get around it.
+- An agent has only the tools listed in the YAML header of its file. Follow the permission matrix in `.ai/governance/agent-runtime-policy.md`; do not assume broader access than declared, and do not write files through the shell to get around it (only exception: copying user documents into `task/<summary>/input/`).
 - Hooks block unapproved edits, self-sent or scheduled approvals, dangerous commands, secrets, and reading secret files. A hook that fails also blocks. Report a block; never work around it.
 
 Use `.github/instructions/banking-grade-engineering.instructions.md`, `.github/skills/planning-governance/references/workflow-playbook.md`, `.ai/governance/manual-tooling-guide.md`, `.ai/governance/azure-devops-mcp-playbook.md`, and `.github/skills/deep-research-governance/references/deep-research-playbook.md`.

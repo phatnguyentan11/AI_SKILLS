@@ -52,17 +52,17 @@ Create a plan with:
 - docs updates
 - unresolved questions
 
-Do not implement during planning. Implementation starts only after the user replies with exactly `APPROVED` (BR-IMPL-001).
+A plan starts from an investigation the user already accepted. If there is none, start at step 1 of `delivery-flow`.
+
+Do not implement during planning. Implementation starts only after the user replies with exactly `APPROVED` to the full plan (BR-IMPL-001).
 
 ### Update existing plan
 
-If a plan folder already exists for this task under `.ai/plans/`:
+Format of `plan.md`: `.ai/agents/planner.agent.md`. Folder rules: `delivery-flow`.
 
-- **Do not create a new folder.** Edit files inside the existing folder.
-- Update `00-overview.md` for scope, risk, rollback, approvals, or unresolved question changes.
-- Update the appropriate `0N-phase-*.md` for phase-specific task changes.
-- Append a `## Plan Update <N> (<UTC-timestamp>)` section to `00-overview.md` listing what changed.
-- Never discard existing content.
+- Before the approval, revise the plan in chat and show it again. No file is written.
+- After it, the plan lives in `task/<summary>/plan.md`. A revision needs its own approval, is saved over that file, and adds a `## Plan Update <N> (<UTC-timestamp>)` section listing what changed.
+- **Do not create a second folder** for the same task, and never drop earlier content without saying so.
 
 Follow `.ai/core-instructions.md`, `.ai/skills/planning-governance/references/workflow-playbook.md`, and `.ai/skills/system-analysis/references/codebase-analysis-playbook.md`.
 

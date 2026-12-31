@@ -8,7 +8,7 @@ Cần có: Windows PowerShell 5.1, hoặc PowerShell 7 (`pwsh`) trên macOS/Linu
 
 | Dùng | Cần chép |
 | --- | --- |
-| Luôn cần | `.ai/` (trừ `plans/`), `AGENTS.md` |
+| Luôn cần | `.ai/`, `AGENTS.md` |
 | GitHub Copilot | Thêm `.github/`, `.vscode/mcp.json` |
 | Claude Code | Thêm `CLAUDE.md`, `.claude/`, `.mcp.json` |
 
@@ -22,7 +22,8 @@ Cần có: Windows PowerShell 5.1, hoặc PowerShell 7 (`pwsh`) trên macOS/Linu
 2. Chép các file theo bảng "Chọn trợ lý".
    File đã có ở project mà khác nội dung: sao lưu thành <tên>.bak-<yyyyMMdd>, không gộp hay xoá khi chưa hỏi tôi.
    Không ghi đè CODEOWNERS, workflow và cấu hình MCP riêng của project.
-3. Tạo .ai/plans/ nếu chưa có. Trong .ai/docs/, project-changelog.md và feature-delivery-log.md chỉ giữ phần Template,
+3. Thêm `/task/` và `.artifacts/` vào .gitignore của project: hai thư mục này chứa bản sao BRS, không được commit.
+   Project đã dùng task/ cho việc khác thì hỏi tôi. Trong .ai/docs/, project-changelog.md và feature-delivery-log.md chỉ giữ phần Template,
    không chép lịch sử của package. Không đụng plan, changelog, log đang có của project.
 4. Project đã có bản cũ (luật nằm trong .github/): báo file nào tôi đã sửa so với package, đưa phần sửa đó vào .ai/,
    rồi hỏi tôi trước khi xoá bản cũ.
@@ -67,7 +68,7 @@ Các file này trỏ tới `.ai/...` của project. Ở project chưa cài packa
 ```text
 Đọc INSTALL.md và gỡ package khỏi <đường dẫn project | global>.
 Chỉ xoá file có trong package này và chưa bị sửa. File đã sửa: liệt kê để tôi quyết định.
-Giữ .ai/plans/ và .ai/docs/. Bỏ 3 hook khỏi .claude/settings.json; bỏ 3 dòng import khỏi CLAUDE.md nếu file có nội dung riêng. Chờ tôi gõ APPROVED trước khi xoá.
+Giữ task/, .ai/plans/ và .ai/docs/. Bỏ 3 hook khỏi .claude/settings.json; bỏ 3 dòng import khỏi CLAUDE.md nếu file có nội dung riêng. Chờ tôi gõ APPROVED trước khi xoá.
 ```
 
 ## Hook

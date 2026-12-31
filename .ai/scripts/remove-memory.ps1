@@ -6,10 +6,8 @@
 .DESCRIPTION
     Scans .ai/plans/ (and plans/ if present) for 00-overview.md files.
     Deletes the entire plan folder when Status is "draft" or "implemented".
-    Keeps "approved" plans — they are still active and required by plan-gate-check.ps1.
+    Keeps "approved" plans. These are plans of the former format; the local task/ folder is never touched.
 
-    Enforcement rule: BR-GATE-001 — approved plans must not be deleted (they are
-    the artifact that unblocks code commits).
 
 .PARAMETER Force
     Skip confirmation prompts. Delete matching plan folders immediately.

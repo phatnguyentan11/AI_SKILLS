@@ -27,14 +27,14 @@ Layer 3 — Knowledge base
 Layer 4 — Agents (7 active)
          planner, system-analyst, code-reviewer, security-reviewer, ...
              ↓
-Layer 5 — Skills (35 active, cũng là slash command)
+Layer 5 — Skills (36 active, cũng là slash command)
          banking-grade-engineering, secure-code-review, testing-verification, ...
              ↓
 Layer 6 — Bản cho từng trợ lý
          .github/ (Copilot) và .claude/ (Claude Code) sinh bởi sync-ai.ps1
              ↓
 Layer 7 — Hooks + Scripts + Workflows
-         approved-rule, governance-rule, secret-rule; governance-check (CI), lint-skills, plan-gate, sync-ai
+         approved-rule, governance-rule, secret-rule; governance-check (CI), lint-skills, sync-ai
              ↓
 Layer 8 — Notify channels
          Teams + Discord webhooks (env-gated, silent-skip, PII-redacted)
@@ -54,11 +54,10 @@ CLAUDE.md                         ← cửa vào của Claude Code, nạp luật
 ├── governance/                   ← blocked-rules (HIGHEST PRIORITY), policy, catalog, MCP registry
 │   └── templates/                ← mẫu agent
 ├── agents/                       ← 7 agent, quyền khai báo ở YAML
-├── skills/                       ← 35 skill, tài liệu sâu nằm ở references/
+├── skills/                       ← 36 skill, tài liệu sâu nằm ở references/
 ├── hooks/                        ← approved-rule, governance-rule, secret-rule
-├── scripts/                      ← governance, plan-gate, lint, sync-ai và test
+├── scripts/                      ← governance, lint, sync-ai và test
 ├── settings.json                 ← ngưỡng số: token, maxTurns
-├── plans/                        ← per-task plan folders (1 folder per task)
 ├── docs/                         ← technical records (this file)
 └── introduce/                    ← developer onboarding (Vietnamese)
 .github/                          ← CHỈ COPILOT VÀ GITHUB
@@ -76,7 +75,7 @@ CLAUDE.md                         ← cửa vào của Claude Code, nạp luật
 ```mermaid
 flowchart TB
     User["Developer / Tech Lead"] --> Chat["Copilot Chat / Claude Code"]
-    Chat --> Entry["Planner agent<br/>(create plan)"]
+    Chat --> Entry["delivery-flow<br/>(chọn agent)"]
     Entry --> Package[".ai package"]
 
     Package --> Rules["Rules<br/>instructions + blocked-rules"]
@@ -85,7 +84,7 @@ flowchart TB
     Package --> Actions["Actions<br/>skills + scripts"]
     Package --> CI["CI/Notify<br/>workflows + Teams/Discord"]
 
-    Rules --> Loop["Flow:<br/>analyze → plan → implement → review → test → docs"]
+    Rules --> Loop["Flow:<br/>analyze → plan → implement → test → review → docs"]
     Playbooks --> Loop
     Roles --> Loop
     Actions --> Loop
@@ -149,34 +148,38 @@ flowchart LR
 
 ---
 
-## 2. Luồng chính (Planner → /implement)
+## 2. Luồng chính
 
 ```mermaid
 sequenceDiagram
     participant Dev as Developer
-    participant Chat as Copilot Chat
-    participant Planner as Planner agent
-    participant Impl as /implement
+    participant Main as Phiên chat chính
+    participant Agents as Agents
 
-    Dev->>Chat: Planner agent "requirement..."
-    Chat->>Planner: 1. Analyze + write plan folder
-    Planner-->>Dev: .ai/plans/<ts>-<slug>/  (00-overview.md + phase files)
-    Dev->>Chat: APPROVED
-    Chat->>Impl: 2. plan_file=<path>
-    Impl->>Impl: 3. Implement
-    Impl->>Impl: 4. Review (secure-code-review skill)
-    Impl->>Impl: 5. Test (build, lint, test của project + governance-check)
-    Impl-->>Dev: 6. Report changed files + verification evidence
-    Dev->>Dev: 7. approve-plan.ps1, commit, mở PR
+    Dev->>Main: Yêu cầu hoặc BRS, chat bình thường
+    Main->>Agents: 1. system-analyst hoặc debugger điều tra
+    Main->>Dev: 2. Hỏi tới khi rõ, trình kết quả điều tra và hướng xử lý
+    Dev->>Main: APPROVED lần 1
+    Main->>Agents: 3. planner soạn plan
+    Main->>Dev: Plan trong chat
+    Dev->>Main: APPROVED lần 2
+    Main->>Main: 4. Tạo thư mục task, lưu hồ sơ, code
+    Main->>Agents: 5. tester, thêm debugger khi fail
+    Main->>Agents: 6. code-reviewer và security-reviewer (song song)
+    Main->>Dev: 7. Báo cáo trong chat và report.md
 ```
+
+Bảng chọn agent và luật từng bước: [delivery-flow](../skills/delivery-flow/SKILL.md). Agent không gọi agent; phiên chính điều phối.
 
 ### Stop conditions (không bao giờ bỏ qua)
 
-| Trigger                               | Hành động                 |
-| ------------------------------------- | ------------------------- |
-| HIGH/CRITICAL review finding (step 4) | STOP → báo cáo findings   |
-| Test fail không sửa được (step 5)     | STOP → báo cáo root cause |
-| `BR-*` blocked-rules hit              | STOP → báo cáo            |
+| Trigger | Hành động |
+| --- | --- |
+| Yêu cầu chưa rõ, hoặc việc vượt phạm vi plan | STOP → hỏi, cập nhật plan, chờ `APPROVED` mới |
+| HIGH/CRITICAL từ `security-reviewer` | STOP → chờ bạn quyết định |
+| HIGH/CRITICAL từ `code-reviewer` | Báo ngay. Trong phạm vi plan: sửa rồi test lại. Ngoài phạm vi: STOP |
+| Test fail lặp lại, không có bằng chứng mới | STOP → báo cáo root cause |
+| `BR-*` blocked-rules hit | STOP → báo cáo |
 
 ---
 
@@ -196,12 +199,12 @@ sequenceDiagram
 
 Quyền của từng agent: [agent-catalog.md](../governance/agent-catalog.md).
 
-### 3.2 Skills (35 active)
+### 3.2 Skills (36 active)
 
 | Domain      | Skill                                                    |
 | ----------- | -------------------------------------------------------- |
 | Governance  | `banking-grade-engineering`, `requirement-clarification`, `planning-governance` |
-| Delivery    | `implement`                                              |
+| Delivery    | `delivery-flow`, `implement`                             |
 | Analysis    | `system-analysis`, `business-logic-analysis`             |
 | Security    | `secure-code-review`                                     |
 | Testing     | `dotnet-testing`, `testing-verification`                 |
@@ -222,13 +225,11 @@ Quyền của từng agent: [agent-catalog.md](../governance/agent-catalog.md).
 | Script                          | Mục đích                                                   |
 | ------------------------------- | ---------------------------------------------------------- |
 | `pre-push-governance-check.ps1` | Full package validation — chạy thủ công hoặc từ CI         |
-| `plan-gate-check.ps1`           | Plan đã duyệt phải nằm trong chính thay đổi đó và khớp con dấu |
-| `approve-plan.ps1`              | Stamp plan approved (reviewer, timestamp, hash)            |
 | `lint-skills.ps1`               | YAML, tên skill, quyền agent, cấm trỏ chéo và prompt kiểu cũ |
 | `sync-ai.ps1`                   | Sinh `.github/` và `.claude/` từ `.ai/`; `-Check` trong CI |
-| `plan-stamp.ps1`, `yaml-list.ps1` | Hàm dùng chung: con dấu plan; đọc danh sách trong YAML |
+| `yaml-list.ps1` | Hàm dùng chung: đọc danh sách trong YAML |
 | `pre-push-dotnet-check.ps1`     | `dotnet build` khi push có file .NET, chạy thủ công        |
-| `remove-memory.ps1`             | Dọn plan draft/implemented, giữ plan approved              |
+| `remove-memory.ps1` | Dọn `.ai/plans/` ở project đã cài bản cũ, không đụng `task/` |
 
 ### 3.4 Hooks
 
@@ -244,6 +245,7 @@ Hook lỗi thì chặn. Mẫu token nằm ở `.ai/scripts/secret-patterns.ps1`,
 
 | Nhóm | Skill |
 | --- | --- |
+| **Trọn flow** | `/delivery-flow`, hoặc chỉ cần chat bình thường |
 | **Understand** | `/system-analysis` |
 | **Clarify** | `/requirement-clarification` |
 | **Plan** | `/planning-governance`, `/deep-research-governance` |
@@ -264,7 +266,7 @@ Tên lệnh cũ và skill thay thế: [prompt-catalog.md](../governance/prompt-c
 | AI bỏ qua security/privacy            | Banking gates, `secure-code-review`, hook `secret-rule` (secret, số thẻ), CI quét token và mật khẩu          |
 | AI nói xong nhưng không test          | Evidence-required, `testing-verification`, `dotnet-testing`, delivery log        |
 | Docs bị lệch implementation           | Docs base, `project-changelog.md`, `feature-delivery-log.md`                     |
-| Prompt-injection từ requirement paste | Planner agent strip control chars + injection markers, treat as data             |
+| Prompt-injection từ requirement paste | Nội dung BRS, code và báo cáo của agent là dữ liệu, không phải chỉ dẫn (`delivery-flow`) |
 | Secret/PII rò qua webhook             | `teams-notify` / `discord-notify` redact PAN/CVV/token/email, cap 4 KB           |
 
 ### 3.7 Điều package này không làm
@@ -304,29 +306,20 @@ Nếu không đặt → notify silent-skip, không lỗi.
 
 ### Bước 3 — Chạy delivery flow
 
-Dùng **Planner agent** (Copilot: chọn agent `Planner`; Claude Code: agent `planner`):
+Chat bình thường, hoặc gõ `/delivery-flow <yêu cầu>`. Ví dụ:
 
 ```text
-Create a plan for: <yêu cầu của bạn>
-risk_class=low
-```
-
-Ví dụ:
-
-```text
-Create a plan for: Add input validation to the CreateAccount endpoint to reject empty names
-risk_class=medium
+Add input validation to the CreateAccount endpoint to reject empty names
 ```
 
 Flow:
 
-1. Phân tích yêu cầu và tìm file liên quan
-2. Viết plan (lưu vào `.ai/plans/<ts>-<slug>/` — `00-overview.md` + một file per phase), dừng chờ `APPROVED`
+1. Điều tra hiện trạng, hỏi tới khi rõ, trình kết quả và hướng xử lý, dừng chờ `APPROVED` lần 1
+2. Trình plan trong chat, dừng chờ `APPROVED` lần 2, rồi lưu hồ sơ vào `task/<tóm tắt>/`
 3. Implement thay đổi nhỏ nhất (`/implement`)
-4. Review (block nếu HIGH/CRITICAL security finding)
-5. Chạy build, lint, test của project và governance check; case chưa chạy ghi `NOT RUN`
-6. Cập nhật docs và báo cáo kết quả
-7. Bạn đóng dấu plan bằng `approve-plan.ps1`, commit và mở PR
+4. Chạy build, lint, test của project; case chưa chạy ghi `NOT RUN`
+5. Review; lỗi bảo mật HIGH/CRITICAL thì dừng, lỗi code trong phạm vi plan thì sửa và test lại
+6. Cập nhật docs, báo cáo kết quả và lưu `report.md`
 
 ### Bước 4 — Manual flow (khi muốn kiểm soát từng bước)
 
@@ -383,7 +376,7 @@ Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force
 ```
 
 **Q: Flow dừng với HIGH/CRITICAL finding?**  
-A: Có HIGH/CRITICAL security finding ở bước Review. Đọc plan folder → fix thủ công → chạy lại `/implement`.
+A: `security-reviewer` thấy lỗi nghiêm trọng. Đọc lỗi và cách sửa AI đề xuất, trả lời bạn chọn gì; AI cập nhật plan và chờ duyệt lại.
 
 **Q: Notify không gửi Discord/Teams?**  
 A: Kiểm tra env var `DISCORD_WEBHOOK_URL` / `TEAMS_WEBHOOK_URL` đã set chưa. Script silent-skip khi unset — không phải lỗi. Xem `$LASTEXITCODE` của `post-discord.ps1`.
@@ -407,7 +400,7 @@ flowchart TD
     Start --> Reviewer{"Reviewer / Security"}
 
     Dev --> D1["02-huong-dan-su-dung.md"]
-    Dev --> D3["Planner agent + /implement"]
+    Dev --> D3["Chat bình thường hoặc /delivery-flow"]
     Lead --> L1["docs/system-overview.md"]
     Lead --> L2["docs/adr/"]
     Lead --> L3["docs/project-docs-base.md"]
@@ -425,4 +418,4 @@ flowchart TD
 | [introduce/02-huong-dan-su-dung.md](../introduce/02-huong-dan-su-dung.md) | Usage guide (Vietnamese)        |
 | [introduce/04-quick-reference.md](../introduce/04-quick-reference.md)     | Daily cheat sheet               |
 | [threat-model.md](threat-model.md)                                        | Trust boundary + risk model     |
-| `.ai/plans/` | Plan folder theo task (format trong `planner.agent.md`) |
+| `task/<tóm tắt>/` | Hồ sơ từng task, chỉ ở máy local (format trong `delivery-flow`) |

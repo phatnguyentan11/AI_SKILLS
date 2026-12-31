@@ -25,3 +25,6 @@ coverage/
 # Playwright
 playwright-report/
 test-results/
+
+# Local task records of the delivery flow (user documents, plan, progress, report)
+/task/

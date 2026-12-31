@@ -30,22 +30,6 @@ jobs:
         shell: pwsh
         run: pwsh -File .ai/scripts/sync-ai.ps1 -Check -Target All
 
-      - name: Plan gate check (BR-GATE-001)
-        shell: pwsh
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-        run: |
-          # Pull requests are blocked without an approved plan; a push to main only warns.
-          $mode = if ($env:EVENT_NAME -eq "pull_request") { "Strict" } else { "Warn" }
-          # HEAD is the merge commit of the pull request, so HEAD^1 is the exact target branch state.
-          $base = "HEAD^1"
-          [string[]]$changedFiles = @(git -c core.quotepath=false diff --name-only "$base" HEAD)
-          if ($changedFiles.Count -gt 0) {
-            pwsh -File .ai/scripts/plan-gate-check.ps1 -Mode $mode -BaseRef $base -StagedFiles ($changedFiles -join ",")
-          } else {
-            Write-Host "[plan-gate] No changed files detected in CI context. Skipping."
-          }
-
       - name: Agent hook self-test
         shell: pwsh
         run: pwsh -File .ai/scripts/tests/governance-selftest.ps1
@@ -65,7 +49,3 @@ jobs:
       - name: Sync tests
         shell: pwsh
         run: pwsh -File .ai/scripts/tests/sync-ai.Tests.ps1
-
-      - name: Plan gate behavioral tests
-        shell: pwsh
-        run: pwsh -File .ai/scripts/tests/plan-gate.Tests.ps1

@@ -26,7 +26,7 @@ Applies BR-REQ-001 and BR-REQ-002 of `.ai/governance/blocked-rules.md`. Correct 
 3. **Ask.** Most important first, numbered, one topic per question.
 4. **Restate** the whole requirement with the template, including what changed since the last round.
 5. **Repeat** 2 to 4 until no gap is open and the user says the restatement is right. A partial answer closes only its part. A vague answer ("like the old one") needs a concrete follow-up.
-6. **Hand over** the confirmed restatement to `planning-governance`. Confirmation is not approval: edits still need a plan and `APPROVED`.
+6. **Hand over.** Inside `delivery-flow`, stop asking when no gap is open: the restatement goes into the investigation report and the first `APPROVED` confirms it. Used alone, end with the user's confirmation. Neither one allows edits: these need the approval of the plan.
 
 If the user wants to continue with open gaps, list each gap and its consequence. Work only on parts that do not depend on them.
 
@@ -68,4 +68,4 @@ End with one question: is this right, or what should change?
 
 ## Done Criteria
 
-Every rule has a source, "Still open" is "none", and the user confirmed the last restatement in their own message.
+Every rule has a source, "Still open" is "none", and the user confirmed the last restatement in their own message (in `delivery-flow`: with the first `APPROVED`).

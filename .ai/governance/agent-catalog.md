@@ -17,16 +17,19 @@ The source is `.ai/agents/*.agent.md`. `sync-ai.ps1` generates the copy each ass
 | `.ai/agents/research-architect.agent.md`              | Produce evidence-backed architecture research and ADR-ready recommendations                                    |
 | `.ai/governance/templates/agent-template.md` | Template for new agents. Kept outside `agents/` so it does not load as an agent |
 
+## Choosing an agent
+
+The main session picks the agent from the user's message with the map in [delivery-flow](../skills/delivery-flow/SKILL.md). `.ai/core-instructions.md` holds only the short form.
+
 ## Runtime metadata
 
 Tools and skills are declared in the YAML header; the client enforces them. An agent without `tools` would get every tool, so `lint-skills.ps1` rejects it. Limits the client cannot express stay under `## Operating limits` in the agent file. Full policy: `.ai/governance/agent-runtime-policy.md`.
 
 | Agents | Tools |
 | --- | --- |
-| system-analyst, security-reviewer | read, search |
+| system-analyst, planner, security-reviewer | read, search |
 | research-architect | read, search, web |
 | code-reviewer | read, search, execute |
-| planner | read, search, edit |
 | debugger, tester | read, search, edit, execute |
 
 ## Removed agents
