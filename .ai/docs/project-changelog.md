@@ -18,6 +18,12 @@ Semver changelog for this standalone governance package for GitHub Copilot and C
 ### Residual risk
 ```
 
+## [Unreleased] 2026-12-31 - Hook tests run on Linux
+
+### Fixed
+
+- `test-helpers.ps1` measures hook time with its own clock. Reading the start time of a finished process fails on Linux and stopped the CI job.
+
 ## [Unreleased] 2026-12-31 - Documentation matches the package
 
 ### Changed

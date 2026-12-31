@@ -36,6 +36,28 @@ Use this log after every feature, fix, migration, architecture change, security 
 - <links>
 ```
 
+## 2026-12-31 - Hook tests run on Linux
+
+### Plan delta
+
+[20261231-065403-ci-linux-test-clock](../plans/20261231-065403-ci-linux-test-clock/00-overview.md): the CI job stopped in the test helper, not in a hook.
+
+### Changed
+
+- `.ai/scripts/tests/test-helpers.ps1`
+
+### Security / privacy
+
+- None, test code only
+
+### Verification
+
+Windows PowerShell 5.1: hook self-test 67/67, approved-rule 87/87, secret-read 104/104, lint tests 46/46, sync tests 36/36, plan-gate 22/22; lint and sync `-Check` passed. NOT RUN: Linux, confirmed by CI only
+
+### Rollback
+
+Revert the commit.
+
 ## 2026-12-31 - Documentation matches the package
 
 ### Plan delta
