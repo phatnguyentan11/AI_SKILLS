@@ -1,7 +1,11 @@
 ---
 name: Planner
 description: Create implementation plans for features, migrations, refactors, security work, and production-risk changes.
+tools: [read, search, edit]
+skills: [planning-governance, banking-grade-engineering, system-analysis]
 ---
+
+<!-- Generated from .ai/agents/planner.agent.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
 
 # Planner Agent
 
@@ -26,11 +30,11 @@ Always decompose the plan into **phases** (minimum 2, no maximum). Write output 
 ### Folder naming
 
 ```
-.github/plans/<UTC-yyyymmdd-HHMMSS>-<branch-slug>/
+.ai/plans/<UTC-yyyymmdd-HHMMSS>-<branch-slug>/
 ```
 
 - Timestamp: UTC at the moment of plan creation.
-- `branch-slug`: kebab-case, ASCII, matches the intended `copilot/<branch-slug>` branch.
+- `branch-slug`: kebab-case, ASCII, short task label.
 - One folder per task. Do not create a new folder for the same task — whether retrying after failure or updating after user feedback. All updates append to or edit files inside the original folder.
 
 ### Files to write (always, in this order)
@@ -44,7 +48,6 @@ Always decompose the plan into **phases** (minimum 2, no maximum). Write output 
 | ------------ | --------------------------------------- |
 | Run ID       | <UTC-yyyymmdd-HHMMSS>-<branch-slug>     |
 | Status       | draft                                   |
-| Branch       | copilot/<branch-slug>                   |
 | Risk class   | low \| medium \| high \| regulated      |
 | Requested by | <user handle or "local">                |
 | Max attempts | 3                                       |
@@ -76,15 +79,15 @@ Always decompose the plan into **phases** (minimum 2, no maximum). Write output 
 ## Verification commands
 
 ```powershell
-pwsh -File .github/scripts/lint-skills.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .github/scripts/pre-push-governance-check.ps1 -Mode Warn
+powershell -NoProfile -ExecutionPolicy Bypass -File .ai/scripts/lint-skills.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .ai/scripts/pre-push-governance-check.ps1 -Mode Warn
 ```
 ````
 
 ## Docs updates
 
-- `.github/docs/project-changelog.md`
-- `.github/docs/feature-delivery-log.md`
+- `.ai/docs/project-changelog.md`
+- `.ai/docs/feature-delivery-log.md`
 
 ## Approvals needed
 
@@ -129,7 +132,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .github/scripts/pre-push-gov
 | Command | Result | Notes |
 | ------- | ------ | ----- |
 
-<!-- Retry sections appended in-place by implementer-pr -->
+<!-- Retry sections appended in-place during implementation -->
 ````
 
 **`00-overview.md` Plan Update sections** — appended in-place each time user requests changes during the confirmation loop:
@@ -153,14 +156,14 @@ Phases  : <list of 0N-phase-*.md>
 Goal    : <goal — max 1 line>
 Risk    : <risk_class>
 
-Type APPROVED to hand off to implementer-pr.
+Type APPROVED to proceed to implementation.
 Type CANCEL to discard.
 Or describe any changes needed — the plan will be updated in-place.
 ```
 
 **HALT** — wait for user response:
 
-- `APPROVED` (exact, case-sensitive, trimmed, no other words) → done. Remind the user to run `pwsh .github/scripts/approve-plan.ps1 -PlanSlug <slug>` to stamp the approval artifact before committing code. Hand off plan folder path to implementer-pr.
+- `APPROVED` (exact, case-sensitive, trimmed, no other words) → done. Remind the user to run `powershell -NoProfile -ExecutionPolicy Bypass -File .ai/scripts/approve-plan.ps1 -PlanSlug <slug>` (`pwsh` on macOS/Linux) to stamp the approval artifact. Hand off plan folder path to `/implement`.
 - `CANCEL` → append `## CANCELLED (<UTC-timestamp>)` to `00-overview.md`, stop.
 - Anything else (including `APPROVED` with additional text) → **update loop**:
   1. Extract requested changes from user message.
@@ -174,31 +177,26 @@ Or describe any changes needed — the plan will be updated in-place.
 
 ## Post-implementation status update
 
-After the implementer-pr agent confirms all phases are done and the PR is opened, update
+After all phases are done and verified and the pull request is merged, update
 `Status` in `00-overview.md` from `approved` to `implemented`:
 
 ```
 | Status          | implemented                                |
 ```
 
+Keep `approved` until the merge: the CI gate accepts only an approved, stamped plan that is part of the same pull request. Any other edit of `00-overview.md` after approval breaks the stamp and needs a new approval.
+
 This closes the plan lifecycle and allows plan-gate-check.ps1 to correctly identify that
 this plan is no longer an active approval — preventing it from satisfying future gate checks.
 
-Follow `.github/copilot-instructions.md`, `.github/copilot/workflow-playbook.md`, `.github/copilot/codebase-analysis-playbook.md`, and `.github/copilot/banking-grade-engineering.md`.
+Follow `.github/copilot-instructions.md`, `.github/skills/planning-governance/references/workflow-playbook.md`, `.github/skills/system-analysis/references/codebase-analysis-playbook.md`, and `.github/instructions/banking-grade-engineering.instructions.md`.
 
-## Runtime metadata
+## Operating limits
 
-- model: `inherit`
-- tools: `Read, Grep, Glob`
-- mcpServers: `[filesystem-docs]`
-- permissionMode: `plan`
-- memory: `project`
-- isolation: `none`
+Tools and skills are declared in the YAML header and enforced by the client.
+
 - maxTurns: 20
-- skills: `[planning-governance, banking-grade-engineering, system-analysis]`
-- hooks:
-  - PreToolUse: `[]`
-  - PostToolUse: `[]`
-  - SubagentStop: `[]`
+- Edit only plan files under `.ai/plans/`.
+- Subagents, permission bypass, and edits without `APPROVED` are blocked.
 
-Gate: planner writes plan files to `.github/plans/<ts>-<slug>/` (folder with `00-overview.md` + phase files). The overview is embedded verbatim into the PR body for asynchronous human review at merge time; no mid-loop HALT. CODEOWNERS + branch protection enforce human review at merge. See `.github/copilot/agent-runtime-policy.md`.
+Gate: planner writes plan files to `.ai/plans/<ts>-<slug>/` (folder with `00-overview.md` + phase files) and HALTs for a clean `APPROVED`. See `.ai/governance/agent-runtime-policy.md`.

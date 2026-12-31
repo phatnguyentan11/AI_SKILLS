@@ -1,0 +1,91 @@
+---
+name: planning-governance
+description: Use before implementing any feature, fix, migration, refactor, production-risk change, security change, data change, API change, or operational change. Creates or updates the banking-grade plan with risk, rollback, verification, approvals and docs gates.
+argument-hint: "[goal, feature, fix, migration, or incident]"
+version: 1.0.0
+last_reviewed: 2026-12-31
+---
+
+<!-- Generated from .ai/skills/planning-governance/SKILL.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
+
+# Planning Governance
+
+## When To Use
+
+Use before editing code or configuration unless the change is a trivial documentation-only typo.
+
+## Plan Must Include
+
+- Goal and non-goals
+- Affected files, modules, APIs, configs, tests, docs
+- Data, privacy, security, and operational impact
+- Risk level and mitigations
+- Rollback or recovery plan
+- Verification commands
+- Docs updates
+- Required approvals
+- Unresolved questions
+
+## Rules
+
+- Do not start implementation if the plan has unresolved blocking questions.
+- Prefer narrow, reversible phases.
+- Do not hide risk to make a task look smaller.
+
+## Workflow: Plan Work
+
+Replaces the former `plan` prompt.
+
+Use `#codebase` to inspect relevant files before planning.
+
+Create a plan with:
+
+- goal
+- system/codebase context
+- constraints
+- affected files
+- business logic and data flow
+- implementation phases
+- risks and mitigations
+- verification commands
+- docs updates
+- unresolved questions
+
+Do not implement during planning. Implementation starts only after the user replies with exactly `APPROVED` (BR-IMPL-001).
+
+### Update existing plan
+
+If a plan folder already exists for this task under `.ai/plans/`:
+
+- **Do not create a new folder.** Edit files inside the existing folder.
+- Update `00-overview.md` for scope, risk, rollback, approvals, or unresolved question changes.
+- Update the appropriate `0N-phase-*.md` for phase-specific task changes.
+- Append a `## Plan Update <N> (<UTC-timestamp>)` section to `00-overview.md` listing what changed.
+- Never discard existing content.
+
+Follow `.ai/core-instructions.md`, `.claude/skills/planning-governance/references/workflow-playbook.md`, and `.claude/skills/system-analysis/references/codebase-analysis-playbook.md`.
+
+## Workflow: Banking Grade Plan
+
+Replaces the former `banking-plan` prompt.
+
+If a reference/old project, folder, diff, or snippet is provided, read it first and compare it with the current package/codebase before planning.
+
+Use `#codebase` to inspect relevant files, tests, docs, configs, and existing patterns.
+
+Create a plan with:
+
+- goal and non-goals
+- reference comparison summary when applicable
+- impacted modules, files, APIs, data, configs, and docs
+- security, privacy, compliance, and operational risks
+- rollback or recovery plan
+- implementation phases
+- test and verification commands
+- line-by-line review checklist
+- docs base updates required in `.ai/docs/`
+- unresolved questions and approvals needed
+
+Do not implement while planning.
+
+Follow `.ai/core-instructions.md` and `.claude/rules/banking-grade-engineering.md`.

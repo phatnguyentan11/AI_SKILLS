@@ -22,9 +22,8 @@
 
 - [ ] `dotnet test` (or stack-equivalent) — paste result
 - [ ] `dotnet format --verify-no-changes`
-- [ ] `powershell -File .github/scripts/pre-push-governance-check.ps1`
-- [ ] `powershell -File .github/scripts/lint-skills.ps1`
-- [ ] E2E evidence attached (manual, via `/pr-evidence` or `e2e-evidence-attach` workflow_dispatch — not auto-attached)
+- [ ] `powershell -File .ai/scripts/pre-push-governance-check.ps1`
+- [ ] `powershell -File .ai/scripts/lint-skills.ps1`
 
 ## Security / privacy / data impact
 
@@ -39,13 +38,13 @@
 
 ## Docs updated
 
-- [ ] `.github/docs/project-changelog.md`
-- [ ] `.github/docs/feature-delivery-log.md`
+- [ ] `.ai/docs/project-changelog.md`
+- [ ] `.ai/docs/feature-delivery-log.md`
 - [ ] Other:
 
 ## Approvals required
 
-- [ ] CODEOWNERS
+- [ ] Repository owner
 - [ ] Security (if risk class >= medium)
 - [ ] DBA (if migration)
 - [ ] DPO/Compliance (if PII)
@@ -56,11 +55,10 @@
 
 | Field               | Value                                                                                                             |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Orchestrator        | planner → implementer-pr                                                                                         |
+| Orchestrator        | planner → /implement                                                                                              |
 | Skills used         | banking-grade-engineering, system-analysis, planning-governance, secure-code-review, dotnet-testing, teams-notify |
 | Models              | inherit                                                                                                           |
-| MCP servers used    | filesystem-docs, github, playwright (optional)                                                                    |
-| Hooks fired         | validate-command, secret-scan-hook, post-tool-use-lint                                                            |
+| MCP servers used    | none by default                                                                                                  |
 | Teams ping          | posted / skipped / warning                                                                                        |
 | Total turns         |                                                                                                                   |
 | Token cost (approx) |                                                                                                                   |

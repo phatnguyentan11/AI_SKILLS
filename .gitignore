@@ -5,6 +5,10 @@
 .vscode/mcp.local.json
 .mcp.local.json
 
+# Personal Claude Code settings
+.claude/settings.local.json
+CLAUDE.local.md
+
 # OS / editor cruft
 .DS_Store
 Thumbs.db

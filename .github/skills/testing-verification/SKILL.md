@@ -1,9 +1,12 @@
 ---
 name: testing-verification
 description: Use after code changes, before completion claims, when tests fail, when coverage is questioned, or when verification commands must be identified.
+argument-hint: "[scope]"
 version: 1.0.0
-last_reviewed: 2026-05-21
+last_reviewed: 2026-12-31
 ---
+
+<!-- Generated from .ai/skills/testing-verification/SKILL.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
 
 # Testing Verification
 
@@ -26,3 +29,21 @@ Use after every implementation and before declaring completion.
 - Unit/integration/e2e result when applicable
 - Targeted regression test for bugs
 - Security or dependency check for sensitive changes
+
+## Workflow: Find, Run And Analyze Tests
+
+Replaces the former `test` prompt.
+
+Use `#codebase` to find package scripts, CI config, README commands, and relevant test files.
+
+Output:
+
+- recommended narrow command
+- recommended broader command if needed
+- expected success signal
+- analysis of failures
+- root-cause fix recommendations
+
+Prefer real tests. Do not suggest bypassing failures.
+
+Follow `.github/copilot-instructions.md` and `.github/skills/planning-governance/references/workflow-playbook.md`.

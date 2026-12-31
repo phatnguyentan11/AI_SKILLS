@@ -1,0 +1,37 @@
+{
+    "_comment": "Single source of truth for AI session numeric settings. Referenced by .ai/core-instructions.md and AGENTS.md for GitHub Copilot and Claude Code. NOT a runtime-enforced config — consumed as governance context by AI agents.",
+
+  "contextBudget": {
+    "_comment": "Token tier thresholds. See Context Load Order in .ai/core-instructions.md.",
+    "tier1AlwaysLoadMaxTokens": 10000,
+    "tier2TaskRelevantMaxTokens": 20000,
+    "tier3LazyThresholdPercent": 70,
+    "reducedContextModeThresholdPercent": 90
+  },
+
+  "agentRuntime": {
+    "_comment": "Defaults mirror .ai/governance/agent-runtime-policy.md. Override per-agent in .agent.md files.",
+    "maxTurnsDefault": 20,
+    "maxTurnsOrchestrator": 60,
+    "effortDefault": "medium",
+    "effortHighCostApprovalRequired": ["xhigh", "max"],
+    "isolationRequiredFileThreshold": 10
+  },
+
+  "secretScan": {
+    "_comment": "Thresholds for .ai/hooks/secret-rule.ps1.",
+    "maxFileSizeKbToScan": 512,
+    "scanTimeoutSeconds": 30
+  },
+
+  "notifications": {
+    "_comment": "Payload caps for Teams/Discord notify skills. See EX-003 in blocked-rules.md.",
+    "payloadMaxBytes": 4096,
+    "webhookTimeoutSeconds": 10
+  },
+
+  "mcpRegistry": {
+    "_comment": "Review cadence for .ai/governance/mcp-server-registry.md.",
+    "reviewCycleDays": 180
+  }
+}

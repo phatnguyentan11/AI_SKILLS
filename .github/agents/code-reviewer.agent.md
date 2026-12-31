@@ -1,7 +1,11 @@
 ---
 name: Code Reviewer
 description: Review code changes for correctness, security, regressions, tests, and maintainability.
+tools: [read, search, execute]
+skills: [secure-code-review, banking-grade-engineering, release-devops-governance]
 ---
+
+<!-- Generated from .ai/agents/code-reviewer.agent.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
 
 # Code Reviewer Agent
 
@@ -18,28 +22,16 @@ Responsibilities:
 
 If no meaningful findings exist, say that clearly and mention residual risk, checks not run, and whether docs base was updated.
 
-Follow `.github/copilot-instructions.md`, `.github/copilot/codebase-analysis-playbook.md`, and `.github/copilot/banking-grade-engineering.md`.
+Follow `.github/copilot-instructions.md`, `.github/skills/system-analysis/references/codebase-analysis-playbook.md`, and `.github/instructions/banking-grade-engineering.instructions.md`.
 
-## Runtime metadata
+## Operating limits
 
-- model: `inherit`
-- tools: `Read, Grep, Glob, Bash` <!-- Bash allowlist: git (status/diff/log/add/commit/push), gh (pr view/create/status), pwsh -File .github/scripts/*, dotnet (build/test/format), lint -->
-- mcpServers: `[]`
-- permissionMode: `default`
-- memory: `project`
-- isolation: `none`
+Tools and skills are declared in the YAML header and enforced by the client.
+
 - maxTurns: 25
-- skills: `[secure-code-review, banking-grade-engineering, release-devops-governance]`
-- hooks:
-  - PreToolUse: `[".github/hooks/validate-command.ps1", ".github/hooks/secret-scan-hook.ps1"]`
-  - PostToolUse: `[".github/hooks/post-tool-use-lint.ps1"]`
-  - SubagentStop: `[".github/hooks/subagent-stop-review.ps1"]`
+- Command allowlist: git (status/diff/log), `powershell -File .ai/scripts/*` (`pwsh` on macOS/Linux), dotnet (build/test/format), lint. Never write files through the shell.
+- Subagents, permission bypass, and edits without `APPROVED` are blocked.
 
-Extended Bash scope: code-reviewer may perform the **commit / push / `gh pr create`** step when invoked standalone for review. When using the standard two-agent flow, the `implementer-pr` agent handles commit/push/PR. The agent must:
+The review ends with the findings report.
 
-- Never use `git push --force`, `--no-verify`, or any flag matched by `BR-CLOUD-002`.
-- Never push to `main`, `master`, `release/*`, or `prod*`.
-- Always pass through `pre-push-governance-check.ps1` (pre-push hook fires automatically).
-- Refuse to commit when any HIGH/CRITICAL finding from its own review remains unresolved.
-
-See `.github/copilot/agent-runtime-policy.md`.
+See `.ai/governance/agent-runtime-policy.md`.

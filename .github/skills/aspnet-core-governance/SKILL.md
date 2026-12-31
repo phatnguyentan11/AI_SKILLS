@@ -5,13 +5,15 @@ version: 1.0.0
 last_reviewed: 2026-05-21
 ---
 
+<!-- Generated from .ai/skills/aspnet-core-governance/SKILL.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
+
 # ASP.NET Core Governance
 
 ## When To Use
 
 Use when the repository is a .NET or ASP.NET Core service.
 
-For deeper reference material, use `.github/copilot/references/aspnet-core-service-patterns.md` after reading the actual codebase.
+For deeper reference material, use `.github/skills/aspnet-core-governance/references/aspnet-core-service-patterns.md` after reading the actual codebase.
 
 ## Rules
 

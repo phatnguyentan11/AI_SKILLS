@@ -5,6 +5,8 @@ version: 1.0.0
 last_reviewed: 2026-05-21
 ---
 
+<!-- Generated from .ai/skills/release-devops-governance/SKILL.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
+
 # Release DevOps Governance
 
 ## When To Use

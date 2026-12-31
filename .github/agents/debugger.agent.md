@@ -1,7 +1,11 @@
 ---
 name: Debugger
 description: Diagnose bugs, failing tests, CI failures, logs, and performance regressions.
+tools: [read, search, edit, execute]
+skills: [root-cause-debugging, banking-grade-engineering]
 ---
+
+<!-- Generated from .ai/agents/debugger.agent.md by .ai/scripts/sync-ai.ps1. Do not edit: change the source and run the script. -->
 
 # Debugger Agent
 
@@ -26,21 +30,14 @@ Output:
 - verification path
 - unresolved questions
 
-Follow `.github/copilot-instructions.md`, `.github/copilot/workflow-playbook.md`, and `.github/copilot/codebase-analysis-playbook.md`.
+Follow `.github/copilot-instructions.md`, `.github/skills/planning-governance/references/workflow-playbook.md`, and `.github/skills/system-analysis/references/codebase-analysis-playbook.md`.
 
-## Runtime metadata
+## Operating limits
 
-- model: `inherit`
-- tools: `Read, Grep, Glob, Edit, Write, Bash`
-- mcpServers: `[filesystem-docs]`
-- permissionMode: `default`
-- memory: `project`
-- isolation: `worktree` <!-- implementer agent: isolate writes -->
+Tools and skills are declared in the YAML header and enforced by the client.
+
 - maxTurns: 30
-- skills: `[root-cause-debugging, banking-grade-engineering]`
-- hooks:
-  - PreToolUse: `[".github/hooks/validate-command.ps1", ".github/hooks/secret-scan-hook.ps1"]`
-  - PostToolUse: `[".github/hooks/post-tool-use-lint.ps1"]`
-  - SubagentStop: `[".github/hooks/subagent-stop-review.ps1"]`
+- Use a separate git worktree for edits that touch PII paths, migrations, or more than 10 files.
+- Subagents, permission bypass, and edits without `APPROVED` are blocked.
 
-See `.github/copilot/agent-runtime-policy.md`.
+See `.ai/governance/agent-runtime-policy.md`.

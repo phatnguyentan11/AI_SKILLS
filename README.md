@@ -1,0 +1,47 @@
+# AI_SKILLS
+
+Bộ luật, agent, skill và hook giúp **GitHub Copilot** và **Claude Code** làm việc theo chuẩn banking-grade: đọc trước, lập plan, chờ duyệt, rồi mới sửa và kiểm chứng.
+
+## Có gì
+
+- **Một bộ luật cho hai trợ lý.** Phần dùng chung ở `.ai/`; bản cho Copilot (`.github/`) và Claude Code (`.claude/`) được sinh tự động.
+- **3 hook** chặn sửa file khi chưa gõ `APPROVED`, lệnh nguy hiểm, và secret hoặc số thẻ.
+- **7 agent** với quyền giới hạn theo vai và **34 skill**, dùng luôn như slash command.
+- **CI** kiểm tra plan đã duyệt, bản Copilot và Claude khớp bản gốc, hook còn chặn đúng, và quét secret.
+
+## Cấu trúc
+
+| Thư mục | Chứa |
+| --- | --- |
+| `.ai/` | Dùng chung: luật, agent, skill, hook, script, docs, plan. **Chỉ sửa ở đây** |
+| `.github/` | Bản cho Copilot, cấu hình hook của Copilot, workflow và mẫu pull request |
+| `.claude/` | Bản cho Claude Code và cấu hình hook của Claude Code |
+
+`.github/` và `.claude/` không trỏ sang nhau; lint và CI báo lỗi nếu có.
+
+## Bắt đầu
+
+| Bạn muốn | Đọc |
+| --- | --- |
+| Cài vào project | [INSTALL.md](INSTALL.md) |
+| Dùng hằng ngày | [Hướng dẫn sử dụng](.ai/introduce/02-huong-dan-su-dung.md), [Tra nhanh](.ai/introduce/04-quick-reference.md) |
+| Hiểu kiến trúc | [System overview](.ai/docs/system-overview.md) |
+| Xem luật cấm | [Blocked rules](.ai/governance/blocked-rules.md) |
+| Tìm tên mới của lệnh cũ | [Command catalog](.ai/governance/prompt-catalog.md) |
+
+## Sửa package
+
+1. Sửa ở `.ai/`. Không sửa tay file có dòng "Generated from".
+2. Chạy:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .ai\scripts\lint-skills.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .ai\scripts\sync-ai.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .ai\scripts\pre-push-governance-check.ps1 -Mode Strict
+```
+
+3. Đóng dấu plan bằng `approve-plan.ps1`, commit cả bản gốc và bản sinh ra và cập nhật [changelog](.ai/docs/project-changelog.md).
+
+## Giới hạn
+
+Hook và CI không thay người review. Chúng không chặn được file ghi qua lệnh shell và không biết luật nghiệp vụ đúng hay sai.

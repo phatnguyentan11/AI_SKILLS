@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "type": "command",
+        "powershell": "powershell -NoProfile -ExecutionPolicy Bypass -File .ai/hooks/approved-rule.ps1",
+        "bash": "pwsh -NoProfile -File .ai/hooks/approved-rule.ps1",
+        "timeoutSec": 30
+      }
+    ],
+    "PreToolUse": [
+      {
+        "type": "command",
+        "powershell": "powershell -NoProfile -ExecutionPolicy Bypass -File .ai/hooks/approved-rule.ps1",
+        "bash": "pwsh -NoProfile -File .ai/hooks/approved-rule.ps1",
+        "timeoutSec": 30
+      },
+      {
+        "type": "command",
+        "powershell": "powershell -NoProfile -ExecutionPolicy Bypass -File .ai/hooks/governance-rule.ps1",
+        "bash": "pwsh -NoProfile -File .ai/hooks/governance-rule.ps1",
+        "timeoutSec": 30
+      },
+      {
+        "type": "command",
+        "powershell": "powershell -NoProfile -ExecutionPolicy Bypass -File .ai/hooks/secret-rule.ps1",
+        "bash": "pwsh -NoProfile -File .ai/hooks/secret-rule.ps1",
+        "timeoutSec": 30
+      }
+    ]
+  }
+}
