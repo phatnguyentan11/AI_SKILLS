@@ -1,5 +1,5 @@
 {
-    "_comment": "Single source of truth for AI session numeric settings. Referenced by .ai/core-instructions.md and AGENTS.md for GitHub Copilot and Claude Code. NOT a runtime-enforced config — consumed as governance context by AI agents.",
+    "_comment": "Reference values for AI sessions. Referenced by .ai/core-instructions.md and AGENTS.md for GitHub Copilot and Claude Code. NOT a runtime-enforced config — consumed as governance context by AI agents.",
 
   "contextBudget": {
     "_comment": "Token tier thresholds. See Context Load Order in .ai/core-instructions.md.",
@@ -19,13 +19,13 @@
   },
 
   "secretScan": {
-    "_comment": "Thresholds for .ai/hooks/secret-rule.ps1.",
+    "_comment": "Guidance only: .ai/hooks/secret-rule.ps1 does not read these values. The hook timeout is set in each hook configuration.",
     "maxFileSizeKbToScan": 512,
     "scanTimeoutSeconds": 30
   },
 
   "notifications": {
-    "_comment": "Payload caps for Teams/Discord notify skills. See EX-003 in blocked-rules.md.",
+    "_comment": "Mirrors the caps written in the Teams/Discord notify scripts, which do not read this file. See EX-003 in blocked-rules.md.",
     "payloadMaxBytes": 4096,
     "webhookTimeoutSeconds": 10
   },

@@ -89,6 +89,7 @@ if ($hasPackage) {
       ".ai/hooks/approved-rule.ps1",
       ".ai/hooks/governance-rule.ps1",
       ".ai/hooks/secret-rule.ps1",
+      ".ai/scripts/secret-patterns.ps1",
       ".ai/settings.json",
       ".ai/docs/system-overview.md",
       ".ai/docs/project-docs-base.md",
@@ -138,10 +139,8 @@ if ($hasPackage) {
 }
 
 Invoke-Step "Scan for likely secrets" {
-  $patterns = @(
-    "-----BEGIN ([A-Z]+ )*PRIVATE KEY-----",
-    "gh[pousr]_[A-Za-z0-9_]{30,}",
-    "AKIA[0-9A-Z]{16}",
+  . (Join-Path $PSScriptRoot "secret-patterns.ps1")
+  $patterns = @($SECRET_PATTERNS | ForEach-Object { $_.Pattern }) + @(
     "(?i)(password|passwd|pwd|secret|token|api[_-]?key|client[_-]?secret)\s*[:=]\s*[""'][^""'\s]{12,}[""']"
   )
 
@@ -153,7 +152,7 @@ Invoke-Step "Scan for likely secrets" {
     }
 
   foreach ($pattern in $patterns) {
-    $matches = $files | Select-String -Pattern $pattern -ErrorAction SilentlyContinue
+    $matches = $files | Select-String -Pattern $pattern -CaseSensitive -ErrorAction SilentlyContinue
     foreach ($match in $matches) {
       Add-Failure "$($match.Path):$($match.LineNumber): potential secret pattern"
     }

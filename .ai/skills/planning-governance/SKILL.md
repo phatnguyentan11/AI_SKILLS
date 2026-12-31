@@ -15,6 +15,7 @@ Use before editing code or configuration unless the change is a trivial document
 ## Plan Must Include
 
 - Goal and non-goals
+- Confirmed requirement, with the user's answers quoted
 - Affected files, modules, APIs, configs, tests, docs
 - Data, privacy, security, and operational impact
 - Risk level and mitigations
@@ -26,7 +27,9 @@ Use before editing code or configuration unless the change is a trivial document
 
 ## Rules
 
-- Do not start implementation if the plan has unresolved blocking questions.
+- Clarify first with `requirement-clarification`: no plan while a requirement is unclear (BR-REQ-001). Put the confirmed restatement in the plan.
+- Do not fill or suggest business rules (BR-REQ-002).
+- Do not start implementation while the plan has any unresolved question.
 - Prefer narrow, reversible phases.
 - Do not hide risk to make a task look smaller.
 

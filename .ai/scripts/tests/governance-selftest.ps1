@@ -59,7 +59,9 @@ foreach ($c in @(
     "git push --follow-tags", "git commit -m 'feat: add form'", "dotnet build --no-restore",
     "Remove-Item a.txt", "curl https://example.com | jq .", "rg --files"
 )) { Add-Command 0 $c }
-Add-Case "governance-rule" 0 "empty stdin" ""
+Add-Case "governance-rule" 2 "empty stdin" ""
+Add-Case "governance-rule" 2 "unreadable stdin" "{not json"
+Add-Case "governance-rule" 0 "no command" @{ tool_name = "Read"; tool_input = @{ file_path = "a.md" } }
 Add-Case "governance-rule" 2 "tool_input as JSON string" @{ tool_name = "powershell"; tool_input = '{"command":"git reset --hard"}' }
 
 # --- secret-rule (fixtures are assembled at run time so no literal secret is stored) ---

@@ -1,4 +1,4 @@
-# Copilot Package Knowledge Base
+# Package Knowledge Base
 
 This directory contains explanatory knowledge for GitHub Copilot, Claude Code and maintainers. Active runtime files live in sibling folders:
 

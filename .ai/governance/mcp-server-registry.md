@@ -13,8 +13,10 @@ None. The package ships with empty MCP configs, so the agent uses its built-in t
 
 - `--allow-unrestricted-file-access` on any MCP server (blocked by `BR-MCP-001`).
 - MCP servers without `--allowed-origins` allowlist when network-capable (blocked by `BR-MCP-002`).
-- Servers from unverified sources outside the official MCP registry (blocked by `BR-MCP-003`).
-- Inline credentials in any `.mcp.json` / `.vscode/mcp.json` (blocked by secret scan).
+- Servers from unverified sources outside the official MCP registry (policy, checked in review).
+- Inline credentials in any `.mcp.json` / `.vscode/mcp.json` (blocked by `BR-MCP-003`).
+
+CI does not compare the MCP configuration with this registry. The reviewer checks that every configured server has a row here.
 
 ## Required fields when adding a new server
 
@@ -27,4 +29,4 @@ None. The package ships with empty MCP configs, so the agent uses its built-in t
 
 ## Review cadence
 
-Quarterly. Every entry must be re-reviewed; stale entries (>180 days) are auto-revoked from the registry until re-approved.
+Quarterly. Every entry must be re-reviewed; treat an entry older than 180 days as not approved until it is reviewed. Nothing removes it automatically.

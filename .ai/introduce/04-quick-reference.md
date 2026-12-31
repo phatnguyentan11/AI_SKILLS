@@ -12,7 +12,12 @@ Create a plan for: <yêu cầu> risk_class=<low|medium|high|regulated>
 /implement plan_file=.ai/plans/<timestamp>-<slug>/
 ```
 
-Flow: analyze → plan → **APPROVED** → implement → review → test → docs → báo cáo.
+```powershell
+# Bước 3: đóng dấu plan, rồi commit và mở PR (thiếu thì CI chặn)
+powershell -NoProfile -ExecutionPolicy Bypass -File .ai\scripts\approve-plan.ps1 -PlanSlug <timestamp>-<slug>
+```
+
+Flow: analyze → plan → **APPROVED** → implement → review → test → docs → báo cáo → đóng dấu plan → PR.
 
 ## Setup commands
 
@@ -78,11 +83,11 @@ mindmap
 | Nghiên cứu kiến trúc có nguồn                 | `research-architect`   |
 | Điều phối toàn luồng                          | Planner → `/implement` |
 
-## Skill map (34 skills, Anthropic 3-level)
+## Skill map (35 skills, Anthropic 3-level)
 
 | Domain              | Skills                                                                                            |
 | ------------------- | ------------------------------------------------------------------------------------------------- |
-| Governance          | `banking-grade-engineering`, `planning-governance`, `secure-code-review`, `docs-base-maintenance` |
+| Governance          | `banking-grade-engineering`, `requirement-clarification`, `planning-governance`, `secure-code-review`, `docs-base-maintenance` |
 | Code & architecture | `aspnet-core-governance`, `backend-api-governance`, `system-analysis`, `business-logic-analysis`  |
 | Data                | `database-data-integrity`                                                                         |
 | Test & verification | `dotnet-testing`, `testing-verification`, `root-cause-debugging`                                  |
@@ -99,6 +104,7 @@ mindmap
 ```mermaid
 flowchart TD
     A["Bạn đang làm gì?"] --> B{"Muốn chạy trọn flow<br/>từ requirement?"}
+    A --> R["/requirement-clarification<br/>chưa rõ thì hỏi tới khi đúng"]
     A --> C{"Chưa hiểu code?"}
     A --> D{"Cần sửa thủ công?"}
     A --> E{"Đã sửa xong?"}

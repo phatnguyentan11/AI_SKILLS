@@ -21,4 +21,4 @@ Use for .NET or ASP.NET Core test design and verification.
 - Cover business success, validation failure, auth failure, downstream failure, and edge cases.
 - Add regression tests for bugs.
 - Use mocks only for legitimate external boundaries.
-- Run `dotnet build` and relevant `dotnet test` commands or provide exact manual commands.
+- Run `dotnet build` and relevant `dotnet test` commands and report the real passed, failed and skipped counts. If they cannot run, report `NOT RUN`, the reason and the exact commands (BR-TEST-001). A build is not a test result.

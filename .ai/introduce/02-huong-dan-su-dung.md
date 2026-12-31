@@ -53,12 +53,14 @@ Governance check đi qua các trạm:
 flowchart LR
     A["Required files"] --> B["Skill folders"]
     B --> C["YAML frontmatter"]
-    C --> D["Secret scan<br/>(PAN/CVV/token/webhook URL)"]
+    C --> D["Secret scan<br/>(token, private key, mật khẩu)"]
     D --> E["Blocked-rules scan<br/>(BR-*)"]
     E --> F{"Có .NET app?"}
     F -- "Không" --> G["Skip build/test/audit"]
     F -- "Có" --> H["restore/build/format/test/audit"]
 ```
+
+Bước này **không** quét số thẻ hay CVV trong file. Số thẻ chỉ bị hook `secret-rule` chặn lúc AI ghi; phần còn lại người review phải xem.
 
 Kết quả "OK" mong đợi (cho phép warning **EX-003** đã approved: post-teams/post-discord).
 
@@ -76,12 +78,20 @@ flowchart TB
     Rev --> Test["7. Test<br/>dotnet + lint + governance"]
     Test --> Docs["8. Docs update"]
     Docs --> Report["9. Báo cáo: changes + evidence + residual risk"]
+    Report --> Stamp["10. Đóng dấu plan<br/>approve-plan.ps1, rồi commit và mở PR"]
 ```
 
-Hai bước:
+Ba bước:
 
 - **Bước 1 (Planner)**: Tạo plan file → user review → gõ `APPROVED` (đúng một từ; gửi tin nhắn khác sau đó sẽ khoá sửa file lại)
 - **Bước 2 (`/implement`)**: Implement → review → test → docs → báo cáo
+- **Bước 3 (đóng dấu, trước khi mở PR)**: đọc lại plan, chạy lệnh dưới rồi commit file plan cùng code. Gõ `APPROVED` trong chat chưa đóng dấu; thiếu bước này CI chặn PR (`BR-GATE-001`). Sửa `00-overview.md` sau đó thì phải đóng dấu lại.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .ai\scripts\approve-plan.ps1 -PlanSlug <timestamp>-<slug>
+```
+
+> **Chỉ sửa tài liệu:** không cần plan đầy đủ hay đóng dấu, nhưng hook vẫn chờ `APPROVED` trước khi AI sửa file.
 
 ## Bước 3 — Chọn lệnh theo tình huống (manual mode)
 
@@ -212,16 +222,19 @@ Ngoài ra:
 | Governance báo policy/secret hit    | Đọc dòng được báo; sanitize hoặc đăng ký exception EX-\* có owner/reason/scope            |
 | Governance báo thiếu file           | Kiểm tra required files trong `pre-push-governance-check.ps1`                             |
 | `lint-skills.ps1` fail | Skill thiếu frontmatter, sai tên thư mục, body quá 5k token, hoặc agent thiếu `tools` → đọc dòng báo lỗi |
-| `sync-ai.ps1 -Check` fail | `.claude/` lệch bản gốc. Chạy `powershell -File .ai\scripts\sync-ai.ps1` rồi commit cả hai |
+| `sync-ai.ps1 -Check` fail | `.github/` hoặc `.claude/` lệch bản gốc `.ai/`. Chạy `powershell -File .ai\scripts\sync-ai.ps1` rồi commit tất cả |
 | CI báo `BR-GATE-001` | Plan chưa được đóng dấu, không nằm trong PR, hoặc đã sửa sau khi duyệt. Chạy `approve-plan.ps1` rồi commit |
 | Lệnh hoặc agent hiện hai lần trong Copilot | Copilot có thể đọc cả `.claude/`. Hai bản giống nhau, chọn bản nào cũng được |
 | .NET check không chạy               | Repo không có `.sln`/`.csproj` — bỏ qua là đúng                                           |
 | Notify không gửi                    | Env `TEAMS_WEBHOOK_URL` / `DISCORD_WEBHOOK_URL` chưa set — silent-skip, không phải lỗi    |
 | MCP server không có | Package để trống cấu hình MCP. Tự bật trong client, hoặc đăng ký ở `mcp-server-registry.md` rồi thêm vào `.mcp.json` |
-| Hook báo `[approved-rule]` | Chưa có `APPROVED`, hoặc đã gửi tin nhắn khác sau đó. Xem plan rồi gõ đúng `APPROVED` |
+| Hook báo `[approved-rule]` | Chưa có `APPROVED`, hoặc đã gửi tin nhắn khác sau đó. Xem plan rồi gõ đúng `APPROVED`. Chỉ bạn được gõ; AI không gửi hoặc hẹn giờ được |
 | Hook báo `[governance-rule]` | Lệnh nguy hiểm. Dùng cách an toàn hơn, hoặc tự chạy trong terminal |
-| Hook báo `[secret-rule]` | Thay secret/số thẻ bằng biến môi trường hoặc dữ liệu giả |
-| Webhook trả 4xx / 5xx               | Notify non-blocking; xem output table; nếu 429 là rate-limit Discord, đợi rồi gửi `/notify` |
+| Hook báo `[secret-rule]` | Thay secret/số thẻ bằng biến môi trường hoặc dữ liệu giả. AI không đọc được `.env` và private key: đưa tên biến trong `.env.example` |
+| Claude Code không nhận tin nhắn | Hook hỏng nên chặn luôn. Xem mục Hook trong `INSTALL.md` |
+| AI hỏi lại nhiều vòng | Đúng quy định: chưa rõ thì hỏi tới khi bạn xác nhận. Phần nghiệp vụ AI chỉ nêu chỗ thiếu, bạn lấy câu trả lời từ bên nghiệp vụ |
+| Case test ghi `NOT RUN` | Chưa chạy thật nên chưa có kết luận. Xem lý do và lệnh kèm theo |
+| Webhook trả 4xx / 5xx               | Notify non-blocking; xem output table; nếu 429 là rate-limit Discord, đợi rồi gửi lại `/teams-notify` hoặc `/discord-notify` |
 
 ## Khi nào cập nhật docs
 

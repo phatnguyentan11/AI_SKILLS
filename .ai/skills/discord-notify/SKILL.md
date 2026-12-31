@@ -40,7 +40,7 @@ Run on request, in parallel with (or as an alternative to) `teams-notify`. Sends
 
 - `status`: `posted` / `skipped` / `warning`
 - `http_status`: integer (when posted; 429 surfaces as warning)
-- `payload_sha256`: of the sent JSON, for audit correlation in `.artifacts/agent-audit.jsonl`.
+- `payload_sha256`: of the sent JSON. Copy it to the delivery log when the notification must be traceable; nothing stores it automatically.
 
 ## References
 
@@ -78,7 +78,7 @@ Tiny helper prompt. Delegates to the `discord-notify` skill.
    - When `status=success` → must match `^https://github\.com/[^/]+/[^/]+/pull/\d+$`.
    - When `status=failed|blocked` → must be non-empty and ≤512 chars (opaque label allowed).
 2. Validate `risk_class` and `status` are in the allowlist; default `risk_class=low`, `status=success`.
-3. Invoke `pwsh -File .ai/skills/discord-notify/scripts/post-discord.ps1 -PrUrl <pr_url> -Title <title> -RiskClass <risk_class> -Status <status> -Summary <summary> [-DryRun]`.
+3. Invoke `powershell -NoProfile -ExecutionPolicy Bypass -File .ai/skills/discord-notify/scripts/post-discord.ps1 -PrUrl <pr_url> -Title <title> -RiskClass <risk_class> -Status <status> -Summary <summary> [-DryRun]`.
 4. Surface the script's exit code and HTTP status to the caller.
 
 ### Output

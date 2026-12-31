@@ -1,6 +1,6 @@
 # Agent Runtime Policy
 
-> **Numeric source of truth**: `.ai/settings.json`. Values in tables below are defaults; the settings file is the canonical reference.
+> **Numeric reference**: `.ai/settings.json`. The assistant reads it as guidance; no script or client reads it. Only `maxTurns` in an agent file takes effect, and only in Claude Code.
 
 Applies to every subagent declared in `.ai/agents/*.agent.md` and every Copilot/Claude/Cursor task that consumes them.
 
@@ -34,11 +34,13 @@ Configured in `.github/hooks/governance-hooks.json` (Copilot) and `.claude/setti
 
 | Hook | Event | Blocks |
 | --- | --- | --- |
-| `approved-rule.ps1` | UserPromptSubmit, PreToolUse | File edits unless the latest user message is exactly `APPROVED`. Plan folders, Claude memory and temp files are always writable |
+| `approved-rule.ps1` | UserPromptSubmit, PreToolUse | File edits unless the latest user message is exactly `APPROVED`. Plan folders, Claude memory and temp files are always writable. Also blocks sending or scheduling `APPROVED`, starting another assistant with it, and touching the approval record or hook from a command |
 | `governance-rule.ps1` | PreToolUse | Destructive commands, force push, push to protected branches, `--no-verify`, permission bypass |
-| `secret-rule.ps1` | PreToolUse | Private keys, tokens, inline credentials, Luhn-valid card numbers |
+| `secret-rule.ps1` | PreToolUse | Private keys, tokens, inline credentials, Luhn-valid card numbers; reading `.env*` (except `.env.example`), private keys, `~/.ssh`, `~/.aws`. Token formats: `.ai/scripts/secret-patterns.ps1`, shared with the CI scan |
 
-Limits: `approved-rule` checks edit tools, not files written through shell commands. Copilot lets the call proceed if a hook times out (30 s). Copilot CLI reads both files and runs each hook twice; the result is the same.
+A hook that fails or cannot read its input blocks. Claude Code needs `"onFailure": "block"` for this (2.1.295 or later; checked by lint); Copilot denies the call by itself.
+
+Limits: the prompt hook gets no field that says who sent a prompt, so an `APPROVED` sent from outside this project is not recognised. `secret-rule` does not see files opened by a script or by a search over a whole folder. `approved-rule` checks edit tools, not files written through shell commands. Copilot lets the call proceed if a hook times out (30 s). Copilot CLI reads both files and runs each hook twice; the result is the same.
 
 ## Permission matrix
 
@@ -68,11 +70,7 @@ The client enforces the columns. The limits in brackets are policy: an agent tha
 
 ## Audit
 
-Every subagent invocation writes one JSONL record to `.artifacts/agent-audit.jsonl`:
-
-```
-{ "ts": "...", "agent": "...", "model": "...", "mcp": [...], "tools_used": [...], "turns": N, "exit": "..." }
-```
+Not implemented. No hook or script records agent activity, so this package gives no audit log. Evidence comes from the plan stamp, the delivery log, git history and the pull request. A project that needs an audit trail must collect it outside the package.
 
 ## Review
 

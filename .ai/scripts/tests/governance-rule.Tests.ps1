@@ -23,14 +23,14 @@ Describe "governance-rule.ps1" {
     }
 
     Context "Empty / non-JSON input" {
-        It "allows empty stdin (exit 0)" {
+        It "blocks empty stdin (exit 2)" {
             $r = "" | & $script:engine -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $script:hookPath 2>&1
-            $LASTEXITCODE | Should -Be 0
+            $LASTEXITCODE | Should -Be 2
         }
 
-        It "allows non-JSON stdin (exit 0)" {
+        It "blocks non-JSON stdin (exit 2)" {
             $r = "not json at all" | & $script:engine -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $script:hookPath 2>&1
-            $LASTEXITCODE | Should -Be 0
+            $LASTEXITCODE | Should -Be 2
         }
 
         It "allows JSON without tool_input (exit 0)" {

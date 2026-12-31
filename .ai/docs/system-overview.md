@@ -27,7 +27,7 @@ Layer 3 — Knowledge base
 Layer 4 — Agents (7 active)
          planner, system-analyst, code-reviewer, security-reviewer, ...
              ↓
-Layer 5 — Skills (34 active, cũng là slash command)
+Layer 5 — Skills (35 active, cũng là slash command)
          banking-grade-engineering, secure-code-review, testing-verification, ...
              ↓
 Layer 6 — Bản cho từng trợ lý
@@ -54,7 +54,7 @@ CLAUDE.md                         ← cửa vào của Claude Code, nạp luật
 ├── governance/                   ← blocked-rules (HIGHEST PRIORITY), policy, catalog, MCP registry
 │   └── templates/                ← mẫu agent
 ├── agents/                       ← 7 agent, quyền khai báo ở YAML
-├── skills/                       ← 34 skill, tài liệu sâu nằm ở references/
+├── skills/                       ← 35 skill, tài liệu sâu nằm ở references/
 ├── hooks/                        ← approved-rule, governance-rule, secret-rule
 ├── scripts/                      ← governance, plan-gate, lint, sync-ai và test
 ├── settings.json                 ← ngưỡng số: token, maxTurns
@@ -130,7 +130,7 @@ Một câu để nhớ:
 - The package must not depend on external local folders.
 - Do not reference removed source folders or legacy drafts.
 - Do not copy shell scripts, generated assets, credentials, or tool-specific automation into skills unless separately audited.
-- Skills should be Markdown-only unless a bank-approved owner explicitly accepts tool/script risk.
+- Skills are Markdown-only by default. Three carry reviewed PowerShell scripts: `brs-document-reading` (reads files, no network), `teams-notify` and `discord-notify` (outbound, exception `EX-003`).
 
 ### Trust boundary
 
@@ -165,8 +165,9 @@ sequenceDiagram
     Chat->>Impl: 2. plan_file=<path>
     Impl->>Impl: 3. Implement
     Impl->>Impl: 4. Review (secure-code-review skill)
-    Impl->>Impl: 5. Test (lint-skills + governance-check)
+    Impl->>Impl: 5. Test (build, lint, test của project + governance-check)
     Impl-->>Dev: 6. Report changed files + verification evidence
+    Dev->>Dev: 7. approve-plan.ps1, commit, mở PR
 ```
 
 ### Stop conditions (không bao giờ bỏ qua)
@@ -195,11 +196,11 @@ sequenceDiagram
 
 Quyền của từng agent: [agent-catalog.md](../governance/agent-catalog.md).
 
-### 3.2 Skills (34 active)
+### 3.2 Skills (35 active)
 
 | Domain      | Skill                                                    |
 | ----------- | -------------------------------------------------------- |
-| Governance  | `banking-grade-engineering`, `planning-governance`       |
+| Governance  | `banking-grade-engineering`, `requirement-clarification`, `planning-governance` |
 | Delivery    | `implement`                                              |
 | Analysis    | `system-analysis`, `business-logic-analysis`             |
 | Security    | `secure-code-review`                                     |
@@ -233,15 +234,18 @@ Quyền của từng agent: [agent-catalog.md](../governance/agent-catalog.md).
 
 | Hook | Chặn |
 | --- | --- |
-| `approved-rule.ps1` | Sửa file khi tin nhắn gần nhất của user không phải đúng `APPROVED` |
+| `approved-rule.ps1` | Sửa file khi tin nhắn gần nhất của user không phải đúng `APPROVED`; AI tự gửi, hẹn giờ hoặc giả lập `APPROVED` |
 | `governance-rule.ps1` | Lệnh nguy hiểm, force push, `--no-verify`, bypass quyền |
-| `secret-rule.ps1` | Private key, token, mật khẩu, số thẻ |
+| `secret-rule.ps1` | Private key, token, mật khẩu, số thẻ; đọc `.env`, private key, `~/.ssh`, `~/.aws` |
+
+Hook lỗi thì chặn. Mẫu token nằm ở `.ai/scripts/secret-patterns.ps1`, dùng chung với CI.
 
 ### 3.5 Lệnh theo nhóm
 
 | Nhóm | Skill |
 | --- | --- |
 | **Understand** | `/system-analysis` |
+| **Clarify** | `/requirement-clarification` |
 | **Plan** | `/planning-governance`, `/deep-research-governance` |
 | **Build** | `/implement`, `/root-cause-debugging` |
 | **Verify** | `/testing-verification`, `/secure-code-review`, `/business-logic-analysis` |
@@ -257,7 +261,7 @@ Tên lệnh cũ và skill thay thế: [prompt-catalog.md](../governance/prompt-c
 | ------------------------------------- | -------------------------------------------------------------------------------- |
 | AI sửa code không hiểu flow           | Bắt đọc context, trace flow, phân tích blast radius (`system-analyst`, `/system-analysis`) |
 | AI tạo pattern mới lung tung          | Component-first, blocked-rules, centralized DI/config guidance                   |
-| AI bỏ qua security/privacy            | Banking gates, `secure-code-review`, CI secret scan, blocked data rules          |
+| AI bỏ qua security/privacy            | Banking gates, `secure-code-review`, hook `secret-rule` (secret, số thẻ), CI quét token và mật khẩu          |
 | AI nói xong nhưng không test          | Evidence-required, `testing-verification`, `dotnet-testing`, delivery log        |
 | Docs bị lệch implementation           | Docs base, `project-changelog.md`, `feature-delivery-log.md`                     |
 | Prompt-injection từ requirement paste | Planner agent strip control chars + injection markers, treat as data             |
@@ -268,120 +272,19 @@ Tên lệnh cũ và skill thay thế: [prompt-catalog.md](../governance/prompt-c
 - Không thay thế human reviewer; **không auto-merge**, không `git push --force`, không `--no-verify`.
 - Không đọc external source nếu chưa được phê duyệt; MCP chỉ dùng các server trong `mcp-server-registry.md`.
 - Có 3 agent hook (`approved-rule`, `governance-rule`, `secret-rule`); không có git hook, không có Cloud Agent.
-- Không chứa production model, dataset, eval harness hoặc telemetry.
+- Không chứa production model, dataset, eval harness, telemetry hoặc audit log.
+- CI không quét số thẻ và không kiểm tra MCP server đã đăng ký hay chưa; hai việc này thuộc về người review.
 - Không cho phép secret, token, PAN/CVV/PIN/OTP, PII, account data, card data, internal bank identifier hoặc production data đi vào prompt, test, docs, log, screenshot hay commit.
 - Không bảo đảm AI luôn đúng: hook và CI chặn được sửa file chưa duyệt, lệnh nguy hiểm và secret; luật nghiệp vụ vẫn cần người review.
 
 ---
 
-## 4. Chấm điểm hệ thống (System Maturity Score)
-
-> Đánh giá theo 6 chiều, mỗi chiều tối đa 10 điểm. Ngày đánh giá: **2026-05-19**. Đây là bản tự đánh giá tại thời điểm đó, giữ làm lịch sử; số liệu hiện tại ở mục 1 và 3.
-
-### 4.1 Architecture & Design (8.5/10)
-
-| Hạng mục                                  | Điểm | Ghi chú                                             |
-| ----------------------------------------- | ---- | --------------------------------------------------- |
-| Layered architecture rõ ràng (8 lớp)      | ✅   | Từ instructions → agents → skills → prompts → scripts |
-| Separation of concerns                    | ✅   | Agents/skills/prompts tách biệt vai trò             |
-| Single source of truth (blocked-rules.md) | ✅   | Mọi policy tập trung                                |
-| No parallel patterns                      | ✅   | Blocked-rules ngăn duplicate architecture           |
-| Cloud-Agent + PR path removed             | ✅   | Active path: Planner + /implement                   |
-
-**Score: 8.5 — Excellent layering**
-
-### 4.2 Security & Compliance (9/10)
-
-| Hạng mục                                     | Điểm         | Ghi chú                                                       |
-| -------------------------------------------- | ------------ | ------------------------------------------------------------- |
-| Blocked-rules (highest-priority policy)      | ✅           | 4 categories: dependencies, security, architecture, MCP/agent |
-| Secret scan (PAN/CVV/PIN/OTP)                | ✅           | CI governance-check                                           |
-| No auto-merge                                | ✅           | Hard rule in blocked-rules                                    |
-| Approved exception documented (EX-003) | ✅           | Owner, scope, expiry, rollback                                |
-| Agent-side hooks | ✅ | `approved-rule`, `governance-rule`, `secret-rule` (2026-12-31) |
-| Host allowlists on all outbound HTTP         | ✅           | Discord, Teams URLs validated                           |
-| No production data in code/tests/logs        | ✅           | Enforced by blocked-rules + CI secret scan                    |
-| MCP least-privilege | ✅ | Không cấu hình server nào mặc định |
-
-**Score: 9 — Strong security posture (scored 2026-05-19)**
-
-### 4.3 Automation & DevEx (8/10)
-
-| Hạng mục                                     | Điểm | Ghi chú                                                                |
-| -------------------------------------------- | ---- | ---------------------------------------------------------------------- |
-| CI full governance                           | ✅   | 6-category scan trên mỗi PR (`governance-check.yml`)                   |
-| Planner + /implement flow                    | ✅   | Plan folder lưu tại `.ai/plans/<ts>-<slug>/` (00-overview + phase files), implement có hard gate  |
-| Teams + Discord notify (parallel, env-gated) | ✅   | Success + Fail + Pending                                               |
-| `lint-skills.ps1` skill validation           | ✅   | YAML frontmatter check toàn bộ catalog                                 |
-| E2E evidence                                 | ⚠️   | Local only (`e2e-evidence` skill), không auto                          |
-
-**Score: 8 — Very good automation; manual E2E is a known trade-off**
-
-### 4.4 Documentation (8.5/10)
-
-| Hạng mục                                 | Điểm | Ghi chú                            |
-| ---------------------------------------- | ---- | ---------------------------------- |
-| docs-base-maintenance skill              | ✅   | Cập nhật docs sau mỗi change       |
-| `project-docs-base.md`                   | ✅   | Living architecture record         |
-| `threat-model.md`                        | ✅   | Risk và trust boundary documented  |
-| 2 ADRs (MCP, gateway)                    | ✅   | Decision records                   |
-| `introduce/` Vietnamese onboarding       | ✅   | Overview + usage guide + quick ref |
-| `pull_request_template.md`               | ✅   | Verification checklist             |
-| feature-delivery-log + project-changelog | ✅   | Re-created after purge 2026-05-19  |
-| No API contract docs                     | ⚠️   | N/A for this package type          |
-
-**Score: 8.5 — Comprehensive; gap noted: this `system-overview.md` file was missing until now**
-
-### 4.5 Testability & Verification (7.5/10)
-
-| Hạng mục                              | Điểm | Ghi chú                                         |
-| ------------------------------------- | ---- | ----------------------------------------------- |
-| Governance check (CI + manual)        | ✅   | 6 categories, Warn/Strict modes                 |
-| Lint-skills automated                 | ✅   | All skills/agents/prompts validated             |
-| dotnet testing (if .NET present)      | ✅   | Conditional check in governance-check           |
-| Plan-gate Pester tests                | ✅   | `scripts/tests/plan-gate.Tests.ps1`             |
-| Hook tests | ✅ | `governance-selftest.ps1` (CI) + Pester |
-| Skill content correctness             | ❌   | No automated accuracy tests                     |
-| E2E optional                          | ⚠️   | Playwright available but not auto-run           |
-
-**Score: 7.5 — Good governance checks; skill accuracy tests are the primary gap**
-
-### 4.6 Extensibility & Maintainability (8.5/10)
-
-| Hạng mục                              | Điểm | Ghi chú                                  |
-| ------------------------------------- | ---- | ---------------------------------------- |
-| `_template.agent.md`                  | ✅   | Mở rộng agent dễ                         |
-| Skills 3-level progressive disclosure | ✅   | SKILL.md + reference/ + scripts/ pattern |
-| Blocked-rules exception pattern       | ✅   | Documented, dated, scoped                |
-| Skills index (`skills-index.md`)      | ✅   | Central catalog                          |
-| Prompt catalog                        | ✅   | Searchable                               |
-| MCP registry single source            | ✅   | Không cần search nhiều nơi               |
-| New skill onboarding (manual steps)   | ⚠️   | Chưa có generator/scaffold script        |
-
-**Score: 8.5 — Very extensible; scaffold tooling would help**
-
-### Tổng kết (Summary Score)
-
-| Chiều                           | Điểm         |
-| ------------------------------- | ------------ |
-| Architecture & Design           | 8.5          |
-| Security & Compliance           | 9.0          |
-| Automation & DevEx              | 8.0          |
-| Documentation                   | 8.5          |
-| Testability & Verification      | 7.5          |
-| Extensibility & Maintainability | 8.5          |
-| **Trung bình (Average)**        | **8.3 / 10** |
-
-> **Nhận xét:** Hệ thống ở mức **Production-Ready** với nền tảng governance tốt. Điểm thấp nhất là Testability — chưa có test kiểm tra độ chính xác của skill.
-
----
-
-## 5. Hướng dẫn sử dụng nhanh (Quick-Start Usage Guide)
+## 4. Hướng dẫn sử dụng nhanh (Quick-Start Usage Guide)
 
 ### Bước 0 — Yêu cầu
 
-- Windows 10/11 hoặc Windows Server 2019+
-- PowerShell 7+ (`pwsh`) + Windows PowerShell 5.1 (`powershell`)
+- Windows 10/11, Windows Server 2019+, macOS hoặc Linux (script chạy trên Linux trong CI)
+- Windows PowerShell 5.1 (`powershell`). PowerShell 7 (`pwsh`) chỉ cần trên macOS/Linux
 - Git 2.x
 - VS Code với **GitHub Copilot**, hoặc **Claude Code**, hoặc cả hai
 
@@ -421,8 +324,9 @@ Flow:
 2. Viết plan (lưu vào `.ai/plans/<ts>-<slug>/` — `00-overview.md` + một file per phase), dừng chờ `APPROVED`
 3. Implement thay đổi nhỏ nhất (`/implement`)
 4. Review (block nếu HIGH/CRITICAL security finding)
-5. Chạy lint + governance check
+5. Chạy build, lint, test của project và governance check; case chưa chạy ghi `NOT RUN`
 6. Cập nhật docs và báo cáo kết quả
+7. Bạn đóng dấu plan bằng `approve-plan.ps1`, commit và mở PR
 
 ### Bước 4 — Manual flow (khi muốn kiểm soát từng bước)
 
@@ -453,14 +357,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .ai\scripts\pre-push-governa
 
 ```powershell
 # Discord
-pwsh -File .ai\skills\discord-notify\scripts\post-discord.ps1 `
+powershell -NoProfile -ExecutionPolicy Bypass -File .ai\skills\discord-notify\scripts\post-discord.ps1 `
   -PrUrl "https://github.com/org/repo/pull/123" `
   -Title "feat: my feature" `
   -Status "success" `
   -Summary "Implemented X"
 
 # Teams
-pwsh -File .ai\skills\teams-notify\scripts\post-teams.ps1 `
+powershell -NoProfile -ExecutionPolicy Bypass -File .ai\skills\teams-notify\scripts\post-teams.ps1 `
   -PrUrl "https://github.com/org/repo/pull/123" `
   -Title "feat: my feature" `
   -Status "success" `
@@ -469,7 +373,7 @@ pwsh -File .ai\skills\teams-notify\scripts\post-teams.ps1 `
 
 ---
 
-## 6. Câu hỏi thường gặp (FAQ)
+## 5. Câu hỏi thường gặp (FAQ)
 
 **Q: Script governance báo lỗi ExecutionPolicy?**  
 A: Chạy:
@@ -492,7 +396,7 @@ A: Chỉ file viết tay: cấu hình hook, workflow, mẫu pull request và fil
 
 ---
 
-## 7. Tài liệu liên quan
+## 6. Tài liệu liên quan
 
 ### Đọc theo vai trò
 

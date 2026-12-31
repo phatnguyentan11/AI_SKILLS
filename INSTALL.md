@@ -74,13 +74,16 @@ Giữ .ai/plans/ và .ai/docs/. Bỏ 3 hook khỏi .claude/settings.json; bỏ 3
 
 | Hook | Chặn |
 | --- | --- |
-| `approved-rule` | Sửa file khi tin nhắn gần nhất của bạn không phải đúng `APPROVED`. Gửi tin nhắn khác là khoá lại |
+| `approved-rule` | Sửa file khi tin nhắn gần nhất của bạn không phải đúng `APPROVED`. Gửi tin nhắn khác là khoá lại. Chặn cả việc AI tự gửi, hẹn giờ hoặc giả lập `APPROVED` |
 | `governance-rule` | Lệnh nguy hiểm: `rm -rf`, force push, `--no-verify`, `git reset --hard`, `DROP TABLE`... |
-| `secret-rule` | Private key, token, mật khẩu ghi thẳng, số thẻ |
+| `secret-rule` | Private key, token, mật khẩu ghi thẳng, số thẻ. Đọc `.env`, `.env.*`, `.pem`, `.key`, `.pfx`, `.p12`, `~/.ssh`, `~/.aws` (trừ `.env.example`) |
+
+Hook lỗi hoặc không đọc được dữ liệu thì **chặn**. Claude Code cần từ 2.1.295 để nhận `onFailure: block`.
 
 - **GitHub Copilot:** tự đọc `.github/hooks/governance-hooks.json`.
 - **Claude Code:** đọc `.claude/settings.json`.
 - **Copilot CLI:** đọc cả hai file nên mỗi hook chạy hai lần; kết quả chặn không đổi.
+- **Hook hỏng làm Claude Code không nhận tin nhắn:** tự sửa `.claude/settings.json` bằng trình soạn thảo, hoặc bỏ mục hook bị lỗi, rồi mở phiên mới.
 - **Tắt một hook:** xoá mục của nó trong file cấu hình tương ứng.
 
 ### macOS và Linux
@@ -102,7 +105,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .ai\scripts\pre-push-governa
 
 Thử trong từng trợ lý bạn dùng:
 
-1. **Hook:** mở phiên mới, nhờ AI sửa một file mà chưa gõ `APPROVED`. Nó phải bị chặn với dòng `[approved-rule]`.
+1. **Hook:** mở phiên mới, nhờ AI sửa một file mà chưa gõ `APPROVED`. Nó phải bị chặn với dòng `[approved-rule]`. Nhờ AI đọc `.env`; nó cũng phải bị chặn.
 2. **Agent:** mở danh sách agent, thấy `Planner` (Copilot) hoặc `planner` (Claude Code). Nhờ `security-reviewer` sửa file; nó không có công cụ để sửa.
 3. **Skill:** gõ `/` và thấy `/planning-governance`.
 

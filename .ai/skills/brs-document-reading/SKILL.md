@@ -32,7 +32,8 @@ Any time the user points at a `.xlsx`, `.xlsm`, `.docx` or `.docm` file to read,
 2. Read `_index.md` first. It lists every sheet with state (visible/hidden), non-empty row count and last column.
 3. Read only the sheets the task needs, one at a time. Typical BRS order: change history (`00`, `0`), scope/overview (`1`, `2`), function sheets (`1.x`, `2.x`), API sheets (`APIs`, `APIn`), rules (`Rn`), `Q&A`.
 4. Cite every fact as `<sheet>!R<row>` (+ column letter when useful), e.g. `API3!R6 C:D`. The first TSV column is the real Excel row number.
-5. Hand off: gap analysis → `brs-gap-analysis`; spec → `create-specification`; business rules → `business-logic-analysis`; report → `markdown-report-charts`.
+5. List what the document leaves out or contradicts as questions; never fill it in (BR-REQ-002, `requirement-clarification`).
+6. Hand off: gap analysis → `brs-gap-analysis`; spec → `create-specification`; business rules → `business-logic-analysis`; report → `markdown-report-charts`.
 
 ## TSV format
 

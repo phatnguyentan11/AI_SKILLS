@@ -11,11 +11,14 @@ Open standard ([agents.md](https://agents.md/)) read by GitHub Copilot, Claude C
 - Install or upgrade: `INSTALL.md` (the user asks an AI agent to do it).
 - Blocked rules (highest priority): `.ai/governance/blocked-rules.md`.
 - Plans (must approve before implement): `.ai/plans/` (format: `.ai/agents/planner.agent.md`).
-- Numeric settings (token limits, max turns, effort caps): `.ai/settings.json`.
+- Numeric guidance (token limits, max turns, effort caps): `.ai/settings.json`. No script enforces it.
 
 ## Default behavior
 
 - **Plan before edit (BR-PLAN-001).** For any feature/fix/migration/security/data/operational change, produce a plan first and wait for explicit human approval before writing code. Authoritative definition: `.ai/governance/blocked-rules.md` § BR-PLAN-001.
+- **Clarify first (BR-REQ-001).** Ask about anything unclear and restate the requirement until the user confirms it. Skill: `requirement-clarification`.
+- **No business suggestions (BR-REQ-002).** Report missing, contradictory or unsafe business rules and wait; the answer comes through the user.
+- **Real test results only (BR-TEST-001).** No pass or fail without a run and its evidence; otherwise `NOT RUN`.
 - **Reference-first.** Read existing instructions, agents and skills under `.ai/` before creating new ones.
 - **Component-first.** Search `.ai/agents/`, `.ai/skills/`, `.ai/governance/`, and target codebase for approved components before generating new helpers/wrappers/middleware.
 - **No silent code.** Every change must declare: scope, affected files, security/privacy/data impact, risks, rollback, verification, docs impact.
@@ -32,7 +35,7 @@ Open standard ([agents.md](https://agents.md/)) read by GitHub Copilot, Claude C
 - Persona catalog: `.ai/governance/agent-catalog.md`.
 - Every agent declares `tools` in its YAML header. Without it the client grants every tool.
 - Running Copilot and Claude Code at the same time: give each its own git worktree so they do not overwrite each other.
-- Hooks in `.ai/hooks/` run on every tool call: `approved-rule` (edits only after `APPROVED`), `governance-rule` (dangerous commands), `secret-rule` (secrets, card numbers). Never work around a block; report it.
+- Hooks in `.ai/hooks/` run on every tool call: `approved-rule` (edits only after `APPROVED`, which only the user may type: never send, schedule or simulate it), `governance-rule` (dangerous commands), `secret-rule` (secrets, card numbers, reading `.env`, keys, `~/.ssh`, `~/.aws`). A failing hook blocks. Never work around a block; report it.
 
 ## Skill defaults
 

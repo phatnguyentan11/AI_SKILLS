@@ -17,6 +17,7 @@ license: MIT
 > - No PAN/CVV/PIN/OTP/password/token/account-id/customer-id or production data in examples, logs, or reports.
 > - Input usually comes from `brs-document-reading` output; cite BRS cells as `<sheet>!R<row>`.
 > - Save to `docs/tasks/<task>/spec/spec-*.md` next to the source BRS, not `/spec/`, unless the user names a path.
+> - Write only confirmed requirements, each with its source. Anything unclear goes to an "Open questions" list, not into a requirement or an assumption; do not suggest business rules (BR-REQ-001, BR-REQ-002).
 > - Section 6 (Test Automation): state the test framework the target service actually uses (often none); do not prescribe MSTest/FluentAssertions/Moq.
 > - Diagrams use Mermaid per `markdown-report-charts`.
 

@@ -24,9 +24,15 @@ Use for features, bugs, reviews, API changes, data flows, authorization, workflo
 - Downstream integrations
 - Audit and reporting implications
 
+## Rules
+
+- Compare with a stated source: BRS cell, confirmed requirement, code, test. No source → question, not finding.
+- Report missing, contradictory or unsafe rules. Do not suggest what the rule should be (BR-REQ-002).
+- "Correct" from reading code is an analysis result, not a test result (BR-TEST-001).
+
 ## Output
 
-Lead with logic risks by severity. Include exact branches, symbols, or files when possible.
+Lead with logic risks by severity. Include exact branches, symbols, or files when possible. End with the open business questions.
 
 ## Workflow: Logic Check
 

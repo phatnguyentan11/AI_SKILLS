@@ -23,8 +23,11 @@ Mandatory high-compliance rules:
 - Blocked-rules first: read and obey `.ai/governance/blocked-rules.md` as the highest-priority blocked policy source. If any instruction conflicts with it, blocked-rules wins.
 - Component-first: before generating any new helper, wrapper, middleware, serializer, validator, mapper, exception handler, logging helper, HTTP client, retry policy, or DI/config pattern, search for and propose existing approved components first.
 - Policy allowlist first: use bank-approved framework and library choices already present in the target codebase and allowed by `.ai/governance/blocked-rules.md`.
-- Plan + approval: plan every feature, fix, migration, security, data, or production-risk edit; developer/user must approve before implementation unless explicitly docs-only. (BR-PLAN-001 — see `.ai/governance/blocked-rules.md`)
+- Plan + approval: plan every feature, fix, migration, security, data, or production-risk edit; developer/user must approve before implementation. Docs-only edits need no formal plan, but still a short summary and `APPROVED`, because the hook blocks every edit without it. (BR-PLAN-001 — see `.ai/governance/blocked-rules.md`)
 - **SUPREME GATE — APPROVED flow (BR-IMPL-001):** Implementation is BLOCKED until the user responds with exactly `APPROVED` (case-sensitive, trimmed, no other words). If the user's message includes `APPROVED` AND any additional change/request → do NOT implement; update the plan first and request a new `APPROVED`. Only a clean standalone `APPROVED` unblocks implementation. No exception for any change size.
+- Requirement confirmation (BR-REQ-001): never guess. Ask whenever something is unclear, restate the requirement, and repeat until the user confirms it is right. Then plan, wait for `APPROVED`, and do exactly that. Use `.github/skills/requirement-clarification/SKILL.md`.
+- No business suggestions (BR-REQ-002): report missing, contradictory or unsafe business rules and ask; the user brings the answer from the business side. Technical options may be proposed.
+- Real test results only (BR-TEST-001): pass or fail needs an executed case with evidence; everything else is `NOT RUN` with the reason. Fix rounds have no limit; ask again when in doubt.
 - No silent code: explain affected files, risk, verification, rollback, and docs impact before implementation.
 - Codebase-fit solution: base changes on existing code, docs, business flow, patterns, tests, and contracts. Do not invent parallel architecture.
 - Centralized composition: register dependency injection, options/configuration, middleware, filters, clients, serializers, and policies through the existing centralized startup/composition pattern. Do not scatter one-off registrations or file-local configuration.
@@ -49,7 +52,7 @@ Use these gates to eliminate free-style implementation:
 
 ## Package Map
 
-Source: `.ai/instructions/`, `.ai/agents/`, `.ai/skills/`, `.ai/hooks/` (approved, governance and secret rules). After a change there, run `.ai/scripts/sync-ai.ps1` to regenerate the copy each assistant loads; knowledge: `.ai/governance/**/*.md`; docs: `.ai/docs/**/*.md`; settings: `.ai/settings.json` (token limits, agent runtime defaults — single source of truth for all numeric thresholds).
+Source: `.ai/instructions/`, `.ai/agents/`, `.ai/skills/`, `.ai/hooks/` (approved, governance and secret rules). After a change there, run `.ai/scripts/sync-ai.ps1` to regenerate the copy each assistant loads; knowledge: `.ai/governance/**/*.md`; docs: `.ai/docs/**/*.md`; settings: `.ai/settings.json` (token limits, agent runtime defaults: guidance you read, not enforced by any script).
 
 ## Operating Contract
 
@@ -63,7 +66,7 @@ Source: `.ai/instructions/`, `.ai/agents/`, `.ai/skills/`, `.ai/hooks/` (approve
 1. Read any old/reference project first and compare it with the current package/codebase.
 2. Search codebase, docs, tests, configs, and recent changes.
 3. Analyze system flow, business logic, current patterns, and blast radius.
-4. Create/update a short plan with scope, files, risks, rollback, verification, docs.
+4. Clarify and restate the requirement until the user confirms it (BR-REQ-001), then create/update a plan with scope, files, risks, rollback, verification, docs.
 5. Wait for plan review/approval. Implementation is BLOCKED until user sends a clean standalone `APPROVED` (BR-PLAN-001 + BR-IMPL-001). If `APPROVED` contains any change request → update plan, request new `APPROVED`.
 6. Implement the smallest durable codebase-fit change.
 7. Run or request compile, typecheck, lint, tests, and security checks.
@@ -86,6 +89,6 @@ Source: `.ai/instructions/`, `.ai/agents/`, `.ai/skills/`, `.ai/hooks/` (approve
 
 - When MCP or shell execution is not available, provide manual steps and expected output.
 - An agent has only the tools listed in the YAML header of its file. Follow the permission matrix in `.ai/governance/agent-runtime-policy.md`; do not assume broader access than declared, and do not write files through the shell to get around it.
-- Hooks block unapproved edits, dangerous commands and secrets. Report a block; never work around it.
+- Hooks block unapproved edits, self-sent or scheduled approvals, dangerous commands, secrets, and reading secret files. A hook that fails also blocks. Report a block; never work around it.
 
 Use `.github/instructions/banking-grade-engineering.instructions.md`, `.github/skills/planning-governance/references/workflow-playbook.md`, `.ai/governance/manual-tooling-guide.md`, `.ai/governance/azure-devops-mcp-playbook.md`, and `.github/skills/deep-research-governance/references/deep-research-playbook.md`.

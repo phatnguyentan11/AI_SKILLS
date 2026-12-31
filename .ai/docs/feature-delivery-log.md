@@ -1,6 +1,6 @@
 # Feature Delivery Log
 
-Use this log after every feature, fix, migration, architecture change, security change, operational change, or setup change to this standalone `.github/` package.
+Use this log after every feature, fix, migration, architecture change, security change, operational change, or setup change to this package.
 
 ## Template
 
@@ -9,7 +9,7 @@ Use this log after every feature, fix, migration, architecture change, security 
 
 ### Plan delta
 
-<link to the plan folder under .github/plans/<ts>-<slug>/ + one-paragraph summary>
+<link to the plan folder under .ai/plans/<ts>-<slug>/ + one-paragraph summary>
 
 ### Added
 
@@ -35,6 +35,59 @@ Use this log after every feature, fix, migration, architecture change, security 
 
 - <links>
 ```
+
+## 2026-12-31 - Documentation matches the package
+
+### Plan delta
+
+Documentation only, plan presented and approved in chat. Every document was compared with the hooks, scripts and CI.
+
+### Changed
+
+- 5 controls that do not exist are no longer described as active; usage guides include the plan stamp; docs-only wording matches the hook; counts, slides and headings updated
+
+### Removed
+
+- Self-assessment score of 2026-05-19 in `system-overview.md`
+
+### Security / privacy
+
+- No control changed. Known gaps are now stated: no audit log, no card-number scan and no MCP registry check in CI
+
+### Verification
+
+Windows PowerShell 5.1: hook self-test 67/67, approved-rule 87/87, secret-read 104/104, lint tests 46/46, sync tests 36/36, plan-gate 22/22; lint, sync `-Check` and Strict governance check passed. NOT RUN: Linux (CI runs the scripts there)
+
+### Rollback
+
+Revert the commit.
+
+## 2026-12-31 - Approval, secret reads and test evidence
+
+### Plan delta
+
+[20261231-043520-approval-evidence-gates](../plans/20261231-043520-approval-evidence-gates/00-overview.md): close four gaps confirmed by probing the hooks, and make requirement confirmation, no business suggestions and real test evidence binding rules.
+
+### Added
+
+- `BR-REQ-001`, `BR-REQ-002`, `BR-TEST-001`; skill `requirement-clarification`; `secret-patterns.ps1`; `secret-read.Tests.ps1`
+
+### Changed
+
+- Three hooks, both hook test scripts, lint (failure handling and matchers), CI scan, Claude Code configuration
+- 7 agents, 9 skills, core instructions, docs and generated copies
+
+### Security / privacy
+
+- Self-sent, scheduled or simulated approvals, reads of secret files, and hook failures are blocked. Residual risk: T20 to T23 in `threat-model.md`
+
+### Verification
+
+Windows PowerShell 5.1: hook self-test 67/67, approved-rule 87/87, secret-read 104/104, lint tests 46/46, sync tests 36/36, plan-gate 22/22; lint, sync `-Check` and Strict governance check passed. Every configured hook command of both assistants was run with synthetic input, 16/16. An independent review found 9 issues, all fixed with a test first. NOT RUN: the scripts on Linux (CI runs them there), the Pester files (Pester 5 is not installed), and loading in Claude Code and VS Code Copilot sessions.
+
+### Rollback
+
+Revert the commit.
 
 ## 2026-12-31 - Shared `.ai/` folder, 7 agents
 

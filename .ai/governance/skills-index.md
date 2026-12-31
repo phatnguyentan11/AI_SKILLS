@@ -8,7 +8,7 @@ A skill is promoted only when it is:
 
 - truly useful for Copilot-assisted development
 - reviewed and rewritten as Copilot-native Markdown
-- free of unreviewed shell scripts, browser automation, generated assets, credentials, or tool-specific side effects
+- free of unreviewed scripts (three skills carry reviewed PowerShell: `brs-document-reading`, `teams-notify`, `discord-notify`), browser automation, generated assets, credentials, or tool-specific side effects
 - clear about when to use it
 - compatible with banking governance
 - safe to move as part of the standalone `.ai/` package
@@ -21,6 +21,7 @@ A skill is promoted only when it is:
 | System Analysis            | `.ai/skills/system-analysis/SKILL.md`            | Architecture, flow, dependencies, and blast-radius analysis                                                         |
 | Business Logic Analysis    | `.ai/skills/business-logic-analysis/SKILL.md`    | Business rules, invariants, roles, data contracts, and state transitions                                            |
 | Planning Governance        | `.ai/skills/planning-governance/SKILL.md`        | Mandatory plan-before-dev behavior                                                                                  |
+| Requirement Clarification | `.ai/skills/requirement-clarification/SKILL.md` | Ask and restate until the user confirms; report business gaps without suggesting rules |
 | Secure Code Review         | `.ai/skills/secure-code-review/SKILL.md`         | Line-by-line review, security, privacy, data integrity                                                              |
 | Testing Verification       | `.ai/skills/testing-verification/SKILL.md`       | Evidence-based verification and no fake passing                                                                     |
 | Docs Base Maintenance      | `.ai/skills/docs-base-maintenance/SKILL.md`      | Required docs updates after changes                                                                                 |
@@ -43,6 +44,8 @@ A skill is promoted only when it is:
 | Database Schema Context | `.ai/skills/db-schema-context/SKILL.md` | Read-only schema metadata, never production rows |
 
 ## Vendored .NET Skills
+
+These skills assume .NET 8 with Dapper. On another stack, change the **Local overrides** block of each skill first.
 
 Copied at a pinned commit from Microsoft `dotnet/skills` and GitHub `github/awesome-copilot` (MIT). Each file starts with a **Local overrides** block (APPROVED gate, Dapper not EF Core, no Newtonsoft.Json, reuse Resource `*_MSG`, no PII) that wins over the upstream text. Provenance and licenses: `.ai/skills/THIRD_PARTY_NOTICES.md`.
 
@@ -67,18 +70,18 @@ Evaluated and rejected (2026-11-03):
 | ------------------------------------------------------------------------- | -------------------------------------------------- |
 | `convert-excel-to-md`, `convert-word-to-md`, `acquire-codebase-knowledge` | Require Python (+ markitdown)                      |
 | `review-and-refactor`                                                     | Edits code without asking (violates APPROVED gate) |
-| `optimizing-ef-core-queries`                                              | Repo uses Dapper, not EF Core                      |
+| `optimizing-ef-core-queries`                                              | Package assumes Dapper, not EF Core                |
 | `csharp-expert`                                                           | Marketplace router only                            |
-| `microbenchmarking`, dotnet test skills                                   | Need NuGet install; services have no test projects |
+| `microbenchmarking`, dotnet test skills                                   | Need NuGet install                                 |
 
 ## Excluded Categories
 
 The following categories are intentionally not promoted as raw skills:
 
-- skills requiring shell scripts or package installs
+- skills requiring unreviewed scripts or package installs
 - browser automation or local GUI control
 - media generation or processing pipelines
-- document binary manipulation scripts
+- scripts that modify binary documents (`brs-document-reading` only reads them)
 - provider-specific financial-network scripts
 - broad external-research automation
 - template/demo skills without governance value
@@ -111,4 +114,4 @@ Use these references after the critical gates:
 
 ## Retrieval Keywords
 
-curated skills, promoted skills, BRS, Excel, xlsx, docx, gap analysis, traceability, Mermaid, report, chart, refactor, C#, async, SQL review, PostgreSQL, Dapper, performance, architecture blueprint, system analysis, business logic, ASP.NET Core, dotnet testing, banking governance, safe Copilot skills, no scripts, no secrets, secure review, testing, docs base, backend, database, release, MCP, Azure DevOps, internal knowledge, deep research.
+curated skills, promoted skills, BRS, Excel, xlsx, docx, gap analysis, traceability, Mermaid, report, chart, refactor, C#, async, SQL review, PostgreSQL, Dapper, performance, architecture blueprint, system analysis, business logic, ASP.NET Core, dotnet testing, banking governance, safe Copilot skills, no secrets, secure review, testing, docs base, backend, database, release, MCP, Azure DevOps, internal knowledge, deep research.
