@@ -30,7 +30,9 @@ function Invoke-TestScript {
 # Runs one hook once per payload, a few processes at a time, and returns the results in order.
 function Invoke-HookBatch {
   param([string]$Hook, [string[]]$Payloads, [int]$BatchSize = 6)
+  # Own clock: on Linux the start time of a finished process cannot be read.
   for ($n = 0; $n -lt $Payloads.Count; $n += $BatchSize) {
+    $clock = [Diagnostics.Stopwatch]::StartNew()
     $running = @($Payloads[$n..([Math]::Min($n + $BatchSize, $Payloads.Count) - 1)] | ForEach-Object {
       $info = New-Object Diagnostics.ProcessStartInfo
       $info.FileName = $script:engine
@@ -48,7 +50,7 @@ function Invoke-HookBatch {
     foreach ($process in $running) {
       $output = $process.StandardError.ReadToEnd()
       $process.WaitForExit()
-      [pscustomobject]@{ ExitCode = $process.ExitCode; Output = $output; Seconds = ($process.ExitTime - $process.StartTime).TotalSeconds }
+      [pscustomobject]@{ ExitCode = $process.ExitCode; Output = $output; Seconds = $clock.Elapsed.TotalSeconds }
     }
   }
 }
